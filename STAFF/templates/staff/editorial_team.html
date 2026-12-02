@@ -24,7 +24,7 @@
   <script type="application/ld+json">{{ team_schema_json|safe }}</script>
   {% url 'home:home' as breadcrumb_home_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "Editorial Team" %}
-  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261013-1">
+  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261202-1">
 {% endblock %}
 
 {% block content %}
@@ -92,7 +92,7 @@
     {% for member in grid_members %}
     <li class="ef-cell">
       <article class="ef-card" style="--i: {{ forloop.counter0 }};">
-        {% include "staff/includes/editorial_portrait.html" with portrait=member.portrait name=member.display_name hue=member.hue grad_id=member.grad_id href=member.portfolio_url %}
+        {% include "staff/includes/editorial_portrait.html" with portrait=member.portrait name=member.display_name hue=member.hue grad_id=member.grid_grad_id href=member.portfolio_url %}
         <h3>
           {% if member.slug %}
           <a href="{% url 'staff:portfolio' member.slug %}">{{ member.display_name }}</a>
@@ -105,7 +105,7 @@
           {% for beat in member.speciality %}<li>{{ beat }}</li>{% endfor %}
         </ul>
         {% endif %}
-        <p>{{ member.profile.bio|default:"Covers stories that matter to our readers."|truncatechars:170 }}</p>
+        <p>{{ member.profile.bio|default:"This author have not setup their bio but we know for sure they covers stories that matter to our readers as thats what Abureportse stands for."|truncatechars:340 }}</p>
         <div class="ef-m">
           <span><b>{{ member.story_count }}</b> stor{{ member.story_count|pluralize:"y,ies" }}</span>
           <span><b>{{ member.total_views_display }}</b> views</span>

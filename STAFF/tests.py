@@ -204,7 +204,7 @@ class EditorialTeamPageTests(TestCase):
         self.assertEqual(len(members), 2)
         self.assertEqual(
             [member["display_name"] for member in members],
-            sorted(member["display_name"] for member in members),
+            ["Editorial Author", "New-Editor"],
         )
         member_by_name = {member["display_name"]: member for member in members}
         self.assertEqual(member_by_name["Editorial Author"]["story_count"], 2)
@@ -215,13 +215,14 @@ class EditorialTeamPageTests(TestCase):
         self.assertEqual(member_by_name["New-Editor"]["week_story_count"], 0)
         self.assertIsNone(member_by_name["New-Editor"]["latest_story"])
 
-        # Each portrait carries a distinct gradient id, and the lead editor sits
-        # in the hero rather than doubling up in the grid.
+        # Each portrait carries a distinct gradient id. The grid shows every
+        # active author, ordered by published story count.
         gradient_ids = [member["grad_id"] for member in members]
         self.assertEqual(len(set(gradient_ids)), len(members))
-        self.assertEqual(len(response.context["grid_members"]), 1)
+        self.assertEqual(len(response.context["grid_members"]), 2)
         self.assertEqual(
-            response.context["grid_members"][0]["display_name"], "New-Editor"
+            [member["display_name"] for member in response.context["grid_members"]],
+            ["Editorial Author", "New-Editor"],
         )
 
     def test_editorial_page_lists_every_active_member_without_paging(self):
@@ -232,8 +233,59 @@ class EditorialTeamPageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["members"]), 7)
-        self.assertEqual(len(response.context["grid_members"]), 6)
-        self.assertEqual(response.content.decode().count('class="ef-card"'), 6)
+        self.assertEqual(len(response.context["grid_members"]), 7)
+        self.assertEqual(response.content.decode().count('class="ef-card"'), 7)
+
+    def test_editorial_grid_orders_authors_by_published_story_count(self):
+        second = Auth.objects.create_user(email="ranking-second@example.com", is_staff=True)
+        third = Auth.objects.create_user(email="ranking-third@example.com", is_staff=True)
+        StaffProfile.objects.create(
+            auth=second,
+            full_name="Second Author",
+            gender="O",
+            bio="Second author bio.",
+        )
+        StaffProfile.objects.create(
+            auth=third,
+            full_name="Third Author",
+            gender="O",
+            bio="Third author bio.",
+        )
+        for index in range(3):
+            Blog.objects.create(
+                author=second,
+                heading=f"Second story {index}",
+                category="NEWS",
+                content=f"Second story content {index}",
+            )
+        for index in range(1):
+            Blog.objects.create(
+                author=third,
+                heading=f"Third story {index}",
+                category="NEWS",
+                content=f"Third story content {index}",
+            )
+
+        response = self.client.get(reverse("editorial_team"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [member["display_name"] for member in response.context["grid_members"]],
+            ["Second Author", "Editorial Author", "Third Author", "New-Editor"],
+        )
+        self.assertEqual(
+            [member["story_count"] for member in response.context["grid_members"]],
+            [3, 2, 1, 0],
+        )
+
+    def test_editorial_grid_bio_is_clipped_to_twice_the_old_length(self):
+        self.profile.bio = "A" * 400
+        self.profile.save(update_fields=["bio"])
+
+        response = self.client.get(reverse("editorial_team"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A" * 339 + "…")
 
     def test_editorial_page_formats_large_view_counts(self):
         self.author_stories[0].views = 1234567

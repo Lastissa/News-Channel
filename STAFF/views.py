@@ -352,6 +352,8 @@ class EditorialTeamView(View):
                 }
             )
 
+        #   Keep the alphabetical order here so the hero author keeps the same
+        #   portrait hue and gradient id they had before the grid was reordered.
         members.sort(key=lambda member: member["display_name"].casefold())
 
         #   Portraits fall back to a generated gradient silhouette. The hue and a
@@ -359,6 +361,7 @@ class EditorialTeamView(View):
         for position, member in enumerate(members):
             member["hue"] = 205 + ((position * 9) % 24)
             member["grad_id"] = f"ef-portrait-grad-{position}"
+            member["grid_grad_id"] = f"{member['grad_id']}-grid"
 
         #   Author of the week: the reporter who has published the most stories
         #   since the most recent Sunday. Nobody qualifies early in the week, so
@@ -374,7 +377,17 @@ class EditorialTeamView(View):
             ),
             default=None,
         )
-        grid_members = [member for member in members if member is not highlight]
+        #   The grid below the hero is the editorial directory. It shows every
+        #   active author, including the author of the week, ordered by the
+        #   amount of stories they have published.
+        members.sort(
+            key=lambda member: (
+                -member["story_count"],
+                -member["total_views"],
+                member["display_name"].casefold(),
+            )
+        )
+        grid_members = list(members)
         team_story_total = sum(member["story_count"] for member in members)
         writer_word = "writer" if len(members) == 1 else "writers"
 

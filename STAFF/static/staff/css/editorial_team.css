@@ -271,8 +271,8 @@
   color: var(--ink-soft);
   font-size: .95rem;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 
 .ef-card .ef-m {
