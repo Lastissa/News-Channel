@@ -36,6 +36,11 @@
       title: "Follow This Author To Receive Updates.",
       hook: "Create an account or sign in.",
       verb: "follow this author"
+    },
+    personalized: {
+      title: "Personalized feed",
+      hook: "We need you to sign in so we can personalize the kind of content you see in your personalized feeds.",
+      verb: "open your personalized feed"
     }
   };
   var FALLBACK = {
@@ -49,6 +54,7 @@
   var current = null;   /* copy for the open gate */
   var lastFocus = null;
   var closeTimer = null;
+  var redirectAfterAuth = null; /* only set when this gate is a feed gate */
 
   function build() {
     root = document.createElement("div");
@@ -77,11 +83,12 @@
     });
   }
 
-  function open(kind) {
+  function open(kind, redirectTo) {
     if (root && root.classList.contains("is-open")) return;
     window.clearTimeout(closeTimer);
     current = COPY[kind] || FALLBACK;
     lastFocus = document.activeElement;
+    redirectAfterAuth = redirectTo || null;
 
     if (!root) build();
     root.querySelector("[data-gate-title]").textContent = current.title;
@@ -90,7 +97,7 @@
     /* A fresh iframe each time: forms empty, CSRF pair current. */
     root.querySelector("[data-gate-card]").classList.add("is-loading");
     frame.style.height = "";
-    frame.src = GATE_URL;
+    frame.src = GATE_URL + (redirectAfterAuth ? "?to=" + encodeURIComponent(redirectAfterAuth) : "");
 
     root.style.display = "flex";
     document.documentElement.classList.add("auth-gate-locked");
@@ -132,6 +139,13 @@
     }
     if (data.type !== "success") return;
 
+    /* The personalized feed gate is the one flow that must continue onto the
+       page the reader asked for instead of closing back onto the landing page. */
+    if (redirectAfterAuth) {
+      window.location.href = data.redirect_to || redirectAfterAuth;
+      return;
+    }
+
     var verb = (current || FALLBACK).verb;
     var message = (data.mode === "register" ? "Account created. " : "Signed in. ") +
       (verb === "continue" ? "You can continue." : "You can now " + verb + ".");
@@ -142,6 +156,18 @@
     if (typeof window.AbuToast === "function") {
       window.setTimeout(function () { window.bottomtoast(message, "success"); }, 120);
     }
+  });
+
+  /* The navbar and landing prompt point at /personalized/. Signed-out readers
+     get the same sign-in card instead of a dead-end page. */
+  document.addEventListener("click", function (event) {
+    var trigger = event.target.closest("[data-auth-gate='personalized']");
+    if (!trigger) return;
+    event.preventDefault();
+    open(
+      "personalized",
+      trigger.getAttribute("data-auth-redirect") || trigger.getAttribute("href")
+    );
   });
 
   window.AbuAuthGate = { open: open, close: close };

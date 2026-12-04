@@ -60,6 +60,7 @@
     <section class="gate-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-panel="register">
       <form class="gate-form" method="post" action="{% url 'auth:register' %}" novalidate data-gate-form="register">
         {% csrf_token %}
+        <input type="hidden" name="to" value="{{ return_to|default:'/' }}">
         <div class="field-group">
           <label for="reg-email">Email address</label>
           <input id="reg-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
@@ -83,6 +84,7 @@
     <section class="gate-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-panel="login" hidden>
       <form class="gate-form" method="post" action="{% url 'auth:login' %}" novalidate data-gate-form="login">
         {% csrf_token %}
+        <input type="hidden" name="to" value="{{ return_to|default:'/' }}">
         <div class="field-group">
           <label for="log-email">Email address</label>
           <input id="log-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
@@ -109,6 +111,7 @@
     (function () {
       var root = document.querySelector('[data-gate]');
       var ORIGIN = window.location.origin;
+      var RETURN_TO = "{{ return_to|default:'/'|escapejs }}";
 
       function send(payload) {
         payload.source = 'abureport-auth-gate';
@@ -203,8 +206,9 @@
                 return;
               }
               if (!result.ok) { busy(false); fail(payload.detail || 'Something went wrong. Try again.'); return; }
-              /* The session exists now. Hand over to the page, which closes this popup. */
-              send({ type: 'success', mode: mode });
+              /* The session exists now. Hand over to the page, which either
+                 closes this popup or follows the safe return path it asked for. */
+              send({ type: 'success', mode: mode, redirect_to: payload.redirect_to || RETURN_TO });
             })
             .catch(function () {
               busy(false);
@@ -215,7 +219,7 @@
 
       if (root.dataset.signedIn === 'true') {
         /* Already signed in (for example from another tab): nothing to ask, tell the page. */
-        send({ type: 'success', mode: 'login' });
+        send({ type: 'success', mode: 'login', redirect_to: RETURN_TO });
       }
 
       window.addEventListener('load', function () { reportHeight(); send({ type: 'ready' }); });

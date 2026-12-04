@@ -281,6 +281,13 @@ SY_SECRET = os.getenv('sy_secret')
 
 MAINTENANCE_MODE = os.getenv('MAINTENANCE_MODE', "FALSE")
 
+#   LEAVE THIS FALSE TO TURN OFF THE "CONTINUE READING" POPUP ON THE LANDING
+#   PAGE ONLY. The story page still owns and shows its own popup unchanged.
+#   Set it to True to bring the home-page popup back. Change the value here,
+#   then clear the home-page HTML cache (or restart the app) so the cached
+#   anonymous landing page is rendered again.
+CONTINUE_POPUP_ENABLED_ON_HOME = False
+
 REDIS_URL=os.getenv('redis_url')
 if REDIS_URL and os.getenv('use_redis'):
     CACHES = {

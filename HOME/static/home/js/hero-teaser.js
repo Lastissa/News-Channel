@@ -15,6 +15,10 @@
   var teaser = document.getElementById("teaser-carousel");
   if (!teaser) return;
 
+  /* The personalized page hides the advert rail on desktop. A hidden rail
+     must not fire view pixels or run its timer. */
+  if (teaser.hasAttribute("data-mobile-only") && window.matchMedia && window.matchMedia("(min-width: 900px)").matches) return;
+
   var track = teaser.querySelector("[data-teaser-track]") || teaser.querySelector(".teaser-track");
   if (!track) return;
 

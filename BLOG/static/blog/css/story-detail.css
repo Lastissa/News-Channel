@@ -115,7 +115,7 @@ html[data-theme="dark"] .share-btn-twitter .share-icon { filter: invert(1); }
 /* Inline story-report form */
 .story-report-note {
   margin: 28px 0 0; padding: 14px 16px; border: 1px solid var(--line);
-  border-left: 3px solid var(--brand-deep); border-radius: 12px;
+  border-left: 3px solid var(--brand-deep); border-radius: 6px;
   background: var(--paper-dim); color: var(--ink); font-size: 0.9rem;
 }
 .story-report-note summary { color: var(--ink); font-weight: 700; cursor: pointer; }

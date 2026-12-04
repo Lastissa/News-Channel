@@ -2165,6 +2165,7 @@ class SearchAndCategoryPageTests(QuietTestCase):
         self.assertIn("<image:title>A sample archive photograph</image:title>", content)
 
 
+@override_settings(CONTINUE_POPUP_ENABLED_ON_HOME=True)
 class ContinueReadingPopupTests(QuietTestCase):
     """The home-page "Continue reading" popup and the signed-in feed behind it
     (HOME/partials/continue_popup.html, HOME/views.py
@@ -2389,6 +2390,301 @@ class ContinueReadingPopupTests(QuietTestCase):
         self.assertEqual(response.context["continue_cooldown_ms"], 60 * 60 * 1000)
         self.assertContains(response, 'data-continue-scope="story"')
         self.assertContains(response, 'data-continue-cooldown="3600000"')
+
+
+class PersonalizedFeedTests(QuietTestCase):
+    """The uncached /personalized/ shell, its independent GET sections, the
+    landing-page prompt, and the home-only Continue Reading switch."""
+
+    def setUp(self):
+        super().setUp()
+        Category.objects.get_or_create(name="NEWS")
+        Category.objects.get_or_create(name="SPORTS")
+        Category.objects.get_or_create(name="GENERAL")
+        refresh_category_cache()
+        self.reader = Auth.objects.create_user(
+            email="personal-reader@example.com",
+            password="readerpass123",
+        )
+        self.author = self._author("read-author@example.com", "Read Author")
+        self.reads = []
+        for index in range(5):
+            story = make_story(
+                self.author,
+                heading=f"Read story {index}",
+                category="NEWS",
+            )
+            ReadingHistory.objects.create(
+                user=self.reader,
+                blog=story,
+                read_at=timezone.now() - timedelta(minutes=5 - index),
+            )
+            self.reads.append(story)
+
+    def _author(self, email, name):
+        author = make_staff(email)
+        profile = author.staffprofile
+        profile.full_name = name
+        profile.save(update_fields=["full_name"])
+        return author
+
+    def test_guest_page_explains_the_gate_and_is_not_cacheable_or_indexable(self):
+        response = self.client.get(reverse("home:personalized"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "We need you to sign in so we can personalize the kind of content you see in your personalized feeds.",
+        )
+        self.assertContains(response, "data-personalized-auto-gate")
+        self.assertContains(response, 'data-auth-gate="personalized"')
+        self.assertContains(response, '<meta name="robots" content="noindex, nofollow">')
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_nav_always_shows_personalized_and_guests_get_the_gate_attributes(self):
+        guest = self.client.get(reverse("home:home"))
+        self.assertContains(guest, ">Personalized</a>")
+        self.assertContains(guest, 'data-auth-gate="personalized"')
+
+        self.client.force_login(self.reader)
+        signed_in = self.client.get(reverse("home:home"))
+        self.assertContains(signed_in, ">Personalized</a>")
+        self.assertNotContains(
+            signed_in,
+            f'data-auth-redirect="{reverse("home:personalized")}"',
+        )
+
+    def test_home_popup_is_disabled_by_default_but_story_popup_is_unchanged(self):
+        home = self.client.get(reverse("home:home"))
+
+        self.assertNotContains(home, "data-continue-popup")
+        self.assertContains(home, "data-personalized-prompt")
+        self.assertContains(home, "No")
+        self.assertContains(home, "Sure, let's see")
+        self.assertContains(home, "Get exactly your taste on what you like reading.")
+
+        self.client.force_login(self.reader)
+        story = self.client.get(reverse("blog:story_detail", args=[self.reads[0].slug]))
+        self.assertContains(story, "data-continue-popup")
+
+    def test_signed_in_shell_is_uncached_noindex_and_has_no_continue_popup(self):
+        self.client.force_login(self.reader)
+        response = self.client.get(reverse("home:personalized"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<meta name="robots" content="noindex, nofollow">')
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertNotContains(response, "data-continue-popup")
+        self.assertContains(response, "data-hero-skeleton")
+        self.assertContains(response, "data-personalized-feed")
+        self.assertContains(response, "Last 5 reads")
+        self.assertContains(
+            response,
+            "The further down you go, the more general the story gets",
+        )
+        self.assertContains(response, reverse("home:personalized_hero"))
+        self.assertContains(response, reverse("home:personalized_last_reads"))
+        self.assertContains(response, reverse("home:personalized_feed"))
+        self.assertContains(response, reverse("home:personalized_authors"))
+
+    def test_personalized_endpoints_reject_guests_without_caching(self):
+        for url_name in (
+            "home:personalized_hero",
+            "home:personalized_last_reads",
+            "home:personalized_feed",
+            "home:personalized_authors",
+        ):
+            response = self.client.get(reverse(url_name))
+            self.assertEqual(response.status_code, 401)
+            self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_gate_receives_the_safe_return_path(self):
+        response = self.client.get(
+            reverse("auth:gate"),
+            {"to": reverse("home:personalized")},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'name="to" value="{reverse("home:personalized")}"',
+        )
+
+    def test_robots_disallows_the_personalized_surface(self):
+        response = self.client.get("/robots.txt")
+
+        self.assertContains(response, "Disallow: /personalized/")
+
+    def test_pages_sitemap_does_not_expose_the_personalized_surface(self):
+        response = self.client.get("/pages-sitemap.xml")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, reverse("home:personalized"))
+
+    def test_last_reads_returns_the_five_newest_distinct_stories(self):
+        self.client.force_login(self.reader)
+        response = self.client.get(reverse("home:personalized_last_reads"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        headings = [story.heading for story in response.context["recent_stories"]]
+        self.assertEqual(
+            headings,
+            [
+                "Read story 4",
+                "Read story 3",
+                "Read story 2",
+                "Read story 1",
+                "Read story 0",
+            ],
+        )
+
+    def test_short_history_messages_every_section_and_toasts_are_wired(self):
+        ReadingHistory.objects.filter(user=self.reader).order_by("-read_at").first().delete()
+        self.client.force_login(self.reader)
+
+        last_reads = self.client.get(reverse("home:personalized_last_reads"))
+        self.assertContains(
+            last_reads,
+            "Not enough story reads to populate here, at least 5, you currently have read only 4",
+        )
+        self.assertEqual(last_reads.headers["X-Personalized-Not-Enough"], "1")
+
+        hero_message = "not enough story read for personalization, at least read five story"
+        for url_name in (
+            "home:personalized_hero",
+            "home:personalized_feed",
+            "home:personalized_authors",
+        ):
+            response = self.client.get(reverse(url_name))
+            self.assertContains(response, hero_message)
+            self.assertEqual(response.headers["X-Personalized-Not-Enough"], "1")
+
+    def test_hero_returns_five_category_matches_and_excludes_read_stories(self):
+        self.client.force_login(self.reader)
+        other = self._author("recommendation-author@example.com", "Recommendation Author")
+        recommendations = [
+            make_story(other, heading=f"Recommendation {index}", category="NEWS")
+            for index in range(5)
+        ]
+
+        response = self.client.get(reverse("home:personalized_hero"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        featured = list(response.context["featured_posts"])
+        self.assertEqual(len(featured), 5)
+        self.assertEqual(
+            {story.id for story in featured},
+            {story.id for story in recommendations},
+        )
+        self.assertTrue({story.id for story in featured}.isdisjoint({s.id for s in self.reads}))
+
+    def test_feed_orders_category_same_author_followed_author_then_general(self):
+        self.client.force_login(self.reader)
+        other = self._author("category-author@example.com", "Category Author")
+        followed = self._author("followed-author@example.com", "Followed Author")
+        general_author = self._author("general-author@example.com", "General Author")
+
+        category_story = make_story(other, heading="Category match", category="NEWS")
+        same_author_story = make_story(self.author, heading="Same author unread", category="GENERAL")
+        followed_story = make_story(followed, heading="Followed author unread", category="SPORTS")
+        general_story = make_story(general_author, heading="General story", category="GENERAL")
+        AuthorFollow.objects.create(follower=self.reader, author=followed)
+
+        response = self.client.get(reverse("home:personalized_feed"), {"page": 1})
+
+        self.assertEqual(response.status_code, 200)
+        items = list(response.context["feed_items"])
+        self.assertEqual(len(items), 6)
+        self.assertEqual(response.headers["X-Personalized-Next-Page"], "2")
+        self.assertEqual(
+            [story.heading for story in items[:4]],
+            [
+                category_story.heading,
+                same_author_story.heading,
+                followed_story.heading,
+                general_story.heading,
+            ],
+        )
+        self.assertEqual([story.personalized_tier for story in items[:4]], [0, 1, 2, 3])
+        self.assertIn("Read story 4", [story.heading for story in items])
+
+    def test_feed_stops_at_the_configured_cap_and_marks_the_end(self):
+        from HOME.views import PERSONALIZED_FEED_MAX_STORIES
+
+        self.assertEqual(PERSONALIZED_FEED_MAX_STORIES, 200)
+        self.client.force_login(self.reader)
+        other = self._author("cap-author@example.com", "Cap Author")
+        for index in range(13):
+            make_story(other, heading=f"Cap story {index}", category="SPORTS")
+
+        with mock.patch("HOME.views.PERSONALIZED_FEED_MAX_STORIES", 8):
+            second_page = self.client.get(
+                reverse("home:personalized_feed"),
+                {"page": 2},
+            )
+
+        self.assertEqual(second_page.status_code, 200)
+        self.assertEqual(len(list(second_page.context["feed_items"])), 2)
+        self.assertEqual(second_page.headers["X-Personalized-Next-Page"], "")
+
+    def test_authors_block_is_capped_follows_are_marked_and_links_work(self):
+        self.client.force_login(self.reader)
+        authors = [
+            self._author(f"most-read-{index}@example.com", f"Most Read {index}")
+            for index in range(5)
+        ]
+        for index, author in enumerate(authors):
+            story = make_story(
+                author,
+                heading=f"Newest read {index}",
+                category="SPORTS",
+            )
+            ReadingHistory.objects.create(
+                user=self.reader,
+                blog=story,
+                read_at=timezone.now() + timedelta(seconds=index + 1),
+            )
+        AuthorFollow.objects.create(follower=self.reader, author=authors[2])
+
+        response = self.client.get(reverse("home:personalized_authors"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        rows = list(response.context["authors"])
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([row["following"] for row in rows].count(True), 1)
+        followed_row = next(row for row in rows if row["following"])
+        self.assertEqual(followed_row["author_id"], authors[2].pk)
+        self.assertTrue(followed_row["portfolio_url"].startswith("/portfolio/"))
+
+    def test_suspended_authors_are_left_out_of_the_author_block(self):
+        self.client.force_login(self.reader)
+        authors = [
+            self._author(f"suspended-check-{index}@example.com", f"Active Check {index}")
+            for index in range(5)
+        ]
+        for index, author in enumerate(authors):
+            story = make_story(
+                author,
+                heading=f"Suspended check read {index}",
+                category="SPORTS",
+            )
+            ReadingHistory.objects.create(
+                user=self.reader,
+                blog=story,
+                read_at=timezone.now() + timedelta(seconds=index + 1),
+            )
+        authors[1].is_active = False
+        authors[1].save(update_fields=["is_active"])
+
+        response = self.client.get(reverse("home:personalized_authors"))
+
+        self.assertEqual(response.status_code, 200)
+        rows = list(response.context["authors"])
+        self.assertEqual(len(rows), 4)
+        self.assertNotIn(authors[1].pk, {row["author_id"] for row in rows})
 
 
 class LlmsTxtTests(QuietTestCase):

@@ -195,7 +195,14 @@ class GateView(View):
     endpoints, which already answer JSON for ajax requests."""
 
     def get(self, request):
-        return render(request, "auth/gate.html", {"already_signed_in": request.user.is_authenticated})
+        return render(
+            request,
+            "auth/gate.html",
+            _auth_context(
+                request,
+                already_signed_in=request.user.is_authenticated,
+            ),
+        )
 
 
 class LogoutView(View):

@@ -1,5 +1,6 @@
 {% load static %}
 {% url 'home:home' as home_url %}
+{% url 'home:personalized' as personalized_url %}
 {% url 'archive:gallery' as archive_url %}
 {% url 'auth:register' as default_signup_path %}
 <header class="site-header" id="site-header">
@@ -18,6 +19,7 @@
       <ul>
         {% comment %} <li><a href="{{ home_url }}"{% if request.path == home_url %} class="is-current" aria-current="page"{% endif %}>Home</a></li> {% endcomment %}
         <li><a href="{{ site_domain }}"{% if request.path == home_url %} class="is-current" aria-current="page"{% endif %}>Home</a></li>
+        <li><a href="{{ personalized_url }}"{% if request.path == personalized_url %} class="is-current" aria-current="page"{% endif %}{% if not request.user.is_authenticated %} data-auth-gate="personalized" data-auth-redirect="{{ personalized_url }}"{% endif %}>Personalized</a></li>
         <li><a href="{{ archive_url }}"{% if request.path == archive_url %} class="is-current" aria-current="page"{% endif %}>Archive</a></li>
         <li class="editorial-team-tag"><a href="{% url 'editorial_team' %}"{% if request.resolver_match.url_name == "editorial_team" %} class="is-current" aria-current="page"{% endif %}>Editorial team</a></li>
         <li class="has-dropdown">

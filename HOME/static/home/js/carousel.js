@@ -1,8 +1,9 @@
 (function () {
   "use strict";
 
+  function initHero() {
   var hero = document.getElementById("hero-carousel");
-  if (!hero) return;
+  if (!hero || hero.dataset.carouselReady === "true") return;
 
   var slides = Array.prototype.slice.call(hero.querySelectorAll(".hero-slide"));
   if (slides.length < 2) return;
@@ -147,6 +148,16 @@
     if (document.hidden) stop(); else start();
   });
 
+  hero.dataset.carouselReady = "true";
   syncSelector();
   start();
+  }
+
+  window.AbuHeroCarousel = { refresh: initHero };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHero);
+  } else {
+    initHero();
+  }
 })();

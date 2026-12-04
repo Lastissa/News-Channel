@@ -1,0 +1,404 @@
+/* ======================================================================
+   PERSONALIZED FEED + LANDING PROMPT
+   The feed is deliberately uncached, so every block ships as a skeleton and
+   swaps itself out independently. The prompt is intentionally small and
+   non-blocking: no backdrop, no modal takeover, no forced scroll lock.
+   ====================================================================== */
+
+/* ---------- Landing-page prompt ---------- */
+.personalized-prompt {
+  position: fixed;
+  top: var(--header-h, 64px);
+  right: 0;
+  margin: 0;
+  z-index: 270;
+  width: min(360px, 100%);
+  opacity: 0;
+  transform: translateX(24px);
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+.personalized-prompt[hidden] { display: none; }
+.personalized-prompt.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.personalized-prompt-card {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-top: 4px solid var(--amber);
+  box-shadow: var(--shadow-raised);
+  padding: 15px 16px 16px;
+}
+.personalized-prompt-kicker {
+  margin: 0 0 5px;
+  color: var(--amber-deep);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.personalized-prompt-title {
+  margin: 0 0 7px;
+  font-size: 1.05rem;
+  line-height: 1.28;
+}
+.personalized-prompt-copy {
+  margin: 0 0 13px;
+  color: var(--ink);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.personalized-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.personalized-prompt-dismiss,
+.personalized-prompt-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.personalized-prompt-dismiss {
+  background: var(--paper-dim);
+  color: var(--ink);
+}
+.personalized-prompt-cta {
+  background: var(--nav-bg);
+  border-color: var(--nav-bg);
+  color: var(--nav-fg);
+}
+.personalized-prompt-dismiss:hover { background: var(--paper); }
+.personalized-prompt-cta:hover { opacity: .9; color: var(--nav-fg); }
+
+@media (max-width: 560px) {
+  .personalized-prompt-card { padding: 13px 14px 14px; }
+}
+
+/* ---------- Shell ---------- */
+.personalized-page { padding-top: 0; }
+.personalized-intro-kicker {
+  margin: 0 0 6px;
+  color: var(--amber-deep);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.personalized-hero-intro h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  line-height: 1.15;
+}
+.personalized-intro-copy {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.personalized-hero-row { margin-bottom: 26px; }
+
+/* The hero fills from a fetched partial. The stage wrapper must not become a
+   box of its own, or .hero-track loses its 100% height and the hero collapses
+   differently from the landing page one. */
+.personalized-hero [data-hero-stage]:not([hidden]) { display: contents; }
+
+/* Phones: the intro stays in the page for screen readers (it carries the h1)
+   but takes no space. The advert rail below the hero is left as it is. */
+.personalized-hero-intro {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Desktop: the adverts are gone; the intro takes their 30% column. */
+@media (min-width: 900px) {
+  .personalized-page .hero-teaser { display: none; }
+  .personalized-hero-intro {
+    position: relative;
+    width: 30vw;
+    height: 70vh;
+    min-height: 460px;
+    max-height: 640px;
+    margin: 0;
+    padding: 28px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 2px solid var(--brand-deep);
+  }
+}
+
+/* ---------- Shared skeleton shimmer ---------- */
+@keyframes personalizedShimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
+}
+.personalized-skeleton-line,
+.personalized-skeleton-thumb,
+.personalized-hero-skeleton-media,
+.personalized-skeleton-card-media {
+  background: linear-gradient(90deg, var(--paper-dim) 20%, var(--paper) 45%, var(--paper-dim) 70%);
+  background-size: 220% 100%;
+  animation: personalizedShimmer 1.4s ease-in-out infinite;
+}
+.personalized-skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: 3px;
+}
+.personalized-skeleton-line--short { width: 34%; }
+.personalized-skeleton-line--title { width: 92%; height: 20px; }
+.personalized-skeleton-line--title-short { width: 68%; }
+.personalized-skeleton-line--meta { width: 46%; height: 10px; }
+
+.personalized-hero-skeleton {
+  position: relative;
+  height: 100%;
+  min-height: inherit;
+  display: flex;
+  align-items: flex-end;
+  padding: 34px 22px 88px;
+  background: var(--nav-bg);
+}
+.personalized-hero-skeleton-media {
+  position: absolute;
+  inset: 0;
+  opacity: .38;
+}
+.personalized-hero-skeleton-copy {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 90%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.personalized-hero-skeleton .personalized-skeleton-line {
+  background: linear-gradient(90deg, rgba(255,255,255,.12) 20%, rgba(255,255,255,.28) 45%, rgba(255,255,255,.12) 70%);
+  background-size: 220% 100%;
+}
+
+.personalized-skeleton-row { align-items: center; }
+.personalized-skeleton-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-s);
+}
+.personalized-skeleton-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* ---------- Lead card + Last 5 reads (same layout as the home headline feature) ---------- */
+.personalized-feature.is-solo { grid-template-columns: minmax(0, 1fr); }
+/* base.css hides a rail heading on phones because home's Popular rail is
+   self-evident; this one is not, so keep its title. */
+.headline-feature .personalized-last-reads .section-heading h2 { display: block; }
+@media (max-width: 899.98px) {
+  .trending-list .trending-item.personalized-skeleton-row { opacity: 1; transform: none; }
+}
+
+/* ---------- Feed grid ---------- */
+.personalized-feed-grid .personalized-feed-item { min-width: 0; }
+.personalized-feed-grid .personalized-feed-item .story-card { height: 100%; }
+.personalized-feed-skeleton {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+@media (min-width: 640px) {
+  .personalized-feed-skeleton { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .personalized-feed-skeleton { grid-template-columns: repeat(3, 1fr); }
+}
+.personalized-skeleton-card { display: flex; flex-direction: column; gap: 10px; }
+.personalized-skeleton-card-media { width: 100%; aspect-ratio: 16 / 10; }
+.personalized-skeleton-card-body { display: flex; flex-direction: column; gap: 9px; }
+
+.personalized-general-separator {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 2px;
+  color: var(--ink-soft);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-align: center;
+}
+.personalized-general-separator::before,
+.personalized-general-separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.personalized-general-separator span { max-width: 520px; }
+
+.personalized-feed-sentinel { height: 1px; }
+.personalized-feed-end {
+  margin: 22px 0 4px;
+  color: var(--ink-soft);
+  font-size: .88rem;
+  font-weight: 700;
+  text-align: center;
+}
+.personalized-not-enough {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--paper-dim);
+  border-left: 4px solid var(--amber);
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.personalized-not-enough p { margin: 0; }
+
+/* ---------- Most-read authors ---------- */
+.personalized-authors-slot { grid-column: 1 / -1; }
+.personalized-authors {
+  margin: 12px 0 8px;
+  padding: 22px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.personalized-author-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.personalized-author-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.personalized-author-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+}
+.personalized-author-avatar,
+.personalized-author-initial {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.personalized-author-avatar { object-fit: cover; background: var(--paper-dim); }
+.personalized-author-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.personalized-author-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.personalized-author-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+.personalized-follow-form { flex: none; margin: 0 0 0 auto; }
+.personalized-follow-btn {
+  min-height: 40px;
+  min-width: 88px;
+  padding: 8px 14px;
+  border: 1px solid var(--nav-bg);
+  border-radius: var(--radius-s);
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.personalized-follow-btn[data-following="true"] {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.personalized-follow-btn.is-pending { opacity: .6; cursor: wait; }
+
+/* ---------- Signed-out landing card ---------- */
+.personalized-guest {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 22px 80px;
+}
+.personalized-guest h1 {
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.12;
+}
+.personalized-guest-copy {
+  margin: 0 0 13px;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.personalized-guest-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 18px;
+  border-radius: var(--radius-s);
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  font-weight: 700;
+}
+.personalized-guest-cta:hover { opacity: .9; color: var(--nav-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .personalized-skeleton-line,
+  .personalized-skeleton-thumb,
+  .personalized-hero-skeleton-media,
+  .personalized-skeleton-card-media { animation: none; }
+  .personalized-prompt { transition: none; }
+}

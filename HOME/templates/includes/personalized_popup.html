@@ -1,0 +1,31 @@
+{% comment %}
+LANDING-PAGE PERSONALIZED PROMPT (HOME/home.html).
+
+A small, non-blocking card in the bottom corner. It appears on every landing
+page visit after the same short delay the old Continue Reading sheet used.
+There is deliberately no localStorage dismissal: "No" only closes it
+for this page load. Signed-out readers get the same guest gate as the navbar;
+signed-in readers go straight to /personalized/.
+{% endcomment %}
+<div class="personalized-prompt"
+     data-personalized-prompt
+     role="dialog"
+     aria-modal="false"
+     aria-labelledby="personalized-prompt-title"
+     aria-describedby="personalized-prompt-copy"
+     hidden>
+  <div class="personalized-prompt-card">
+    <p class="personalized-prompt-kicker">Personalized feed</p>
+    <h2 class="personalized-prompt-title" id="personalized-prompt-title"> Get exactly your taste on what you like reading.</h2>
+    <p class="personalized-prompt-copy" id="personalized-prompt-copy">      
+      Stories picked from the categories carefully to match your interests based on your reading history.
+    </p>
+    <div class="personalized-prompt-actions">
+      <button type="button" class="personalized-prompt-dismiss" data-personalized-dismiss>No</button>
+      <a class="personalized-prompt-cta"
+         href="{% url 'home:personalized' %}"
+         data-personalized-open
+         {% if not request.user.is_authenticated %}data-auth-gate="personalized" data-auth-redirect="{% url 'home:personalized' %}"{% endif %}>Sure, let's see</a>
+    </div>
+  </div>
+</div>

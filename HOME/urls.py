@@ -7,6 +7,11 @@ app_name = "home"
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    path("personalized/", views.PersonalizedView.as_view(), name="personalized"),
+    path("personalized/hero/", views.PersonalizedHeroView.as_view(), name="personalized_hero"),
+    path("personalized/last-reads/", views.PersonalizedLastReadsView.as_view(), name="personalized_last_reads"),
+    path("personalized/feed/", views.PersonalizedFeedView.as_view(), name="personalized_feed"),
+    path("personalized/authors/", views.PersonalizedAuthorsView.as_view(), name="personalized_authors"),
     path("search/", views.SearchView.as_view(), name="search"),
     path("category/<slug:slug>/", views.CategoryView.as_view(), name="category"),
     path("profile/", views.ProfileView.as_view(), name="profile"),

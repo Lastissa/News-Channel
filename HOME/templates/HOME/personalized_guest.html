@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Personalized feed | {{ project_name }}{% endblock %}
+{% block meta_description %}Sign in to see a personalized feed built from the stories you read.{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261202-1">
+{% endblock extra_head %}
+
+{% block content %}
+<section class="personalized-guest"
+         data-personalized-auto-gate
+         data-auth-redirect="{{ personalized_url }}">
+  <p class="personalized-intro-kicker">Personalized feed</p>
+  {% comment %} <h1>Your reading, in your own order.</h1> {% endcomment %}
+  <p class="personalized-guest-copy">
+    We need you to sign in so we can personalize the kind of content you see in your personalized feeds.
+  </p>
+
+ <p class="personalized-guest-copy">
+  very similar to how the home page is but it shows you the stories you are interested in based on our evaluation of the story you read most and the authors you read most.
+</p>
+  
+  <p class="personalized-guest-copy">
+    Create an account or sign in to see the last five stories you read, a feed built from those categories and authors, and the authors you read most.
+  </p>
+  <a class="personalized-guest-cta"
+     href="{{ personalized_url }}"
+     data-auth-gate="personalized"
+     data-auth-redirect="{{ personalized_url }}">Sign in or create account</a>
+</section>
+{% endblock content %}
+
+{% block extra_scripts %}
+{{ block.super }}
+<script src="{% static 'home/js/personalized.js' %}?v=20261202-1" defer></script>
+{% endblock extra_scripts %}

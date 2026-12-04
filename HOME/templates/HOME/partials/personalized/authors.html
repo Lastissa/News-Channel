@@ -1,0 +1,45 @@
+<section class="personalized-authors" data-personalized-authors aria-labelledby="personalized-authors-title">
+  <div class="section-heading">
+    <h2 id="personalized-authors-title">Your most read authors</h2>
+  </div>
+
+  <div class="personalized-author-grid">
+    {% for item in authors %}
+    <article class="personalized-author-card" data-personalized-author="{{ item.author_id }}">
+      <a class="personalized-author-link" href="{{ item.portfolio_url }}">
+        {% if item.image %}
+        <img class="personalized-author-avatar"
+             src="{{ item.image }}"
+             alt="{{ item.name }} profile picture"
+             loading="lazy"
+             decoding="async"
+             onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+        <span class="personalized-author-initial" aria-hidden="true" hidden>{{ item.initial }}</span>
+        {% else %}
+        <span class="personalized-author-initial" aria-hidden="true">{{ item.initial }}</span>
+        {% endif %}
+        <span class="personalized-author-name">{{ item.name }}</span>
+      </a>
+
+      <form method="post"
+            action="{{ item.follow_url }}"
+            class="personalized-follow-form"
+            data-personalized-follow-form
+            data-endpoint="{{ item.follow_url }}"
+            data-author-name="{{ item.name }}">
+        {% csrf_token %}
+        <button type="submit"
+                class="personalized-follow-btn"
+                data-personalized-follow-btn
+                data-following="{% if item.following %}true{% else %}false{% endif %}"
+                aria-pressed="{% if item.following %}true{% else %}false{% endif %}"
+                aria-label="{% if item.following %}Unfollow {{ item.name }}{% else %}Follow {{ item.name }}{% endif %}">
+          <span data-personalized-follow-label>{% if item.following %}Unfollow{% else %}Follow{% endif %}</span>
+        </button>
+      </form>
+    </article>
+    {% empty %}
+    <p class="personalized-not-enough">No author data yet. Read a few more stories and your authors will appear here.</p>
+    {% endfor %}
+  </div>
+</section>

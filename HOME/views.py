@@ -3,10 +3,12 @@ import json
 import logging
 import random
 import re
+from collections import Counter
 from datetime import timedelta
 from urllib.parse import urlencode, urlsplit
 from xml.sax.saxutils import quoteattr
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout as auth_logout
 from django.contrib.sessions.models import Session
@@ -15,7 +17,7 @@ from django.core.exceptions import BadRequest, ValidationError
 from django.core.paginator import Paginator, EmptyPage, Page
 from django.core.validators import URLValidator, validate_email
 from django.db import IntegrityError, transaction
-from django.db.models import Q, Count, Prefetch
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect, render
@@ -142,6 +144,20 @@ CONTINUE_GUEST_MIN = 3  #   PREFER A RANDOM CATEGORY WITH AT LEAST THIS MANY STO
 CONTINUE_COOLDOWN_HOME_MS = 12 * 60 * 60 * 1000  #   12 HOURS # INSIDE THE HOME PAGE
 CONTINUE_COOLDOWN_STORY_MS = 60 * 60 * 1000  #   1 HOUR       # INSIDE THE STORY PAGE
 
+#   PERSONALIZED READER FEED (/personalized/). It deliberately has no server
+#   side page cache: every block is fetched by its own GET after the shell paints.
+PERSONALIZED_RECENT_COUNT = 5
+PERSONALIZED_FEED_PAGE_SIZE = 6
+PERSONALIZED_FEED_MAX_STORIES = 200
+PERSONALIZED_AUTHOR_LIMIT = 5
+PERSONALIZED_SEPARATOR_TEXT = "The further down you go, the more general the story gets"
+PERSONALIZED_NOT_ENOUGH_TEMPLATE = (
+    "Not enough story reads to populate here, at least 5, you currently have read only {count}"
+)
+PERSONALIZED_HERO_NOT_ENOUGH = (
+    "not enough story read for personalization, at least read five story"
+)
+
 
 NOTFOUND_SUGGESTION_COUNT = 3  #   HOW MANY LATEST STORIES THE 404 PAGES SUGGEST
 
@@ -210,6 +226,7 @@ class RobotsTxtView(View):
                 "Disallow: /sy/",
                 "Disallow: /auth/",
                 "Disallow: /profile/",
+                "Disallow: /personalized/",
                 "Disallow: /load-more/",
                 #   Fragment/AJAX endpoints, not standalone pages -- keep them
                 #   out of the index the same way /load-more/ already is.
@@ -1000,6 +1017,16 @@ class HomeView(View):
         if page.number > 1:
             canonical_url = f"{canonical_url}?{urlencode({'page': page.number})}"
 
+        #   The landing page keeps the "Continue reading" sheet behind one
+        #   setting so it can be temporarily retired without touching the story
+        #   page, which owns its own popup separately. See NoName/settings.py.
+        continue_popup_enabled = bool(
+            getattr(settings, "CONTINUE_POPUP_ENABLED_ON_HOME", False)
+        )
+        continue_popup = (
+            _continue_popup_context(request.user) if continue_popup_enabled else {}
+        )
+
         context = {
             "featured_posts": featured,
             "headline_ticker_text": headline_ticker_text,
@@ -1011,8 +1038,9 @@ class HomeView(View):
             "is_filtered": False,
             "canonical_url": canonical_url,
             "page_range": list(paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)),
+            "continue_popup_enabled": continue_popup_enabled,
             **_page_context(page, request.user),
-            **_continue_popup_context(request.user),
+            **continue_popup,
         }
         response = render(request, "HOME/home.html", context)
         if cache_html and response.status_code == 200:
@@ -1099,6 +1127,356 @@ class ContinueReadingFeedView(View):
         )
         response["X-Continue-Next-Page"] = page.next_page_number() if page.has_next() else ""
         return response
+
+
+def _no_store_response(response):
+    """Personalized HTML/data must never be reused from a shared cache."""
+    response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response["Pragma"] = "no-cache"
+    response["Expires"] = "0"
+    return response
+
+
+def _personalized_category_order(recent):
+    """Categories from the reader's last five reads, most-read first."""
+    counts = Counter(story.category for story in recent if story.category)
+    return [name for name, _ in sorted(counts.items(), key=lambda item: (-item[1], item[0]))]
+
+
+def _personalized_author_order(recent):
+    """Authors from the reader's last five reads, most-read first.
+
+    Ties keep the author whose story was read most recently first.
+    """
+    counts = Counter()
+    first_seen = {}
+    for index, story in enumerate(recent):
+        if not story.author_id:
+            continue
+        counts[story.author_id] += 1
+        first_seen.setdefault(story.author_id, index)
+    return [
+        author_id
+        for author_id, _ in sorted(
+            counts.items(),
+            key=lambda item: (-item[1], first_seen[item[0]], item[0]),
+        )
+    ]
+
+
+def _personalized_hero_stories(recent):
+    """The five strongest category matches for the hero.
+
+    Already-read stories are left out. If the matching categories are too thin,
+    the remainder is filled with the newest unread stories so the hero still
+    has its five slots.
+    """
+    read_ids = [story.id for story in recent]
+    categories = _personalized_category_order(recent)
+    if not categories:
+        return []
+
+    category_rank = {category: index for index, category in enumerate(categories)}
+    stories = list(
+        _home_blog_queryset()
+        .filter(category__in=categories)
+        .exclude(id__in=read_ids)
+        .annotate(
+            category_priority=Case(
+                *[When(category=category, then=index) for category, index in category_rank.items()],
+                default=len(categories),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("category_priority", "-date_created", "-pk")[:FEATURED_COUNT]
+    )
+    if len(stories) < FEATURED_COUNT:
+        seen = read_ids + [story.id for story in stories]
+        stories.extend(
+            _home_blog_queryset()
+            .exclude(id__in=seen)
+            .order_by("-date_created", "-pk")[: FEATURED_COUNT - len(stories)]
+        )
+    return stories
+
+
+def _personalized_feed_queryset(user, recent):
+    """All stories in one ranked stream for the infinite feed.
+
+    Rank order: category match, same author, followed author, then everything
+    else. A story the reader already opened is deliberately returned only in
+    the last "general" tier; the personalized tiers must never re-offer it.
+    """
+    read_ids = [story.id for story in recent]
+    categories = _personalized_category_order(recent)
+    author_ids = _personalized_author_order(recent)
+    followed_ids = list(
+        AuthorFollow.objects.filter(follower=user).values_list("author_id", flat=True)
+    )
+
+    tier_whens = []
+    if read_ids:
+        tier_whens.append(When(id__in=read_ids, then=3))
+    if categories:
+        tier_whens.extend(When(category=category, then=0) for category in categories)
+    if author_ids:
+        tier_whens.extend(When(author_id=author_id, then=1) for author_id in author_ids)
+    if followed_ids:
+        tier_whens.append(When(author_id__in=followed_ids, then=2))
+
+    rank_whens = []
+    if categories:
+        rank_whens.extend(
+            When(category=category, then=index)
+            for index, category in enumerate(categories)
+        )
+    if author_ids:
+        rank_whens.extend(
+            When(author_id=author_id, then=index)
+            for index, author_id in enumerate(author_ids)
+        )
+
+    tier = Case(*tier_whens, default=3, output_field=IntegerField())
+    rank = Case(*rank_whens, default=0, output_field=IntegerField())
+
+    return (
+        _home_blog_queryset()
+        .annotate(personalized_tier=tier, personalized_rank=rank)
+        .order_by("personalized_tier", "personalized_rank", "-date_created", "-pk")
+    )
+
+
+def _personalized_author_name(author, profile):
+    if profile and profile.full_name.strip():
+        return profile.full_name.strip()
+    local = (author.email or "").split("@")[0]
+    return local.title() if local else "Author"
+
+
+def _personalized_authors(user, recent):
+    """Up to five authors from the last five reads, ready for the follow cards."""
+    ranked_ids = [
+        author_id
+        for author_id in _personalized_author_order(recent)
+        if author_id != user.pk
+    ]
+    if not ranked_ids:
+        return []
+
+    authors = {
+        author.pk: author
+        for author in Auth.objects.filter(pk__in=ranked_ids, is_active=True)
+        .select_related("staffprofile")
+        .only("id", "email", "profile_img", "staffprofile__full_name", "staffprofile__slug")
+    }
+    followed_ids = set(
+        AuthorFollow.objects.filter(follower=user).values_list("author_id", flat=True)
+    )
+
+    items = []
+    for author_id in ranked_ids:
+        author = authors.get(author_id)
+        if author is None:
+            continue
+        try:
+            profile = author.staffprofile
+        except StaffProfile.DoesNotExist:
+            profile = None
+        if profile is None or not profile.slug:
+            continue
+        name = _personalized_author_name(author, profile)
+        items.append(
+            {
+                "author_id": author.pk,
+                "name": name,
+                "initial": (name[:1] or "A").upper(),
+                "image": author.profile_img or "",
+                "portfolio_url": reverse("staff:portfolio", args=[profile.slug]),
+                "follow_url": reverse("staff:author_follow", args=[author.pk]),
+                "following": author.pk in followed_ids,
+            }
+        )
+        if len(items) >= PERSONALIZED_AUTHOR_LIMIT:
+            break
+    return items
+
+
+class PersonalizedView(View):
+    """The uncached reader feed shell.
+
+    Only the shell is rendered here. The hero, last reads, feed and author block
+    each load from their own no-store GET so the first paint is not blocked by
+    personalization queries.
+    """
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return _no_store_response(
+                render(
+                    request,
+                    "HOME/personalized_guest.html",
+                    {
+                        "canonical_url": f"{About.domain.rstrip('/')}{reverse('home:personalized')}",
+                        "personalized_url": reverse("home:personalized"),
+                    },
+                )
+            )
+
+        context = {
+            "canonical_url": f"{About.domain.rstrip('/')}{reverse('home:personalized')}",
+            "announcement_items": _announcement_items(),
+            "teaser_items": _teaser_items(),
+            "personalized_hero_url": reverse("home:personalized_hero"),
+            "personalized_last_reads_url": reverse("home:personalized_last_reads"),
+            "personalized_feed_url": reverse("home:personalized_feed"),
+            "personalized_authors_url": reverse("home:personalized_authors"),
+            "personalized_separator_text": PERSONALIZED_SEPARATOR_TEXT,
+        }
+        return _no_store_response(render(request, "HOME/personalized.html", context))
+
+
+class PersonalizedHeroView(View):
+    """Top five recommendation slides for the personalized hero."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return _no_store_response(
+                JsonResponse({"detail": "Sign in to personalize your reading."}, status=401)
+            )
+
+        recent = _continue_recent_stories(request.user)
+        if len(recent) < PERSONALIZED_RECENT_COUNT:
+            response = render(
+                request,
+                "HOME/partials/personalized/not_enough.html",
+                {"message": PERSONALIZED_HERO_NOT_ENOUGH, "read_count": len(recent)},
+            )
+            response["X-Personalized-Not-Enough"] = "1"
+            response["X-Personalized-Read-Count"] = str(len(recent))
+            return _no_store_response(response)
+
+        response = render(
+            request,
+            "HOME/partials/personalized/hero_items.html",
+            {
+                "featured_posts": _personalized_hero_stories(recent),
+                "saved_ids": _bookmarked_ids(request.user),
+            },
+        )
+        return _no_store_response(response)
+
+
+class PersonalizedLastReadsView(View):
+    """The actual last five distinct stories, newest read first."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return _no_store_response(
+                JsonResponse({"detail": "Sign in to personalize your reading."}, status=401)
+            )
+
+        recent = _continue_recent_stories(request.user)
+        if len(recent) < PERSONALIZED_RECENT_COUNT:
+            response = render(
+                request,
+                "HOME/partials/personalized/not_enough.html",
+                {
+                    "message": PERSONALIZED_NOT_ENOUGH_TEMPLATE.format(count=len(recent)),
+                    "read_count": len(recent),
+                },
+            )
+            response["X-Personalized-Not-Enough"] = "1"
+            response["X-Personalized-Read-Count"] = str(len(recent))
+            return _no_store_response(response)
+
+        return _no_store_response(
+            render(
+                request,
+                "HOME/partials/personalized/last_reads.html",
+                {"recent_stories": recent},
+            )
+        )
+
+
+class PersonalizedFeedView(View):
+    """One six-story slice of the uncached personalized feed."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return _no_store_response(
+                JsonResponse({"detail": "Sign in to personalize your reading."}, status=401)
+            )
+
+        recent = _continue_recent_stories(request.user)
+        if len(recent) < PERSONALIZED_RECENT_COUNT:
+            response = render(
+                request,
+                "HOME/partials/personalized/not_enough.html",
+                {"message": PERSONALIZED_HERO_NOT_ENOUGH, "read_count": len(recent)},
+            )
+            response["X-Personalized-Not-Enough"] = "1"
+            response["X-Personalized-Read-Count"] = str(len(recent))
+            response["X-Personalized-Next-Page"] = ""
+            return _no_store_response(response)
+
+        page_number = _resolve_page_number(request.GET.get("page"), default=1)
+        queryset = _personalized_feed_queryset(request.user, recent)[
+            :PERSONALIZED_FEED_MAX_STORIES
+        ]
+        paginator = Paginator(queryset, PERSONALIZED_FEED_PAGE_SIZE)
+
+        if page_number > paginator.num_pages:
+            response = render(
+                request,
+                "HOME/partials/personalized/feed_items.html",
+                {"feed_items": []},
+            )
+            response["X-Personalized-Next-Page"] = ""
+            return _no_store_response(response)
+
+        page = paginator.page(page_number)
+        response = render(
+            request,
+            "HOME/partials/personalized/feed_items.html",
+            {
+                "feed_items": page.object_list,
+                "is_first_page": page_number == 1,
+                "saved_ids": _bookmarked_ids(request.user),
+            },
+        )
+        response["X-Personalized-Next-Page"] = (
+            page.next_page_number() if page.has_next() else ""
+        )
+        return _no_store_response(response)
+
+
+class PersonalizedAuthorsView(View):
+    """The once-only "Your most read authors" block."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return _no_store_response(
+                JsonResponse({"detail": "Sign in to personalize your reading."}, status=401)
+            )
+
+        recent = _continue_recent_stories(request.user)
+        if len(recent) < PERSONALIZED_RECENT_COUNT:
+            response = render(
+                request,
+                "HOME/partials/personalized/not_enough.html",
+                {"message": PERSONALIZED_HERO_NOT_ENOUGH, "read_count": len(recent)},
+            )
+            response["X-Personalized-Not-Enough"] = "1"
+            response["X-Personalized-Read-Count"] = str(len(recent))
+            return _no_store_response(response)
+
+        return _no_store_response(
+            render(
+                request,
+                "HOME/partials/personalized/authors.html",
+                {"authors": _personalized_authors(request.user, recent)},
+            )
+        )
 
 
 def _redirect_legacy_filter(request, query, category):

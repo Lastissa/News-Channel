@@ -259,12 +259,15 @@
   {% endif %}
 </section>
 
+{% include "includes/personalized_popup.html" %}
+
 {% endblock %}
 
 {% block extra_head %}
 {{ block.super }}
 <meta name="yandex-verification" content="1093315bd8192b90" />
-{% include "includes/continue_popup_critical.html" %}
+<link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261204-1">
+{% if continue_popup_enabled %}{% include "includes/continue_popup_critical.html" %}{% endif %}
 {% endblock extra_head %}
 
 {% block newsletter_popup %}
@@ -272,12 +275,13 @@
 {% endblock %}
 
 {% block continue_popup %}
-{% include "HOME/partials/continue_popup.html" %}
+{% if continue_popup_enabled %}{% include "HOME/partials/continue_popup.html" %}{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
 {{ block.super }}
-<script src="{% static 'home/js/continue-popup.js' %}?v=20261012-1" defer></script>
+{% if continue_popup_enabled %}<script src="{% static 'home/js/continue-popup.js' %}?v=20261012-1" defer></script>{% endif %}
 <script src="{% static 'home/js/headline-ticker.js' %}" defer></script>
 <script src="{% static 'home/js/most-viewed.js' %}?v=20261107-1" defer></script>
+<script src="{% static 'home/js/personalized.js' %}?v=20261204-1" defer></script>
 {% endblock %}

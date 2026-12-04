@@ -1,0 +1,76 @@
+{% load static archive_extras home_extras %}
+{% static 'home_no_bg.svg' as personalized_placeholder %}
+{% if featured_posts %}
+<div class="hero-track">
+  {% for post in featured_posts %}
+  <article class="hero-slide {% if forloop.first %}is-active{% endif %}" style="--slide-image: url('{{ post.image_1|cloudinary_image:"f_auto/q_auto/w_1280"|default:personalized_placeholder|css_url }}');" data-index="{{ forloop.counter0 }}">
+    {% if post.image_1 %}
+    {% with hero_src=post.image_1|cloudinary_image:"f_auto/q_auto/w_1280" hero_srcset=post.image_1|cloudinary_srcset:"640,960,1280,1600" %}
+    <img class="hero-slide-img" src="{{ hero_src }}"{% if hero_srcset %} srcset="{{ hero_srcset }}" sizes="(max-width: 899px) 100vw, 70vw"{% endif %} alt="{{ post.heading }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async"{% if forloop.first %} fetchpriority="high"{% endif %} onload="if(!this.getAttribute('width')){this.width=this.naturalWidth;this.height=this.naturalHeight;}" onerror="this.remove();">
+    {% endwith %}
+    {% endif %}
+    <div class="hero-scrim"></div>
+    <a class="hero-slide-link" href="{% url 'blog:story_detail' post.slug %}" tabindex="-1" aria-hidden="true"></a>
+    <div class="hero-content">
+      <div class="hero-actions">
+        <a class="glass-btn" href="{% url 'blog:story_detail' post.slug %}" target="_self">Read story</a>
+        <button type="button" class="glass-btn glass-btn-outline glass-btn-icon"
+                data-native-share data-share-url="{{ site_domain }}{% url 'blog:story_detail' post.slug %}"
+                aria-label="Share this story" title="Share this story">
+          <svg viewBox="0 0 24 24" class="share-icon" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="6" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="18" cy="19" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8.2 10.6l7.4-4.1M8.2 13.4l7.4 4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+      </div>
+      <div class="hero-text-bottom">
+        <p class="hero-label"><span class="dot"></span>Picked for you</p>
+        <h2 class="hero-headline"><a href="{% url 'blog:story_detail' post.slug %}">{{ post.heading }}</a></h2>
+        <p class="hero-byline">By {{ post.author_name|slice:":24" }}</p>
+      </div>
+    </div>
+    <button type="button"
+            class="bookmark-chip hero-bookmark has-label"
+            data-bookmark-btn
+            data-blog-id="{{ post.id }}"
+            data-endpoint="{% url 'home:bookmark' post.id %}"
+            data-saved="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+            aria-pressed="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+            aria-label="Save story"
+            title="{% if post.id in saved_ids %}Click me to remove from history{% else %}Click me to read later{% endif %}">
+      <svg viewBox="0 0 20 20" class="bookmark-icon" aria-hidden="true">
+        <path d="M5 3.5h10a1 1 0 011 1V18l-6-3.6L4 18V4.5a1 1 0 011-1z" fill="{% if post.id in saved_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article>
+  {% endfor %}
+</div>
+
+{% if featured_posts|length > 1 %}
+<div class="hero-selector" aria-label="Recommended stories selector">
+  <div class="hero-selector-track" role="tablist" aria-label="Choose recommended story">
+    {% for post in featured_posts %}
+    <button type="button"
+            class="hero-selector-card {% if forloop.first %}is-active{% endif %}"
+            data-index="{{ forloop.counter0 }}"
+            role="tab"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="Show recommended story: {{ post.heading|striptags }}">
+      <span class="hero-selector-thumb">
+        <img src="{{ post.image_1|cloudinary_image:"f_auto/q_auto/w_240"|default:personalized_placeholder }}" alt="" loading="lazy" decoding="async" onerror="this.remove();">
+      </span>
+      <span class="hero-selector-title">{{ post.heading|striptags|truncatechars:62 }}</span>
+    </button>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% else %}
+<div class="hero-empty">
+  <p class="hero-label"><span class="dot"></span>Picked for you</p>
+  <h2 class="hero-headline hero-headline-empty">No recommendations yet</h2>
+  <p>Read a few more stories and this space will fill itself.</p>
+</div>
+{% endif %}

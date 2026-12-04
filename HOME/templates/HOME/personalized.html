@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+{% load archive_extras home_extras %}
+
+{% block title %}Personalized feed | {{ project_name }}{% endblock %}
+{% block meta_description %}Your uncached personalized reading feed, built from the categories and authors you read most.{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261204-1">
+{% endblock extra_head %}
+
+{% block content %}
+<main class="personalized-page"
+      data-personalized-page
+      data-hero-url="{{ personalized_hero_url }}"
+      data-last-reads-url="{{ personalized_last_reads_url }}"
+      data-feed-url="{{ personalized_feed_url }}"
+      data-authors-url="{{ personalized_authors_url }}"
+      data-separator-text="{{ personalized_separator_text }}">
+
+  <div class="hero-row personalized-hero-row">
+    <section class="hero personalized-hero" id="hero-carousel" aria-label="Recommended stories" data-autoplay="6000">
+      <div class="personalized-hero-skeleton" data-hero-skeleton aria-hidden="true">
+        <div class="personalized-hero-skeleton-media"></div>
+        <div class="personalized-hero-skeleton-copy">
+          <span class="personalized-skeleton-line personalized-skeleton-line--short"></span>
+          <span class="personalized-skeleton-line personalized-skeleton-line--title"></span>
+          <span class="personalized-skeleton-line personalized-skeleton-line--title personalized-skeleton-line--title-short"></span>
+          <span class="personalized-skeleton-line personalized-skeleton-line--meta"></span>
+        </div>
+      </div>
+      <div data-hero-stage hidden></div>
+    </section>
+
+    <aside class="personalized-hero-intro" aria-label="About this page">
+      <p class="personalized-intro-kicker">For you</p>
+      <h1>Personalized feed</h1>
+      <p class="personalized-intro-copy">Built from the stories you actually read. As we gather them from your latest five reads</p>
+    </aside>
+
+    <aside class="hero-teaser" id="teaser-carousel" aria-label="Adverts" data-mobile-only
+           data-autoplay="6000" data-resume-after="4500">
+      <div class="teaser-track" data-teaser-track tabindex="0"
+           aria-label="Advert carousel. It advances automatically; scroll or use the arrow buttons to choose an advert.">
+        {% for item in teaser_items %}
+        {% if item.url %}<a class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}" href="{{ item.url }}" rel="sponsored noopener" data-ad-click{% if item.url|slice:":4" == "http" %} target="_blank"{% endif %} aria-label="{{ item.heading|default:'Advert' }}"
+             data-index="{{ forloop.counter0 }}"
+             data-ad-view="{{ item.view_url }}"
+             {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% else %}<div class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}"
+             data-index="{{ forloop.counter0 }}"
+             data-ad-view="{{ item.view_url }}"
+             {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% endif %}
+          {% if item.heading or item.body or not item.image %}
+          <div class="teaser-slide-inner">
+            {% if item.heading %}<p class="teaser-heading">{{ item.heading }}</p>{% endif %}
+            {% if item.body %}<p class="teaser-body">{{ item.body }}</p>{% endif %}
+            {% if not item.heading and not item.body %}<p class="teaser-placeholder">Coming soon</p>{% endif %}
+          </div>
+          {% endif %}
+        {% if item.url %}</a>{% else %}</div>{% endif %}
+        {% endfor %}
+        {% if teaser_items|length > 1 %}<span class="teaser-spacer" aria-hidden="true"></span>{% endif %}
+      </div>
+      {% if teaser_items|length > 1 %}
+      <div class="teaser-controls" data-teaser-controls>
+        <button type="button" class="teaser-arrow" data-teaser-prev aria-label="Previous advert" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 7 10l5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="teaser-arrow" data-teaser-next aria-label="Next advert">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 13 10l-5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  <section class="story-grid-section personalized-feed-section" aria-labelledby="personalized-feed-title">
+    <div class="section-heading">
+      <h2 id="personalized-feed-title">Suggested for you</h2>
+    </div>
+
+    <div class="story-grid personalized-feed-grid" data-personalized-feed role="feed">
+      <div class="personalized-feed-skeleton" data-feed-skeleton aria-hidden="true">
+        {% for _ in "123456" %}
+        <div class="personalized-skeleton-card">
+          <div class="personalized-skeleton-card-media"></div>
+          <div class="personalized-skeleton-card-body">
+            <span class="personalized-skeleton-line personalized-skeleton-line--short"></span>
+            <span class="personalized-skeleton-line personalized-skeleton-line--title"></span>
+            <span class="personalized-skeleton-line personalized-skeleton-line--title personalized-skeleton-line--title-short"></span>
+            <span class="personalized-skeleton-line personalized-skeleton-line--meta"></span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="personalized-feed-sentinel" data-feed-sentinel aria-hidden="true"></div>
+    <p class="personalized-feed-end" data-feed-end hidden>thats all for now</p>
+    <p class="visually-hidden" data-personalized-status role="status" aria-live="polite"></p>
+  </section>
+</main>
+{% endblock content %}
+
+{% block extra_scripts %}
+{{ block.super }}
+<script src="{% static 'home/js/personalized.js' %}?v=20261204-1" defer></script>
+{% endblock extra_scripts %}

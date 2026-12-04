@@ -1,0 +1,7 @@
+{% comment %}
+Shared empty state for the personalized sections. "read_count" lets the
+JavaScript show the same quiet bottom toast without re-computing the count.
+{% endcomment %}
+<div class="personalized-not-enough" data-personalized-not-enough data-read-count="{{ read_count }}" role="status">
+  <p>{{ message }}</p>
+</div>
