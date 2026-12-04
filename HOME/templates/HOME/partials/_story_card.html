@@ -25,7 +25,11 @@
     <h3 class="story-card-title"><a href="{% url 'blog:story_detail' post.slug %}">{{ post.heading }}</a></h3>
     <p class="story-card-excerpt">{{ post.content|truncatewords:22 }}</p>
     <div class="story-card-footer">
+      {% if post.author_portfolio_url %}
+      <a class="story-card-byline story-card-byline--link" href="{{ post.author_portfolio_url }}" title="View {{ post.author_name }} portfolio">{{ post.author_name|slice:":20"|default:"Unknown" }}</a>
+      {% else %}
       <span class="story-card-byline">{{ post.author_name|slice:":20"|default:"Unknown" }}</span>
+      {% endif %}
       <button type="button"
               class="bookmark-chip has-label"
               data-bookmark-btn

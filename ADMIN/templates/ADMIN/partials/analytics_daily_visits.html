@@ -1,0 +1,92 @@
+{% comment %}
+  htmx fragment shared by two cards:
+    - Story lytics  > "Personalized page visits"  (readers)
+    - Author lytics > "Portfolio views"           (authors)
+
+  One local day at a time. The line chart covers the 14 days that end on the
+  chosen day, and the table lists who was counted on that day. The arrows,
+  the date box and "Today" all ask the same endpoint for another day and swap
+  this whole fragment in place, so moving between days never reloads the page.
+  Counts include events still waiting in the cache for the next /health flush.
+{% endcomment %}
+<div class="analytics-daily" data-daily-root>
+  <div class="analytics-daily-head">
+    <p class="analytics-reading-range">
+      {{ visits.day|date:"M j, Y" }}{% if visits.is_today %} &middot; today{% endif %}
+    </p>
+    <div class="analytics-daynav">
+      <button type="button" class="analytics-apply analytics-daynav-btn"
+              hx-get="{{ endpoint }}?day={{ visits.prev_day|date:'Y-m-d' }}"
+              hx-target="#{{ target }}" hx-swap="innerHTML"
+              aria-label="Previous day" title="Previous day">&lsaquo;</button>
+      <label class="analytics-reading-cooled">
+        <span class="analytics-reading-cooled-label">Day</span>
+        <input type="date" name="day" value="{{ visits.day|date:'Y-m-d' }}"
+               max="{{ visits.today|date:'Y-m-d' }}"
+               hx-get="{{ endpoint }}"
+               hx-target="#{{ target }}"
+               hx-swap="innerHTML"
+               hx-trigger="change">
+      </label>
+      <button type="button" class="analytics-apply analytics-daynav-btn"
+              {% if visits.next_day %}hx-get="{{ endpoint }}?day={{ visits.next_day|date:'Y-m-d' }}"
+              hx-target="#{{ target }}" hx-swap="innerHTML"{% else %}disabled{% endif %}
+              aria-label="Next day" title="Next day">&rsaquo;</button>
+      {% if not visits.is_today %}
+      <button type="button" class="analytics-apply analytics-daynav-btn analytics-daynav-today"
+              hx-get="{{ endpoint }}"
+              hx-target="#{{ target }}" hx-swap="innerHTML">Today</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="analytics-reading-note">
+    <strong>{{ visits.total }}</strong> {{ visits.count_label|lower }}
+    {% if visits.kind == "personalized" %}
+    from <strong>{{ visits.unique }}</strong> reader{{ visits.unique|pluralize }}
+    {% else %}
+    across <strong>{{ visits.unique }}</strong> author{{ visits.unique|pluralize }}
+    {% endif %}
+    on {{ visits.day|date:"M j" }}
+    &middot; chart shows {{ visits.window_start|date:"M j" }} to {{ visits.day|date:"M j" }}
+  </p>
+
+  <div class="analytics-chart" data-chart data-chart-kind="line">
+    <div class="analytics-chart-canvas" data-chart-canvas role="img"
+         aria-label="{{ visits.count_label }} per day, {{ visits.window_start|date:'M j' }} to {{ visits.day|date:'M j' }}"></div>
+    {{ visits.chart|json_script:chart_data_id }}
+  </div>
+
+  {% if visits.rows %}
+  <div class="analytics-reading-scroll analytics-daily-scroll">
+    <table class="analytics-reading-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ visits.subject_label }}</th>
+          <th scope="col">{{ visits.count_label }}</th>
+          {% if visits.show_all_time %}<th scope="col">All time</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in visits.rows %}
+        <tr>
+          <td>
+            {{ row.name }}
+            {% if row.email %}<span class="analytics-reading-cat">{{ row.email }}</span>{% endif %}
+          </td>
+          <td class="analytics-reading-num">{{ row.count }}</td>
+          {% if visits.show_all_time %}<td class="analytics-reading-num">{{ row.all_time }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if visits.is_capped %}
+  <p class="analytics-reading-note">Showing the top {{ visits.row_limit }} of {{ visits.row_total }}.</p>
+  {% endif %}
+  {% else %}
+  <p class="analytics-reading-empty">
+    {% if visits.kind == "personalized" %}Nobody opened the personalized page on {{ visits.day|date:"M j, Y" }}.{% else %}No portfolio was viewed on {{ visits.day|date:"M j, Y" }}.{% endif %}
+  </p>
+  {% endif %}
+</div>

@@ -31,7 +31,7 @@
   {% url 'home:home' as breadcrumb_home_url %}
   {% url 'editorial_team' as breadcrumb_editorial_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "Editorial team" breadcrumb_editorial_url display_name %}
-  <link rel="stylesheet" href="{% static 'staff/css/portfolio.css' %}?v=20261013-1">
+  <link rel="stylesheet" href="{% static 'staff/css/portfolio.css' %}?v=20261204-1">
 {% endblock %}
 
 {% block floating_social %}
@@ -164,6 +164,12 @@
   {% endif %}
 
   <div class="portfolio-content-layout">
+    {% if viewer_is_author %}
+    <p class="portfolio-own-views" data-own-views>
+      <strong>{{ own_views_today|floatformat:"0g" }}</strong>
+      {% if own_views_today == 1 %}person has{% else %}people have{% endif %} viewed your portfolio today
+    </p>
+    {% endif %}
     <section class="portfolio-feed" id="portfolio-feed" aria-labelledby="portfolio-feed-title" data-feed-url="{% url 'staff:portfolio_stories' staff_profile.slug %}" data-next-page="{% if stories_page.has_next %}{{ stories_page.next_page_number }}{% endif %}">
       <header class="portfolio-feed-head">
         <div>

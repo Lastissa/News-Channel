@@ -9,7 +9,7 @@
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'control/css/panel.css' %}">
   <link rel="stylesheet" href="{% static 'control/css/analytics-tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261109-1">
+  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261204-1">
 {% endblock %}
 
 {% block content %}
@@ -179,6 +179,29 @@
              hx-swap="innerHTML"
              aria-live="polite" aria-busy="true">
           <p class="analytics-loading">Loading today's stories&hellip;</p>
+        </div>
+      </div></div>
+    </section>
+
+    <hr class="analytics-divider">
+
+    <section class="analytics-card is-collapsed" aria-labelledby="analytics-personalized-title"
+             data-guide-title="Personalized page visits"
+             data-guide-text="Every signed-in reader who opened the personalized page on the chosen day, with how many times, and the daily total on a line chart. Use the arrows or the date box to move between days; the chart always shows the 14 days that end on the chosen day. A reader who opens the page twice counts twice.">
+      {% comment %}Counted in the cache and written to the database by /health,
+         so the figures include visits still waiting for the next probe.{% endcomment %}
+      <header class="analytics-card-header">
+        <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+        <h2 id="analytics-personalized-title">Personalized page visits</h2>
+        <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Personalized page visits" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </header>
+      <div class="analytics-collapse"><div class="analytics-collapse-inner">
+        <div class="analytics-chart-body" id="analytics-personalized-body"
+             hx-get="{% url 'control:analytics_personalized_visits' %}"
+             hx-trigger="load"
+             hx-swap="innerHTML"
+             aria-live="polite" aria-busy="true">
+          <p class="analytics-loading">Loading visits&hellip;</p>
         </div>
       </div></div>
     </section>

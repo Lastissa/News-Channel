@@ -851,6 +851,14 @@ html[data-theme="dark"] .analytics-reading-cooled input[type="date"] { backgroun
   flex-wrap: wrap; gap: 8px 12px; margin-bottom: 6px;
 }
 .analytics-daily-head .analytics-reading-range { margin: 0; }
+/* Day-by-day card nav (personalized visits, portfolio views): previous, date
+   box, next, and a Today shortcut on one wrapping row. */
+.analytics-daynav { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.analytics-daynav-btn { min-width: 44px; padding: 8px 12px; font-size: 1.05rem; line-height: 1; }
+.analytics-daynav-btn[disabled] { opacity: .4; cursor: not-allowed; }
+.analytics-daynav-btn[disabled]:hover { border-color: var(--line); }
+.analytics-daynav-today { font-size: 0.8rem; }
+.analytics-daily > .analytics-chart { margin: 10px 0 14px; }
 .analytics-daily-scroll { max-height: 440px; overflow-y: auto; }
 .analytics-daily-scroll thead th {
   position: sticky; top: 0; z-index: 1; background: var(--paper);

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% block preload %}{% endblock %}
-    {% block splash_head %}{% include "includes/splash_head.html" %}{% endblock %}
+    {% include "includes/splash_head.html" %}
     {% include "includes/critical_css.html" %}
     {% comment %} {% csrf_token %} {% endcomment %}
     <title>{% block title %}{{ project_name }} | {{ project_cachphrase }}{% endblock %}</title>
@@ -69,8 +69,8 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Playfair+Display:wght@900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Playfair+Display:wght@900&display=swap"></noscript>
-    <link id="base-css" rel="stylesheet" href="{% static 'home/css/base.css' %}?v=20261120-4" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="{% static 'home/css/base.css' %}?v=20261120-4"></noscript>
+    <link id="base-css" rel="stylesheet" href="{% static 'home/css/base.css' %}?v=20261204-1" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{% static 'home/css/base.css' %}?v=20261204-1"></noscript>
     {% block extra_head %}
     {% block og_image %}
     <!--Default is the oficial site logo-->
@@ -95,7 +95,7 @@
 
 <body>
     <script src="/static/home/js/csrf-retry.js?v=20261121-1"></script>
-    {% block splash %}{% include "includes/splash.html" %}{% endblock %}
+    {% include "includes/splash.html" %}
     {% include "includes/navbar.html" %}
     {% if messages %}
     <div id="django-message-host" style="display:none;">

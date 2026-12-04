@@ -42,6 +42,17 @@ def health(request):
         from SERVICE_INTERNAL.abstract import error_logger
 
         error_logger(msg=f"HEALTH ANALYTICS FLUSH FAILED: {exc}")
+    #   Portfolio views and /personalized/ visits are queued in the cache the
+    #   same way; this folds them into their daily rows. Kept in its own try
+    #   so one flush failing can never stop the other from running.
+    try:
+        from STAFF.view_counters import flush_pending_views
+
+        flush_pending_views()
+    except Exception as exc:
+        from SERVICE_INTERNAL.abstract import error_logger
+
+        error_logger(msg=f"HEALTH VIEW COUNTER FLUSH FAILED: {exc}")
     try:
         ip = get_client_ip(request) or ""
     except Exception:

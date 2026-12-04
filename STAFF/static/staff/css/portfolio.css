@@ -713,6 +713,25 @@ html[data-theme="dark"] .portfolio-card .tag-mini {
   margin: 0 auto;
 }
 
+.portfolio-own-views {
+  width: min(100% - 24px, 756px);
+  margin: 26px auto 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--brand);
+  background: rgba(127, 127, 127, 0.08);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.portfolio-own-views strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.portfolio-own-views + .portfolio-feed {
+  margin-top: 16px;
+}
+
 .portfolio-feed {
   width: min(100%, 780px);
   margin: 26px auto 0;

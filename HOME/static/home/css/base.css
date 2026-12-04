@@ -1006,6 +1006,8 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .story-card-excerpt { color: var(--ink); font-size: 0.92rem; margin-bottom: 0; flex: 1; }
 .story-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .story-card-byline { font-size: 0.82rem; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-card-byline--link { display: inline-flex; align-items: center; min-height: 34px; text-decoration: none; }
+.story-card-byline--link:hover, .story-card-byline--link:focus-visible { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .story-card-footer .bookmark-chip { width: 34px; height: 34px; border-radius: var(--radius-s); border-color: var(--line); background: var(--paper-dim); color: var(--ink-soft); }
 .story-card-footer .bookmark-chip:hover { background: var(--ink); color: var(--paper); }
 .story-card-footer .bookmark-chip.has-label { width: auto; padding: 0 11px; gap: 6px; }

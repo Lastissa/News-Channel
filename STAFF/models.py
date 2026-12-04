@@ -153,3 +153,46 @@ class StoryDraft(models.Model):
 
     def __str__(self):
         return f"Draft {self.slot} for {self.author.email}"
+
+
+class PortfolioViewDay(models.Model):
+    """How many times one author's portfolio was opened on one local day.
+
+    Page requests never write here. They queue a small event in the cache
+    (STAFF.view_counters) and the /health probe folds the queue into these
+    rows, so a portfolio view costs one cache write instead of a database
+    read plus write. One row per author per day keeps the table small.
+    """
+
+    author = models.ForeignKey("AUTHENTICATION.Auth", on_delete=models.CASCADE, related_name="portfolio_view_days")
+    day = models.DateField(db_index=True)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["author", "day"], name="unique_portfolio_view_author_day")
+        ]
+        ordering = ["-day", "author_id"]
+
+    def __str__(self):
+        return f"{self.author_id} portfolio views on {self.day}: {self.count}"
+
+
+class PersonalizedVisitDay(models.Model):
+    """How many times one signed-in reader opened /personalized/ on one day.
+
+    Filled by the same cache queue and /health flush as PortfolioViewDay.
+    """
+
+    user = models.ForeignKey("AUTHENTICATION.Auth", on_delete=models.CASCADE, related_name="personalized_visit_days")
+    day = models.DateField(db_index=True)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "day"], name="unique_personalized_visit_user_day")
+        ]
+        ordering = ["-day", "user_id"]
+
+    def __str__(self):
+        return f"{self.user_id} personalized visits on {self.day}: {self.count}"

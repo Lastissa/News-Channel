@@ -301,6 +301,28 @@ class Blog(models.Model):
         local = email.split("@")[0] if "@" in email else email
         return local.title() if local else "Unknown"
 
+    @cached_property
+    def author_portfolio_url(self):
+        """/portfolio/<slug>/ for the story card byline, or "" when the author
+        has no public portfolio (hibernated, inactive, not staff level, or no
+        slug yet). Same eligibility the story page uses for its author link.
+        Reads the reverse one-to-one like author_name, so a listing that
+        prefetched author__staffprofile (with slug) adds no query per card."""
+        author = self.author
+        if author is None or getattr(author, "deleted_at", None):
+            return ""
+        if not author.is_active or not (author.is_staff or author.is_admin or author.is_superuser):
+            return ""
+        try:
+            slug = author.staffprofile.slug
+        except Exception:
+            return ""
+        if not slug:
+            return ""
+        from django.urls import reverse
+
+        return reverse("staff:portfolio", args=[slug])
+
     @property
     def author_avatar(self):
         author = self.author

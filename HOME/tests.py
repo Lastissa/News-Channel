@@ -2591,6 +2591,14 @@ class PersonalizedFeedTests(QuietTestCase):
         followed_story = make_story(followed, heading="Followed author unread", category="SPORTS")
         general_story = make_story(general_author, heading="General story", category="GENERAL")
         AuthorFollow.objects.create(follower=self.reader, author=followed)
+        #   The hero takes the five newest unread stories of the reader's
+        #   category, so five newer NEWS stories fill it and leave
+        #   "Category match" to the feed. The hero stories must never come
+        #   back in the feed below it.
+        hero_headings = [
+            make_story(other, heading=f"Hero pick {index}", category="NEWS").heading
+            for index in range(5)
+        ]
 
         response = self.client.get(reverse("home:personalized_feed"), {"page": 1})
 
@@ -2598,6 +2606,7 @@ class PersonalizedFeedTests(QuietTestCase):
         items = list(response.context["feed_items"])
         self.assertEqual(len(items), 6)
         self.assertEqual(response.headers["X-Personalized-Next-Page"], "2")
+        self.assertTrue(set(hero_headings).isdisjoint({story.heading for story in items}))
         self.assertEqual(
             [story.heading for story in items[:4]],
             [

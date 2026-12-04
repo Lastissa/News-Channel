@@ -2405,3 +2405,152 @@ def author_choices():
     ]
     rows.sort(key=lambda row: row["name"].casefold())
     return rows
+
+
+#   -------------------------------------------------------------------------
+#   DAILY VISIT COUNTERS -- /personalized/ visits and author portfolio views
+#   -------------------------------------------------------------------------
+#   Both are counted in the cache and folded into one row per subject per day
+#   by the /health probe (STAFF.view_counters). The readers below add the
+#   events that are still queued, so today's figure is never "behind".
+
+VISIT_WINDOW_DAYS = 14
+VISIT_ROW_LIMIT = 200
+VISIT_COLORS = {"total": "#d97706", "unique": "#2563eb"}
+
+
+def _visit_day(day_iso):
+    """(selected day, today). A bad or future date falls back to today."""
+    today = timezone.localdate()
+    try:
+        day = parse_date((day_iso or "").strip())
+    except ValueError:
+        day = None
+    day = day or today
+    return (today if day > today else day), today
+
+
+def _visit_chart(totals, window, total_name, unique_name):
+    return {
+        "type": "line",
+        "labels": [f"{moment:%b} {moment.day}" for moment in window],
+        "series": [
+            {
+                "key": "total",
+                "name": total_name,
+                "color": VISIT_COLORS["total"],
+                "values": [totals.get(moment, {}).get("total", 0) for moment in window],
+            },
+            {
+                "key": "unique",
+                "name": unique_name,
+                "color": VISIT_COLORS["unique"],
+                "values": [len(totals.get(moment, {}).get("subjects", {})) for moment in window],
+            },
+        ],
+    }
+
+
+def _visit_context(kind, day, today, window, totals, chart, rows, subject_label, count_label, row_total):
+    return {
+        "kind": kind,
+        "day": day,
+        "today": today,
+        "is_today": day == today,
+        "prev_day": day - timedelta(days=1),
+        "next_day": day + timedelta(days=1) if day < today else None,
+        "window_start": window[0],
+        "chart": chart,
+        "rows": rows[:VISIT_ROW_LIMIT],
+        "row_total": row_total,
+        "row_limit": VISIT_ROW_LIMIT,
+        "is_capped": len(rows) > VISIT_ROW_LIMIT,
+        "total": totals.get(day, {}).get("total", 0),
+        "unique": len(totals.get(day, {}).get("subjects", {})),
+        "subject_label": subject_label,
+        "count_label": count_label,
+    }
+
+
+def personalized_visits(day_iso=None):
+    """Readers who opened /personalized/ on one day, plus a daily line chart.
+
+    The chart covers the 14 days that end on the chosen day, so moving the day
+    back or forward slides the window with it. Rows are the readers of the
+    chosen day, busiest first.
+    """
+    from STAFF.models import PersonalizedVisitDay
+    from STAFF.view_counters import KIND_PERSONALIZED, day_window, daily_totals
+
+    day, today = _visit_day(day_iso)
+    window = day_window(day, VISIT_WINDOW_DAYS)
+    totals = daily_totals(PersonalizedVisitDay, "user", KIND_PERSONALIZED, window[0], window[-1])
+
+    counts = totals.get(day, {}).get("subjects", {})
+    accounts = list(Auth.everyone.filter(pk__in=list(counts))) if counts else []
+    names = _author_names(accounts)
+    rows = [
+        {
+            "name": names.get(account.pk) or "Unknown",
+            "email": _mask_email(account.email),
+            "count": counts[account.pk],
+        }
+        for account in accounts
+    ]
+    rows.sort(key=lambda row: (-row["count"], row["name"].casefold()))
+
+    chart = _visit_chart(totals, window, "Visits", "Readers")
+    return _visit_context(
+        KIND_PERSONALIZED, day, today, window, totals, chart, rows,
+        subject_label="Reader", count_label="Visits", row_total=len(counts),
+    )
+
+
+def portfolio_views(day_iso=None):
+    """Author portfolio views on one day, plus a daily line chart.
+
+    Same day-by-day layout as personalized_visits(). Each row also carries the
+    author's all-time view count (stored rows plus anything still queued).
+    """
+    from STAFF.models import PortfolioViewDay
+    from STAFF.view_counters import KIND_PORTFOLIO, day_window, daily_totals, pending_counts
+
+    day, today = _visit_day(day_iso)
+    window = day_window(day, VISIT_WINDOW_DAYS)
+    totals = daily_totals(PortfolioViewDay, "author", KIND_PORTFOLIO, window[0], window[-1])
+
+    counts = totals.get(day, {}).get("subjects", {})
+    all_time = {}
+    accounts = []
+    if counts:
+        ids = list(counts)
+        for author_id, total in (
+            PortfolioViewDay.objects.filter(author_id__in=ids)
+            .values("author_id")
+            .annotate(total=Sum("count"))
+            .values_list("author_id", "total")
+        ):
+            all_time[author_id] = total or 0
+        for (author_id, _moment), count in pending_counts(KIND_PORTFOLIO).items():
+            if author_id in counts:
+                all_time[author_id] = all_time.get(author_id, 0) + count
+        accounts = list(Auth.everyone.filter(pk__in=ids))
+    names = _author_names(accounts)
+    rows = [
+        {
+            "name": names.get(account.pk) or "Unknown",
+            "email": "",
+            "count": counts[account.pk],
+            "all_time": all_time.get(account.pk, counts[account.pk]),
+        }
+        for account in accounts
+    ]
+    rows.sort(key=lambda row: (-row["count"], row["name"].casefold()))
+
+    chart = _visit_chart(totals, window, "Views", "Authors viewed")
+    context = _visit_context(
+        KIND_PORTFOLIO, day, today, window, totals, chart, rows,
+        subject_label="Author", count_label="Views", row_total=len(counts),
+    )
+    context["show_all_time"] = True
+    return context

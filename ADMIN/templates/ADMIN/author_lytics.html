@@ -9,7 +9,7 @@
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'control/css/panel.css' %}">
   <link rel="stylesheet" href="{% static 'control/css/analytics-tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261109-1">
+  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261204-1">
 {% endblock %}
 
 {% block content %}
@@ -222,6 +222,25 @@
            hx-swap="innerHTML"
            aria-live="polite" aria-busy="true">
         <p class="analytics-loading">Loading likes&hellip;</p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="analytics-author-likes-panel is-collapsed" aria-labelledby="analytics-portfolio-views-title">
+    <header class="analytics-author-panel-head">
+      <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+      <h2 id="analytics-portfolio-views-title">Portfolio views</h2>
+      <p class="analytics-panel-note">How often each author's portfolio was opened, day by day. An author opening their own portfolio is never counted, and a refresh from the same IP within 5 seconds counts once.</p>
+      <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Portfolio views" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </header>
+
+    <div class="analytics-collapse"><div class="analytics-collapse-inner">
+      <div class="analytics-chart-body" id="analytics-portfolio-views-body"
+           hx-get="{% url 'control:analytics_portfolio_views' %}"
+           hx-trigger="load"
+           hx-swap="innerHTML"
+           aria-live="polite" aria-busy="true">
+        <p class="analytics-loading">Loading views&hellip;</p>
       </div>
     </div></div>
   </section>

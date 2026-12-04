@@ -19,6 +19,7 @@ from SERVICE_INTERNAL.config import StaffConfig
 from SERVICE_INTERNAL.email_single import _try_send_new_follower_email
 from SERVICE_INTERNAL.permissions import is_authenticated
 from STAFF.models import AuthorFollow, StaffProfile
+from STAFF.view_counters import portfolio_views_today, record_portfolio_view
 
 logger = logging.getLogger(__name__)
 
@@ -168,6 +169,17 @@ class PortfolioView(View):
         author = profile.auth
         is_anonymized = bool(getattr(author, "deleted_at", None))
 
+        #   VIEW COUNT: one cache write (flushed to the database by /health).
+        #   The author's own visits, bots and quick refreshes from the same IP
+        #   are skipped inside record_portfolio_view. Hibernated profiles are
+        #   anonymized pages and are not counted.
+        if not is_anonymized:
+            record_portfolio_view(request, author)
+        viewer_is_author = bool(
+            not is_anonymized and is_authenticated(request.user) and request.user.pk == author.pk
+        )
+        own_views_today = portfolio_views_today(author.pk) if viewer_is_author else None
+
         display_name = _display_name(profile, author)
         bio = "" if is_anonymized else ((profile.bio or "").strip() if profile else "")
         tribute = "" if is_anonymized else ((profile.tribute_bio or "").strip() if profile else "")
@@ -243,6 +255,8 @@ class PortfolioView(View):
                 is_anonymized=is_anonymized,
             ),
             "is_anonymized": is_anonymized,
+            "viewer_is_author": viewer_is_author,
+            "own_views_today": own_views_today,
         }
         return render(request, "staff/portfolio.html", context)
 

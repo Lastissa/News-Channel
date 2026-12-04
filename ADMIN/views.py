@@ -143,6 +143,8 @@ from ADMIN.analytics import (
     member_overview,
     member_page_details,
     members_growth,
+    personalized_visits,
+    portfolio_views,
     reading_editorial,
     stories_overview,
     stories_per_day_by_category,
@@ -1453,6 +1455,26 @@ class AnalyticsDailyStoryActivityView(View):
         )
 
 
+class AnalyticsPersonalizedVisitsView(View):
+    """htmx fragment: who opened /personalized/ on one day, and a daily line.
+
+    Read only and admin only. `day` is parsed and clamped inside
+    personalized_visits(), so a malformed or future date falls back to today.
+    """
+
+    def get(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        context = {
+            "visits": personalized_visits(request.GET.get("day")),
+            "endpoint": reverse("control:analytics_personalized_visits"),
+            "target": "analytics-personalized-body",
+            "chart_data_id": "analytics-personalized-chart-data",
+        }
+        return render(request, "ADMIN/partials/analytics_daily_visits.html", context)
+
+
 class AnalyticsStoryKpisView(View):
     """htmx fragment: the Story lytics KPI strip.
 
@@ -1746,6 +1768,25 @@ class AnalyticsAuthorCompareView(View):
                 end_iso,
             ),
         )
+
+
+class AnalyticsPortfolioViewsView(View):
+    """htmx fragment: portfolio views per author on one day, and a daily line.
+
+    Read only and admin only, same day handling as the personalized fragment.
+    """
+
+    def get(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        context = {
+            "visits": portfolio_views(request.GET.get("day")),
+            "endpoint": reverse("control:analytics_portfolio_views"),
+            "target": "analytics-portfolio-views-body",
+            "chart_data_id": "analytics-portfolio-chart-data",
+        }
+        return render(request, "ADMIN/partials/analytics_daily_visits.html", context)
 
 
 class AnalyticsAuthorLikesView(View):
