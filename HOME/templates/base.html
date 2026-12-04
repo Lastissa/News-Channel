@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% block preload %}{% endblock %}
-    {% include "includes/splash_head.html" %}
+    {% block splash_head %}{% include "includes/splash_head.html" %}{% endblock %}
     {% include "includes/critical_css.html" %}
     {% comment %} {% csrf_token %} {% endcomment %}
     <title>{% block title %}{{ project_name }} | {{ project_cachphrase }}{% endblock %}</title>
@@ -95,7 +95,7 @@
 
 <body>
     <script src="/static/home/js/csrf-retry.js?v=20261121-1"></script>
-    {% include "includes/splash.html" %}
+    {% block splash %}{% include "includes/splash.html" %}{% endblock %}
     {% include "includes/navbar.html" %}
     {% if messages %}
     <div id="django-message-host" style="display:none;">

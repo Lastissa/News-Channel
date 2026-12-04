@@ -30,12 +30,6 @@ from django.views import View
 from ARCHIVE.models import ArchiveImage
 from AUTHENTICATION.models import Auth, UserSession
 from BLOG.models import Blog, Comment, get_category_choices
-from HOME.author_analytics import (
-    author_name,
-    author_pool,
-    build_author_analytics,
-    normalize_range as normalize_author_range,
-)
 from HOME.models import Bookmark, CategorySubscription
 from Partner.advert_analytics import RANGE_CHOICES, build_advert_analytics, normalize_range
 from Partner.models import AdvertEvent, AdvertImage, AdvertLead, AdvertReference
@@ -147,7 +141,12 @@ CONTINUE_COOLDOWN_STORY_MS = 60 * 60 * 1000  #   1 HOUR       # INSIDE THE STORY
 #   PERSONALIZED READER FEED (/personalized/). It deliberately has no server
 #   side page cache: every block is fetched by its own GET after the shell paints.
 PERSONALIZED_RECENT_COUNT = 5
-PERSONALIZED_FEED_PAGE_SIZE = 6
+#   The first card of page 1 is the lead feature and sits OUTSIDE the grid, so
+#   page 1 carries one extra story. The grid itself always gets 12 stories per
+#   batch: 12 is even (fills 2 columns) and divisible by 3 (fills 3 columns).
+PERSONALIZED_GRID_BATCH = 12
+PERSONALIZED_FEED_FIRST_PAGE_SIZE = PERSONALIZED_GRID_BATCH + 1
+PERSONALIZED_FEED_PAGE_SIZE = PERSONALIZED_GRID_BATCH
 PERSONALIZED_FEED_MAX_STORIES = 200
 PERSONALIZED_AUTHOR_LIMIT = 5
 PERSONALIZED_SEPARATOR_TEXT = "The further down you go, the more general the story gets"
@@ -1420,12 +1419,17 @@ class PersonalizedFeedView(View):
             return _no_store_response(response)
 
         page_number = _resolve_page_number(request.GET.get("page"), default=1)
-        queryset = _personalized_feed_queryset(request.user, recent)[
-            :PERSONALIZED_FEED_MAX_STORIES
-        ]
-        paginator = Paginator(queryset, PERSONALIZED_FEED_PAGE_SIZE)
+        stories = list(
+            _personalized_feed_queryset(request.user, recent)[:PERSONALIZED_FEED_MAX_STORIES]
+        )
 
-        if page_number > paginator.num_pages:
+        #   Page 1 = lead feature + 12 grid stories, every later page = 12.
+        first = PERSONALIZED_FEED_FIRST_PAGE_SIZE
+        rest = PERSONALIZED_FEED_PAGE_SIZE
+        extra = max(len(stories) - first, 0)
+        num_pages = 1 + (extra + rest - 1) // rest
+
+        if page_number > num_pages:
             response = render(
                 request,
                 "HOME/partials/personalized/feed_items.html",
@@ -1434,18 +1438,23 @@ class PersonalizedFeedView(View):
             response["X-Personalized-Next-Page"] = ""
             return _no_store_response(response)
 
-        page = paginator.page(page_number)
+        if page_number == 1:
+            page_items = stories[:first]
+        else:
+            start = first + (page_number - 2) * rest
+            page_items = stories[start:start + rest]
+
         response = render(
             request,
             "HOME/partials/personalized/feed_items.html",
             {
-                "feed_items": page.object_list,
+                "feed_items": page_items,
                 "is_first_page": page_number == 1,
                 "saved_ids": _bookmarked_ids(request.user),
             },
         )
         response["X-Personalized-Next-Page"] = (
-            page.next_page_number() if page.has_next() else ""
+            page_number + 1 if page_number < num_pages else ""
         )
         return _no_store_response(response)
 
@@ -3737,64 +3746,6 @@ class ProfilePublishedDeleteView(View):
         blog.delete()
         _release_story_image(image_public_id)
         return JsonResponse({"detail": "Story deleted.", "id": blog_id}, status=200)
-
-
-class ProfileAnalyticsView(View):
-    """The author's own analytics tab inside the profile.
-
-    HTMX swaps the whole profile content area with this view's partial, so the
-    toolbar and jump links stay put and the page never jumps. An admin may use
-    the picker in the panel to see exactly what another author sees; that
-    choice is kept in the session, never in the URL.
-    """
-
-    SESSION_AUTHOR_KEY = "profile_analytics_author"
-
-    def get(self, request):
-        if not request.user.is_authenticated:
-            messages.info(request, "sign in to open your profile.")
-            return redirect(reverse("auth:login") + "?" + urlencode({"to": request.get_full_path()}))
-
-        is_admin = admin_only(request.user)
-        target = request.user
-        choices = []
-
-        if is_admin:
-            pool = author_pool()
-            allowed_ids = {str(row.pk) for row in pool}
-            requested = (request.GET.get("author") or "").strip()
-            if requested in allowed_ids:
-                request.session[self.SESSION_AUTHOR_KEY] = int(requested)
-            selected = request.session.get(self.SESSION_AUTHOR_KEY)
-            if selected:
-                candidate = Auth.objects.filter(
-                    pk=selected, is_active=True, deleted_at__isnull=True
-                ).first()
-                if candidate and str(candidate.pk) in allowed_ids:
-                    target = candidate
-                else:
-                    request.session.pop(self.SESSION_AUTHOR_KEY, None)
-            choices = [
-                {"id": row.pk, "name": author_name(row)} for row in pool
-            ]
-        else:
-            request.session.pop(self.SESSION_AUTHOR_KEY, None)
-
-        range_key = normalize_author_range(request.GET.get("range"))
-        context = build_author_analytics(target, range_key)
-        context.update(
-            {
-                "is_admin_user": is_admin,
-                "author_choices": choices,
-                "selected_author_id": target.pk,
-                "analytics_url": reverse("home:profile_analytics"),
-                "profile_url": f"{reverse('home:profile')}?view=profile",
-            }
-        )
-
-        if request.headers.get("HX-Request", "").lower() == "true":
-            return render(request, "HOME/partials/profile_analytics_panel.html", context)
-        return render(request, "HOME/profile_analytics.html", context)
 
 
 class ProfileView(View):

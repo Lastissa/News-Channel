@@ -68,6 +68,7 @@
     var endNode = page.querySelector("[data-feed-end]");
     var statusNode = page.querySelector("[data-personalized-status]");
 
+    var GRID_BATCH = 12; /* keep equal to PERSONALIZED_GRID_BATCH in views.py */
     var nextPage = "";
     var loadingFeed = false;
     var feedLoaded = false;
@@ -137,13 +138,16 @@
       holder.className = "personalized-authors-slot";
       holder.innerHTML = authorsHtml;
 
-      /* Enough feed items: the author block sits after roughly six stories.
-         Too few reads: keep the author section's own "not enough" message
-         visible below the feed's message instead of silently dropping it. */
+      /* Enough feed items: the author block sits after the lead feature plus
+         the first 12 grid stories (12 fills both the 2 and the 3 column grid,
+         so no row is left half empty above the block). With fewer stories it
+         goes after the last one. Too few reads: keep the author section's own
+         "not enough" message visible below the feed's message instead of
+         silently dropping it. */
       if (feedNotEnough || !items.length) {
         feedGrid.insertAdjacentElement("afterend", holder);
       } else {
-        var after = items[Math.min(5, items.length - 1)];
+        var after = items[Math.min(GRID_BATCH, items.length - 1)];
         after.insertAdjacentElement("afterend", holder);
       }
       authorsPlaced = true;

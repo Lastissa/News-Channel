@@ -6,9 +6,12 @@
 {% block meta_description %}Your uncached personalized reading feed, built from the categories and authors you read most.{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
+{% block splash_head %}{% endblock %}
+{% block splash %}{% endblock %}
+
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261204-1">
+<link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261204-2">
 {% endblock extra_head %}
 
 {% block content %}
@@ -106,5 +109,5 @@
 
 {% block extra_scripts %}
 {{ block.super }}
-<script src="{% static 'home/js/personalized.js' %}?v=20261204-1" defer></script>
+<script src="{% static 'home/js/personalized.js' %}?v=20261204-2" defer></script>
 {% endblock extra_scripts %}

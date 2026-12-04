@@ -2358,3 +2358,10 @@ html.avatar-crop-open {
   .profile-shell { padding-inline: 12px; }
   .profile-shell .profile-card, .profile-shell .profile-summary { padding-inline: 14px; }
 }
+
+/* ---------- Mobile: header bar reaches the right edge ----------
+   Same fix as the personalized page: clip sideways overflow and pin the
+   sticky header (logo, name, search, theme, menu) to the full width. */
+html, body { max-width: 100%; overflow-x: clip; }
+.site-header { width: 100%; max-width: 100%; box-sizing: border-box; }
+.site-header .header-bar { width: 100%; box-sizing: border-box; }

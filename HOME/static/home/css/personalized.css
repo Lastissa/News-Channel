@@ -402,3 +402,12 @@
   .personalized-skeleton-card-media { animation: none; }
   .personalized-prompt { transition: none; }
 }
+
+/* ---------- Mobile: header bar reaches the right edge ----------
+   Something on a phone can be a few pixels wider than the screen, which makes
+   the browser lay the page out wider than the visible area and leaves the
+   sticky header (logo, name, search, theme, menu) short on the right. Clip the
+   sideways overflow on the page and pin the header to the full width. */
+html, body { max-width: 100%; overflow-x: clip; }
+.site-header { width: 100%; max-width: 100%; box-sizing: border-box; }
+.site-header .header-bar { width: 100%; box-sizing: border-box; }
