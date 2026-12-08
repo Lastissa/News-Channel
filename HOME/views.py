@@ -3281,7 +3281,10 @@ class ProfileImageUpdateView(View):
 
         request.user.profile_img = image_url
         request.user.save(update_fields=["profile_img"])
-        return JsonResponse({"detail": "Profile image updated.", "valid": True, "image_url": image_url}, status=200)
+        from ARCHIVE.templatetags.archive_extras import cloudinary_proxy
+
+        return JsonResponse({"detail": "Profile image updated.", "valid": True, "image_url": image_url,
+                             "download_url": cloudinary_proxy(image_url)}, status=200)
 
 
 def _mask_email(email):

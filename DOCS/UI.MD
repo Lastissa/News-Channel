@@ -101,3 +101,12 @@ JSON endpoint `blog:story_ads`, script `BLOG/static/blog/js/story-ads.js`, pool 
 - The popup is built with DOM nodes and textContent only. An advert with a real `AdvertReference` receives `view_url` and `click_url` pointing at the existing public tracking endpoints.
 - The view pixel is fired only after the popup has been appended to the page. A `t` query value stops the browser reusing a cached GIF.
 - A click uses the tracked `click_url` when it exists. Adverts without a reference keep their old landing or external link and are not counted in the database.
+
+### PICTURE FOCUS VIEW (story page and `/profile/`)
+Script `HOME/static/home/js/image-viewer.js`, styles `HOME/static/home/css/image-viewer.css`.
+- Story page: only story content pictures (headline picture and pictures in the story body) open full screen. Close with the X, a tap outside the picture, or Escape. Author pictures, comment avatars, rail thumbnails, share icons and adverts keep their own behaviour.
+- Profile: the avatar opens the same view with Download and Change photo. Change photo uses the same file picker and Adjust photo window as the + button. Download is hidden while the placeholder is shown.
+
+### STORY PAGE COUNTS AND DATES
+- The comment count sits beside the top like button, links to the comment section, and updates when a comment is posted or deleted.
+- "Most recent from" the author shows `today`, `yesterday` or `x days ago` (filter `days_ago` in `BLOG/templatetags/custom_tag.py`), not views.

@@ -86,7 +86,7 @@
 
     <section class="analytics-card is-collapsed" aria-labelledby="analytics-growth-title"
              data-guide-title="Members over time"
-             data-guide-text="A running total, not a per-day count: each point is how many members existed by the end of that bucket. Accounts that joined before the window are the starting baseline, so the line never resets to zero. A start and end date override the Range preset.">
+             data-guide-text="Total members we have had since the creation of this project,each point is how many members existed by the end of that place. Accounts that joined before the window are the starting baseline, so the line never resets to zero. A start and end date filter override the Range preset.">
       {% comment %}The running total of members over time: a line that steps up
          as accounts are created. Bucket / range / custom dates control the window.{% endcomment %}
       <header class="analytics-card-header">
@@ -142,7 +142,7 @@
               hx-swap="innerHTML"
               hx-trigger="change"
               data-guide-title="Members filters"
-              data-guide-text="Combine status, news alerts, category interest, recent activity and account kind. The email box filters as you type; the selects apply on change. The summary line counts what matched.">
+              data-guide-text="Combine status, news alerts, category interest, recent activity and account kind. The email box filters as you type while the summary line counts what matched.">
           <div class="analytics-filter-row">
           <label class="analytics-select">
             <span class="analytics-select-label">Status</span>
@@ -204,7 +204,7 @@
         <div class="analytics-members" id="analytics-members-body"
              data-page-size="{{ member_page_size }}"
              data-guide-title="Members table"
-             data-guide-text="One row per matching account: the email is masked, then status (Active or Suspended), the news-alert flag, the categories the account follows, the last story it read and the last time it signed in. Nothing here can change an account."
+             data-guide-text="One row per matching account: the email is covered to protect user privacy, then status (Active or Suspended), the news-alert flag, the categories the account follows, the last story they read and the last time it signed in."
              hx-get="{% url 'control:analytics_members' %}"
              hx-trigger="load"
              hx-swap="innerHTML"

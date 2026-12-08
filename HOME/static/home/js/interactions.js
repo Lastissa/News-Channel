@@ -757,9 +757,7 @@
     var ENDPOINT = "/profile/settings/image/";
 
     var layer = document.querySelector("[data-avatar-crop]");
-    var fileInput = document.getElementById("profile-avatar-file");
-    var openBtn = document.querySelector("[data-upload-profile-image]");
-    if (!layer || !fileInput || !openBtn) return;
+    if (!layer) return;
 
     var stage = layer.querySelector("[data-avatar-crop-stage]");
     var stageCanvas = layer.querySelector("[data-avatar-crop-canvas]");
@@ -901,7 +899,8 @@
       pointers = {};
       stage.classList.remove("is-dragging");
       releasePhoto();
-      openBtn.focus();
+      var openBtn = document.querySelector("[data-upload-profile-image]");
+      if (openBtn) openBtn.focus();
     }
 
     function sendAvatar(blob) {
@@ -935,6 +934,7 @@
           var avatar = document.querySelector(".profile-avatar");
           if (avatar && payload.image_url) {
             avatar.src = payload.image_url;
+            avatar.setAttribute("data-download-url", payload.download_url || payload.image_url);
             avatar.onerror = function () {
               this.src = "/static/Profile_avatar_placeholder.png";
             };
@@ -966,11 +966,17 @@
     }
 
     /* ----- opening: the icon button only asks for a file ----- */
-    openBtn.addEventListener("click", function () {
-      fileInput.click();
+    /* Delegated: the profile tabs swap #profile-content, which replaces both
+       the button and the file input with new elements. */
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-upload-profile-image]")) return;
+      var fileInput = document.getElementById("profile-avatar-file");
+      if (fileInput) fileInput.click();
     });
 
-    fileInput.addEventListener("change", function () {
+    document.addEventListener("change", function (event) {
+      var fileInput = event.target;
+      if (fileInput.id !== "profile-avatar-file") return;
       var file = fileInput.files && fileInput.files[0];
       fileInput.value = "";   /* lets the same file be picked again after a cancel */
       if (!file) return;
@@ -1516,7 +1522,15 @@
     var countNode = document.querySelector("[data-comment-count]");
     if (!countNode) return;
     var total = document.querySelectorAll("[data-comment-item]").length;
-    countNode.textContent = total + " comment" + (total === 1 ? "" : "s");
+    var label = total + " comment" + (total === 1 ? "" : "s");
+    countNode.textContent = label;
+
+    /* The count beside the like button at the top of the story. */
+    var topCount = document.querySelector("[data-comment-total]");
+    if (topCount) {
+      topCount.textContent = total;
+      topCount.closest("a").setAttribute("aria-label", "Go to comments, " + label);
+    }
   }
 
   function ensureEmptyCommentPlaceholder() {
