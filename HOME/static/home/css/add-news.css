@@ -853,3 +853,54 @@ html.editor-modal-open { overflow: hidden; }
   max-width: 720px;
   margin: 38px auto 0;
 }
+
+/* Markdown tables in editor preview */
+.editor-preview-scroll .story-table-wrap,
+.story-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0 1.2rem;
+  border: 1px solid var(--line, #d7dbe2);
+  border-radius: 6px;
+  background: var(--paper, #fff);
+}
+.editor-preview-scroll .story-table,
+.story-table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.editor-preview-scroll .story-table th,
+.editor-preview-scroll .story-table td,
+.story-table th,
+.story-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line, #d7dbe2);
+  border-right: 1px solid var(--line, #d7dbe2);
+  vertical-align: top;
+  text-align: left;
+  color: var(--ink, #111);
+}
+.editor-preview-scroll .story-table th:last-child,
+.editor-preview-scroll .story-table td:last-child,
+.story-table th:last-child,
+.story-table td:last-child { border-right: 0; }
+.editor-preview-scroll .story-table tr:last-child td,
+.story-table tr:last-child td { border-bottom: 0; }
+.editor-preview-scroll .story-table th,
+.story-table th {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ink, #111) 5%, var(--paper, #fff));
+}
+.editor-preview-scroll .story-table tbody tr:nth-child(even),
+.story-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink, #111) 2%, var(--paper, #fff));
+}
+@media (max-width: 640px) {
+  .editor-preview-scroll .story-table, .story-table { font-size: 0.88rem; }
+  .editor-preview-scroll .story-table th, .editor-preview-scroll .story-table td,
+  .story-table th, .story-table td { padding: 8px 10px; }
+}

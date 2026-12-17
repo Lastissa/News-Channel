@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block adsense %}{% endblock %}
 {% load static %}
 
@@ -71,7 +71,7 @@
          data-author-name="{{ request.user.get_full_name|default:request.user.email|escapejs }}"
          data-support-email="{{ support_email|default:'' }}"
          data-customer-support-mobile="{{ customer_support_mobile|default:'' }}"
-         data-heavy-css="{% static 'home/css/add-news.css' %}?v=20261127-02"
+         data-heavy-css="{% static 'home/css/add-news.css' %}?v=20261217-1"
          data-heavy-js="{% static 'home/js/edit-news-editor.js' %}?v=20261127-02">
   <div class="editor-toolbar" data-editor-toolbar>
     <div class="editor-toolbar-main">
@@ -149,6 +149,20 @@
                     <div class="fg-row" data-guide-item="### Text = smallest subheading"><dt><code>###</code> Text</dt><dd>Smallest subheading</dd></div>
                     <div class="fg-row" data-guide-item="* Text = bullet point (use * only; - or + are not allowed)"><dt><code>*</code> Text</dt><dd>Bullet point. Use <code>*</code> only; <code>-</code>, <code>+</code> or any other bullet marker is not allowed</dd></div>
                     <div class="fg-row" data-guide-item="1. Text = numbered point, then 2., 3. and so on"><dt><code>1.</code> Text</dt><dd>Numbered point (then 2., 3. and so on)</dd></div>
+                  </dl>
+                </section>
+
+                <section class="fg-block" data-guide-section="Tables">
+                  <h3>Tables</h3>
+                  <p class="fg-copy-hint">Use normal markdown table syntax. Put the table on its own lines (leave a blank line before and after). The second line is the separator row.</p>
+                  <pre class="fg-code" data-guide-item="Markdown table example">| Position | University | Score |
+|---|---|---:|
+| 1 | University of Ibadan | 81.22 |
+| 2 | University of Lagos | 70.55 |</pre>
+                  <dl class="fg-table">
+                    <div class="fg-row" data-guide-item="| Header | Header | = table row"><dt><code>| Header | Header |</code></dt><dd>Table header row</dd></div>
+                    <div class="fg-row" data-guide-item="|---|---:| = separator row (use :--- left, :---: center, ---: right)"><dt><code>|---|---:|</code></dt><dd>Separator row (required). Use <code>:---:</code> for center and <code>---:</code> for right align</dd></div>
+                    <div class="fg-row" data-guide-item="| cell | cell | = table data row"><dt><code>| cell | cell |</code></dt><dd>Normal data row</dd></div>
                   </dl>
                 </section>
 
@@ -253,6 +267,7 @@
           <div class="editor-insert-bar" role="toolbar" aria-label="Insert formatting" data-insert-bar>
             <span class="editor-insert-label">Insert</span>
             <div class="editor-insert-group">
+              <button type="button" class="editor-insert-btn" data-insert="| Header 1 | Header 2 | Header 3 |\n|---|---|---|\n| Cell 1 | Cell 2 | Cell 3 |\n| Cell 4 | Cell 5 | Cell 6 |\n| Cell 7 | Cell 8 | Cell 9 |" data-insert-kind="block" title="Insert a 3 by 3 table">Table</button>
               <button type="button" class="editor-insert-btn" data-insert="# " data-insert-kind="line" title="Subheading">Heading</button>
               <button type="button" class="editor-insert-btn" data-insert="## " data-insert-kind="line" title="Smaller subheading">Heading 2</button>
               <button type="button" class="editor-insert-btn" data-insert="### " data-insert-kind="line" title="Smallest subheading">Heading 3</button>

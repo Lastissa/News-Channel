@@ -800,6 +800,80 @@ def _render_inline_video(direction, url, caption_text):
     )
 
 
+_TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
+
+
+def _split_table_row(line):
+    line = line.strip()
+    if line.startswith('|'):
+        line = line[1:]
+    if line.endswith('|'):
+        line = line[:-1]
+    return [cell.strip() for cell in line.split('|')]
+
+
+def _table_cell_align(cell):
+    cell = cell.strip()
+    left = cell.startswith(':')
+    right = cell.endswith(':')
+    if left and right:
+        return 'center'
+    if right:
+        return 'right'
+    return 'left'
+
+
+def _parse_markdown_table(lines, start_index, campaign=""):
+    """Parse a markdown pipe table starting at start_index.
+    Returns (html, next_index) or None."""
+    if start_index + 1 >= len(lines):
+        return None
+    header_line = lines[start_index].strip()
+    sep_line = lines[start_index + 1].strip()
+    if not header_line.startswith('|') or '|' not in header_line[1:]:
+        return None
+    if not _TABLE_SEP_RE.match(sep_line):
+        return None
+
+    headers = _split_table_row(header_line)
+    aligns = [_table_cell_align(c) for c in _split_table_row(sep_line)]
+    if len(aligns) < len(headers):
+        aligns += ['left'] * (len(headers) - len(aligns))
+
+    rows = []
+    i = start_index + 2
+    while i < len(lines):
+        row_line = lines[i].strip()
+        if not row_line or not row_line.startswith('|'):
+            break
+        rows.append(_split_table_row(row_line))
+        i += 1
+
+    def _cell_style(idx):
+        a = aligns[idx] if idx < len(aligns) else 'left'
+        return f' style="text-align:{a};"' if a != 'left' else ''
+
+    thead_cells = []
+    for idx, cell in enumerate(headers):
+        thead_cells.append(f'<th{_cell_style(idx)}>{_linkify_text(cell, campaign)}</th>')
+    body_rows = []
+    for row in rows:
+        tds = []
+        for idx in range(len(headers)):
+            cell = row[idx] if idx < len(row) else ''
+            tds.append(f'<td{_cell_style(idx)}>{_linkify_text(cell, campaign)}</td>')
+        body_rows.append('<tr>' + ''.join(tds) + '</tr>')
+
+    html = (
+        '<div class="story-table-wrap">'
+        '<table class="story-table">'
+        '<thead><tr>' + ''.join(thead_cells) + '</tr></thead>'
+        '<tbody>' + ''.join(body_rows) + '</tbody>'
+        '</table></div>'
+    )
+    return html, i
+
+
 def parse_story_content(content, campaign=""):
     """Render story text into a readable article structure with SEO-friendly blocks.
 
@@ -848,6 +922,13 @@ def parse_story_content(content, campaign=""):
             i += 1
             continue
 
+        if line.startswith('|'):
+            table_block = _parse_markdown_table(lines, i, campaign)
+            if table_block:
+                html_block, i = table_block
+                blocks.append(html_block)
+                continue
+
         heading_match = re.match(r"^(#+)\s*(.*)$", line)
         if heading_match:
             heading_level = len(heading_match.group(1))
@@ -886,6 +967,8 @@ def parse_story_content(content, campaign=""):
         while i < len(lines):
             current = lines[i].strip()
             if not current:
+                break
+            if current.startswith('|') and (i + 1) < len(lines) and _TABLE_SEP_RE.match(lines[i + 1].strip()):
                 break
             if re.match(r"^(#+\s+|\*\s+|\d+\.\s+|imgl\s+|imgr\s+|imgc\s+|vidl\s+|vidr\s+|vidc\s+|filel\s+|btn\s+)", current):
                 break
@@ -1104,6 +1187,11 @@ def _clean_content_block(block):
         line = line.strip()
         if not line:
             continue
+        if _TABLE_SEP_RE.match(line):
+            continue
+        if line.startswith('|') and '|' in line[1:]:
+            cells = [c.strip() for c in _split_table_row(line) if c.strip()]
+            line = ' | '.join(cells)
         btn_match = BTN_TOKEN_RE.match(line)
         if btn_match:
             btn_url, btn_label = btn_match.groups()

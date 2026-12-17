@@ -167,8 +167,16 @@
             <tr><td data-label="You type"><span class="hb-code">imgc</span> URL description</td><td data-label="You get">An image in the centre, on its own line</td></tr>
             <tr><td data-label="You type"><span class="hb-code">filel</span> URL link text</td><td data-label="You get">A download link for a file</td></tr>
             <tr><td data-label="You type"><span class="hb-code">btn</span> URL text</td><td data-label="You get">A button the reader can tap, carrying your text</td></tr>
+            <tr><td data-label="You type"><span class="hb-code">| A | B |</span> table rows (markdown table)</td><td data-label="You get">A table. Use a normal markdown table: header row, separator row, then data rows.</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="doc-callout">
+        <p><strong>Tables:</strong> use regular markdown table syntax. Leave a blank line before and after the table. The second line must be the separator row (for example <span class="hb-code">|---|---|---:|</span>).</p>
+        <pre class="fg-code" style="margin-top:10px; white-space:pre-wrap;">| Position | University | Score |
+|---|---|---:|
+| 1 | University of Ibadan | 81.22 |
+| 2 | University of Lagos | 70.55 |</pre>
       </div>
       <div class="doc-callout">
         <p><strong>Captions:</strong> the description you type after an image URL becomes that image's caption. Without one, no caption is shown.</p>

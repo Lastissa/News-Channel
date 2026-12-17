@@ -1398,6 +1398,69 @@
 
 
 
+  function isTableSepLine(line) {
+    return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(String(line || "").trim());
+  }
+
+  function splitTableRow(line) {
+    var s = String(line || "").trim();
+    if (s.charAt(0) === "|") s = s.slice(1);
+    if (s.charAt(s.length - 1) === "|") s = s.slice(0, -1);
+    return s.split("|").map(function (cell) { return cell.trim(); });
+  }
+
+  function tableCellAlign(cell) {
+    var c = String(cell || "").trim();
+    var left = c.charAt(0) === ":";
+    var right = c.charAt(c.length - 1) === ":";
+    if (left && right) return "center";
+    if (right) return "right";
+    return "left";
+  }
+
+  function parseMarkdownTable(lines, startIndex) {
+    if (startIndex + 1 >= lines.length) return null;
+    var headerLine = String(lines[startIndex] || "").trim();
+    var sepLine = String(lines[startIndex + 1] || "").trim();
+    if (headerLine.charAt(0) !== "|" || headerLine.indexOf("|", 1) === -1) return null;
+    if (!isTableSepLine(sepLine)) return null;
+
+    var headers = splitTableRow(headerLine);
+    var aligns = splitTableRow(sepLine).map(tableCellAlign);
+    while (aligns.length < headers.length) aligns.push("left");
+
+    var rows = [];
+    var i = startIndex + 2;
+    while (i < lines.length) {
+      var rowLine = String(lines[i] || "").trim();
+      if (!rowLine || rowLine.charAt(0) !== "|") break;
+      rows.push(splitTableRow(rowLine));
+      i += 1;
+    }
+
+    function cellStyle(idx) {
+      var a = aligns[idx] || "left";
+      return a !== "left" ? ' style="text-align:' + a + ';"' : "";
+    }
+
+    var thead = headers.map(function (cell, idx) {
+      return "<th" + cellStyle(idx) + ">" + linkifyText(cell) + "</th>";
+    }).join("");
+    var tbody = rows.map(function (row) {
+      var tds = [];
+      for (var idx = 0; idx < headers.length; idx += 1) {
+        var cell = idx < row.length ? row[idx] : "";
+        tds.push("<td" + cellStyle(idx) + ">" + linkifyText(cell) + "</td>");
+      }
+      return "<tr>" + tds.join("") + "</tr>";
+    }).join("");
+
+    return {
+      html: '<div class="story-table-wrap"><table class="story-table"><thead><tr>' + thead + '</tr></thead><tbody>' + tbody + '</tbody></table></div>',
+      nextIndex: i
+    };
+  }
+
   function parseStoryContent(content) {
 
     if (!content) return "";
@@ -1484,6 +1547,15 @@
 
 
 
+      if (line.charAt(0) === "|") {
+        var tableBlock = parseMarkdownTable(lines, i);
+        if (tableBlock) {
+          blocks.push(tableBlock.html);
+          i = tableBlock.nextIndex;
+          continue;
+        }
+      }
+
       var headingMatch = line.match(headingRe);
 
       if (headingMatch) {
@@ -1561,6 +1633,8 @@
         var paragraphLine = lines[i].trim();
 
         if (!paragraphLine) break;
+
+        if (paragraphLine.charAt(0) === "|" && (i + 1) < lines.length && isTableSepLine(lines[i + 1])) break;
 
         if (starterRe.test(paragraphLine)) break;
 
@@ -2620,6 +2694,7 @@
     btn.addEventListener("click", function () {
 
       var token = btn.getAttribute("data-insert");
+      if (token) token = token.replace(/\\n/g, "\n");
 
       var value = contentInput.value;
 
@@ -2631,7 +2706,24 @@
 
       var selected = value.slice(start, end);
 
-      var inline = btn.getAttribute("data-insert-kind") === "inline";
+      var kind = btn.getAttribute("data-insert-kind") || "line";
+      var inline = kind === "inline";
+      var block = kind === "block";
+
+      if (block) {
+        var before = "";
+        if (start > 0) {
+          var prev = value.slice(0, start);
+          if (/\n\n$/.test(prev)) before = "";
+          else if (/\n$/.test(prev)) before = "\n";
+          else before = "\n\n";
+        }
+        var after = (end < value.length && value.charAt(end) !== "\n") ? "\n" : "";
+        contentInput.focus();
+        contentInput.setSelectionRange(start, end);
+        insertAtCursor(before + token + after);
+        return;
+      }
 
 
 
