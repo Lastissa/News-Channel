@@ -1,20 +1,32 @@
-{% comment %}The filter bar. It sits in its own slot so a search can swap it in without reloading the page.{% endcomment %}
+﻿{% comment %}The filter bar. It sits in its own slot so a search can swap it in without reloading the page.{% endcomment %}
 {% if query %}
 <div class="search-filter-bar" aria-label="Search filters">
-  <label class="search-filter-label" for="search-scope">Filter</label>
-  <select id="search-scope"
-          name="scope"
-          class="search-filter-select"
-          hx-get="{% url 'home:search' %}"
-          hx-trigger="change"
-          hx-target="#search-results"
-          hx-swap="innerHTML"
-          hx-indicator="#search-results-indicator"
-          hx-include="#search-page-input"
-          hx-vals='{"page":"1"}'>
-    {% for value, label in search_scope_choices.items %}
-      <option value="{{ value }}" {% if search_scope == value %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
+  <div class="search-filter-group">
+    <span class="search-filter-label">Search in</span>
+    <div class="search-pill-group" role="group" aria-label="Search in">
+      <label class="search-pill-option">
+        <input type="checkbox" class="search-pill-input" data-scope-option value="headline" {% if "headline" in selected_scopes %}checked{% endif %}>
+        <span class="search-pill-ui">Headline</span>
+      </label>
+      <label class="search-pill-option">
+        <input type="checkbox" class="search-pill-input" data-scope-option value="content" {% if "content" in selected_scopes %}checked{% endif %}>
+        <span class="search-pill-ui">Content</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="search-filter-group">
+    <span class="search-filter-label">Sort</span>
+    <div class="search-pill-group" role="group" aria-label="Sort results">
+      <label class="search-pill-option">
+        <input type="radio" class="search-pill-input" name="sort_pick" data-sort-option value="newest" {% if sort == "newest" %}checked{% endif %}>
+        <span class="search-pill-ui">Newest</span>
+      </label>
+      <label class="search-pill-option">
+        <input type="radio" class="search-pill-input" name="sort_pick" data-sort-option value="oldest" {% if sort == "oldest" %}checked{% endif %}>
+        <span class="search-pill-ui">Oldest</span>
+      </label>
+    </div>
+  </div>
 </div>
 {% endif %}

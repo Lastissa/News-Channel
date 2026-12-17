@@ -1544,16 +1544,43 @@ class SearchView(View):
     SCOPE_CONTENT = "content"
     SCOPE_ALL = "all"
     SCOPE_CHOICES = {
-        SCOPE_HEADLINE: "Headline only",
-        SCOPE_ALL: "Headline and story content",
-        SCOPE_CONTENT: "Story content only",
+        SCOPE_HEADLINE: "Headline",
+        SCOPE_CONTENT: "Content",
+    }
+    SORT_NEWEST = "newest"
+    SORT_OLDEST = "oldest"
+    SORT_CHOICES = {
+        SORT_NEWEST: "Newest",
+        SORT_OLDEST: "Oldest",
     }
 
     def get(self, request):
         query = request.GET.get("q", "").strip()
-        scope = (request.GET.get("scope") or self.SCOPE_HEADLINE).strip().lower()
-        if scope not in self.SCOPE_CHOICES:
+        raw_scopes = [s.strip().lower() for s in request.GET.getlist("scope") if s.strip()]
+        # Backward compat: scope=all means headline + content.
+        if self.SCOPE_ALL in raw_scopes:
+            raw_scopes = [self.SCOPE_HEADLINE, self.SCOPE_CONTENT]
+        selected_scopes = [s for s in (self.SCOPE_HEADLINE, self.SCOPE_CONTENT) if s in raw_scopes]
+        if not selected_scopes:
+            # Also accept a single legacy/empty value.
+            single = (request.GET.get("scope") or "").strip().lower()
+            if single == self.SCOPE_ALL:
+                selected_scopes = [self.SCOPE_HEADLINE, self.SCOPE_CONTENT]
+            elif single in (self.SCOPE_HEADLINE, self.SCOPE_CONTENT):
+                selected_scopes = [single]
+            else:
+                selected_scopes = [self.SCOPE_HEADLINE]
+
+        if set(selected_scopes) == {self.SCOPE_HEADLINE, self.SCOPE_CONTENT}:
+            scope = self.SCOPE_ALL
+        elif self.SCOPE_CONTENT in selected_scopes:
+            scope = self.SCOPE_CONTENT
+        else:
             scope = self.SCOPE_HEADLINE
+
+        sort = (request.GET.get("sort") or self.SORT_NEWEST).strip().lower()
+        if sort not in self.SORT_CHOICES:
+            sort = self.SORT_NEWEST
         page_number = _resolve_page_number(request.GET.get("page"), default=1)
 
         base_qs = _home_blog_queryset()
@@ -1566,6 +1593,9 @@ class SearchView(View):
                 base_qs = base_qs.filter(heading__icontains=query)
         else:
             base_qs = base_qs.none()
+
+        if sort == self.SORT_OLDEST:
+            base_qs = base_qs.order_by("date_created", "pk")
 
         paginator = Paginator(base_qs, 5)
         if page_number > paginator.num_pages and paginator.num_pages:
@@ -1582,15 +1612,35 @@ class SearchView(View):
         else:
             meta_description = f"Search {project} news, reports and updates. Type a keyword to find the education, university and policy stories that matter to you."
 
+        headline_ticker_text = " * ".join(
+            post.heading for post in page.object_list if getattr(post, "heading", "")
+        )
+
+        continue_popup_enabled = bool(
+            getattr(settings, "CONTINUE_POPUP_ENABLED_ON_HOME", False)
+        )
+        continue_popup = (
+            _continue_popup_context(request.user) if continue_popup_enabled else {}
+        )
+
         context = {
             "query": query,
             "search_scope": scope,
             "search_scope_choices": self.SCOPE_CHOICES,
+            "selected_scopes": selected_scopes,
+            "sort": sort,
+            "sort_choices": self.SORT_CHOICES,
             "is_filtered": bool(query),
             "canonical_url": canonical_url,
             "meta_description": meta_description,
             "page_range": list(paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)),
+            "headline_ticker_text": headline_ticker_text,
+            "announcement_items": _announcement_items(),
+            "teaser_items": _teaser_items(),
+            "categories": get_category_choices(),
+            "continue_popup_enabled": continue_popup_enabled,
             **_page_context(page, request.user),
+            **continue_popup,
         }
         if request.headers.get("HX-Request"):
             return render(request, "HOME/partials/search_ajax.html", context)

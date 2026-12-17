@@ -1,38 +1,139 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static %}
+{% load archive_extras home_extras %}
 
 {% block title %}{% if query %}Search: {{ query|truncatechars:50 }} | {{ project_name }}{% else %}Search | {{ project_name }}{% endif %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="index, follow">{% endblock %}
 
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261216-1">
+  {% if continue_popup_enabled %}{% include "includes/continue_popup_critical.html" %}{% endif %}
+{% endblock extra_head %}
+
 {% block extra_scripts %}
   {{ block.super }}
+  {% if continue_popup_enabled %}<script src="{% static 'home/js/continue-popup.js' %}?v=20261012-1" defer></script>{% endif %}
   <script src="{% static 'home/js/htmx.min.js' %}?v=20261106-1" defer></script>
-  <script src="{% static 'home/js/search_page.js' %}?v=20261118-1" defer></script>
+  <script src="{% static 'home/js/search_page.js' %}?v=20261118-2" defer></script>
+  <script src="{% static 'home/js/headline-ticker.js' %}" defer></script>
+  <script src="{% static 'home/js/most-viewed.js' %}?v=20261107-1" defer></script>
+  <script src="{% static 'home/js/personalized.js' %}?v=20261204-1" defer></script>
 {% endblock %}
 
-{% comment %}
-  SEARCH RESULTS LIVE HERE, not on the home page. /search/?q=... is its own
-  indexable page (the view keeps ?q= in the canonical), so a reader's search
-  never competes with, or gets folded into, the homepage. Reached by the
-  navbar search form and by the permanent redirect from the old /?q= URL.
-{% endcomment %}
 {% block content %}
+{% static 'home_no_bg.svg' as placeholder %}
+
+<div class="carousel-progress-bar" style="position: relative; height: 3px; background: rgba(250, 15, 15, 0.91); width: 100%; margin-bottom: 4px;">
+  <div class="carousel-progress-fill" style="height: 100%; background: var(--brand); width: 0%; transition: width 0.1s linear;"></div>
+</div>
+
+{% if announcement_items %}
+<div class="announcement-ticker" aria-label="Announcements">
+  <div class="headline-ticker-track" data-ticker-track>
+    <span class="headline-ticker-segment" data-ticker-segment>
+      {% for item in announcement_items %}<a class="announcement-ticker-link" href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_self"{% endif %}>{{ item.text }}</a><span class="ticker-sep" aria-hidden="true">*</span>{% endfor %}
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<section class="category-hero-band search-hero-band" aria-labelledby="headline">
+  <div class="category-hero-band-inner">
+    <div class="category-hero-top">
+      <div>
+        <p class="category-page-eyebrow">Search</p>
+        <h1 class="category-hero-title" id="headline">{% if query %}Search results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ project_name }}{% endif %}</h1>
+        {% comment %} <p class="category-hero-lead">Find stories by headline or search across full story content. Use the filters to narrow results and sort by newest or oldest.</p> {% endcomment %}
+      </div>
+    </div>
+
+    <form class="search-page-form" action="{% url 'home:search' %}" method="get" role="search"
+          hx-get="{% url 'home:search' %}" hx-target="#search-results" hx-swap="innerHTML"
+          hx-push-url="true" hx-indicator="#search-results-indicator">
+      <label class="visually-hidden" for="search-page-input">Search stories</label>
+      <input id="search-page-input" type="search" name="q" value="{{ query }}" placeholder="Search stories" autocomplete="off" required>
+      <input type="hidden" name="scope" id="search-scope-hidden" value="{{ search_scope|default:'headline' }}">
+      <input type="hidden" name="sort" id="search-sort-hidden" value="{{ sort|default:'newest' }}">
+      <button type="submit">Search</button>
+    </form>
+
+    <div id="search-filter-slot">{% include "HOME/partials/search_filter.html" %}</div>
+
+    <div class="category-nav-wrap" aria-label="Browse categories">
+      <span class="category-nav-label">Explore categories</span>
+      <nav class="category-nav">
+        <a class="category-nav-pill" href="{% url 'home:home' %}">All</a>
+        {% for value, label in categories %}
+        <a class="category-nav-pill" href="{% url 'home:category' slug=value|slugify %}">{{ label|title }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+</section>
+
+<div class="hero-row">
+  <section class="hero" aria-label="Search spotlight">
+    <div class="hero-empty" id="search-spotlight">
+      <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Discover stories{% endif %}</p>
+      <h2 class="hero-headline hero-headline-empty">{% if query %}{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}result{% else %}results{% endif %} found{% else %}Search {{ project_name }}{% endif %}</h2>
+      <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">{% if query %}Use filters above to switch between headline only, full search, and newest/oldest.{% else %}Type a keyword to find the stories that matter to you.{% endif %}</p>
+    </div>
+  </section>
+
+  <aside class="hero-teaser" id="teaser-carousel" aria-label="Adverts"
+         data-autoplay="6000" data-resume-after="4500">
+    <div class="teaser-track" data-teaser-track tabindex="0"
+         aria-label="Advert carousel. It advances automatically; scroll or use the arrow buttons to choose an advert.">
+      {% for item in teaser_items %}
+      {% if item.url %}<a class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}" href="{{ item.url }}" rel="sponsored noopener" data-ad-click{% if item.url|slice:":4" == "http" %} target="_blank"{% endif %} aria-label="{{ item.heading|default:'Advert' }}"
+           data-index="{{ forloop.counter0 }}"
+           data-ad-view="{{ item.view_url }}"
+           {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% else %}<div class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}"
+           data-index="{{ forloop.counter0 }}"
+           data-ad-view="{{ item.view_url }}"
+           {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% endif %}
+        {% if item.heading or item.body or not item.image %}
+        <div class="teaser-slide-inner">
+          {% if item.heading %}<p class="teaser-heading">{{ item.heading }}</p>{% endif %}
+          {% if item.body %}<p class="teaser-body">{{ item.body }}</p>{% endif %}
+          {% if not item.heading and not item.body %}<p class="teaser-placeholder">Coming soon</p>{% endif %}
+        </div>
+        {% endif %}
+      {% if item.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+      {% if teaser_items|length > 1 %}<span class="teaser-spacer" aria-hidden="true"></span>{% endif %}
+    </div>
+    {% if teaser_items|length > 1 %}
+    <div class="teaser-controls" data-teaser-controls>
+      <button type="button" class="teaser-arrow" data-teaser-prev aria-label="Previous advert" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 7 10l5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="teaser-arrow" data-teaser-next aria-label="Next advert">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 13 10l-5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+
 <section class="story-grid-section search-page">
   <div class="section-heading">
-    <h1 id="headline">{% if query %}Search results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ project_name }}{% endif %}</h1>
+    <h2 id="search-results-heading">{% if query %}Results{% else %}Stories{% endif %}</h2>
+    {% if headline_ticker_text or page_obj.object_list %}
+    <div class="headline-ticker">
+      <div class="headline-ticker-track" data-ticker-track data-ticker-speed="35">
+        <span class="headline-ticker-segment" data-ticker-segment>
+          {% if page_obj.object_list %}
+            {% for post in page_obj.object_list %}{% if post.heading and forloop.counter0 < 8 %}<a href="{% url 'blog:story_detail' post.slug %}" style="color: inherit; text-decoration: none;">{{ post.heading }}</a><span class="ticker-sep">*</span>{% endif %}{% endfor %}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+    {% endif %}
+    {% if query %}<a class="clear-filter" href="{% url 'home:search' %}">Clear search</a>{% endif %}
   </div>
-
-  <form class="search-page-form" action="{% url 'home:search' %}" method="get" role="search"
-        hx-get="{% url 'home:search' %}" hx-target="#search-results" hx-swap="innerHTML"
-        hx-push-url="true" hx-indicator="#search-results-indicator">
-    <label class="visually-hidden" for="search-page-input">Search stories</label>
-    <input id="search-page-input" type="search" name="q" value="{{ query }}" placeholder="Search stories" autocomplete="off" required>
-    <input type="hidden" name="scope" id="search-scope-hidden" value="{{ search_scope|default:'headline' }}">
-    <button type="submit">Search</button>
-  </form>
-
-  <div id="search-filter-slot">{% include "HOME/partials/search_filter.html" %}</div>
 
   <div id="search-results-indicator" class="htmx-indicator search-skeleton-wrap" aria-hidden="true">
     <div class="search-skeleton-grid">
@@ -46,4 +147,14 @@
     {% include "HOME/partials/search_results.html" %}
   </div>
 </section>
+
+{% include "includes/personalized_popup.html" %}
+{% endblock %}
+
+{% block newsletter_popup %}
+{% include "includes/newsletter_popup.html" %}
+{% endblock %}
+
+{% block continue_popup %}
+{% if continue_popup_enabled %}{% include "HOME/partials/continue_popup.html" %}{% endif %}
 {% endblock %}
