@@ -55,6 +55,8 @@ SEPARATOR_RE = re.compile(r"^([^\w\s])\1{3,}$")
 SYMBOL_ONLY_RE = re.compile(r"^[^\w]{4,}$", re.UNICODE)
 #   a run of the same symbol inside text, e.g. "wow!!!!!!!!!!" or "-----"
 LONG_SYMBOL_RUN_RE = re.compile(r"([^\w\s])\1{7,}")
+#   markdown table separator row, e.g. |---|---:| (valid table syntax, not decoration)
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$")
 
 
 #   SELF PROMOTION PHRASES. A story is a report, not a profile page, so it may
@@ -321,6 +323,9 @@ def validate_story(heading, content):
             continue
         if STARTER_RE.match(stripped) and not SEPARATOR_RE.match(stripped):
             #   a real "* item" / "# title" line is judged by the heading rules
+            continue
+        if TABLE_SEP_RE.match(stripped):
+            #   markdown table separator row (|---|---|); valid table syntax, not decorative noise
             continue
         if SEPARATOR_RE.match(stripped) or (SYMBOL_ONLY_RE.match(stripped) and not HEADING_RE.match(stripped)):
             separator_lines.append(stripped)
