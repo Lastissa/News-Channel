@@ -121,6 +121,7 @@ html[data-theme="dark"] .share-btn-twitter .share-icon { filter: invert(1); }
 .share-btn-whatsapp { color: #128c42; border-color: #128c42; }
 .share-btn-facebook { color: #1467c4; border-color: #1467c4; }
 .share-btn-twitter { color: var(--ink); border-color: var(--ink); }
+.share-btn-instagram { color: #d62976; border-color: #d62976; }
 
 @media (max-width: 768px) {
     .story-metrics-group {

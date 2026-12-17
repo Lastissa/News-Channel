@@ -59,8 +59,6 @@
       <button type="submit">Search</button>
     </form>
 
-    <div id="search-filter-slot">{% include "HOME/partials/search_filter.html" %}</div>
-
     <div class="category-nav-wrap" aria-label="Browse categories">
       <span class="category-nav-label">Explore categories</span>
       <nav class="category-nav">
@@ -134,6 +132,8 @@
     {% endif %}
     {% if query %}<a class="clear-filter" href="{% url 'home:search' %}">Clear search</a>{% endif %}
   </div>
+
+  <div id="search-filter-slot" class="search-filter-sticky">{% include "HOME/partials/search_filter.html" %}</div>
 
   <div id="search-results-indicator" class="htmx-indicator search-skeleton-wrap" aria-hidden="true">
     <div class="search-skeleton-grid">

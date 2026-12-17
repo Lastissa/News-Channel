@@ -149,12 +149,9 @@
           </div>
           <div class="story-copy-link-row story-share-row" data-story-share>
             {% comment %}
-              Share formats differ per network on purpose: WhatsApp gets the
-              WhatsApp ready recap (heading + the "JUST IN" lead + byline +
-              site line), Facebook takes the bare link, X takes the heading and
-              link, and the plain Share button copies the link. Social links
-              are opened by interactions.js from the data attributes so the
-              encoding of each text lives in one place.
+              WhatsApp keeps its recap format. Facebook, X and Instagram use the same
+              formatted text (headline, first paragraph, CTA, URL); JS handles each
+              platform's URL/copy limitations.
             {% endcomment %}
             <button type="button" class="share-btn share-btn-copy" data-share-btn
                     data-share-url="{{ site_domain }}{{ request.path }}"
@@ -179,6 +176,13 @@ full details 👇
             <button type="button" class="share-btn share-btn-facebook" data-share-platform="facebook"
                     data-share-url="{{ site_domain }}{{ request.path }}"
                     data-share-title="{{ blog.heading }}"
+                    data-share-text="{{ blog.heading }}
+
+{{ blog_content_html|filter_copy_btn_text }}
+
+READ FULL STORY IN COMMENT
+
+{{ site_domain }}{{ request.path }}"
                     aria-label="Share on Facebook">
               <img class="share-icon" src="{% static 'blog/file/2023_Facebook_icon.svg' %}" alt="" width="16" height="16" loading="lazy">
               {% comment %} <span>Facebook</span> {% endcomment %}
@@ -186,9 +190,30 @@ full details 👇
             <button type="button" class="share-btn share-btn-twitter" data-share-platform="twitter"
                     data-share-url="{{ site_domain }}{{ request.path }}"
                     data-share-title="{{ blog.heading }}"
+                    data-share-text="{{ blog.heading }}
+
+{{ blog_content_html|filter_copy_btn_text }}
+
+READ FULL STORY IN COMMENT
+
+{{ site_domain }}{{ request.path }}"
                     aria-label="Share on X">
               <img class="share-icon" src="{% static 'blog/file/X_logo_2023.svg' %}" alt="" width="16" height="16" loading="lazy">
               {% comment %} <span>X</span> {% endcomment %}
+            </button>
+            <button type="button" class="share-btn share-btn-instagram" data-share-platform="instagram"
+                    data-share-url="{{ site_domain }}{{ request.path }}"
+                    data-share-title="{{ blog.heading }}"
+                    data-share-text="{{ blog.heading }}
+
+{{ blog_content_html|filter_copy_btn_text }}
+
+READ FULL STORY IN COMMENT
+
+{{ site_domain }}{{ request.path }}"
+                    aria-label="Share on Instagram">
+              <img class="share-icon" src="{% static 'blog/file/Instagram_icon.svg' %}" alt="" width="16" height="16" loading="lazy">
+              {% comment %} <span>Instagram</span> {% endcomment %}
             </button>
           </div>
         </div>

@@ -571,7 +571,7 @@
     }
   });
 
-  /* ---------- share: WhatsApp / Facebook / X, each its own text format ---------- */
+  /* ---------- share: WhatsApp / Facebook / X / Instagram ---------- */
   document.addEventListener("click", function (event) {
     var btn = event.target.closest("[data-share-platform]");
     if (!btn) return;
@@ -581,22 +581,57 @@
     var url = btn.dataset.shareUrl || window.location.href;
     var title = btn.dataset.shareTitle || document.title;
     var text = btn.dataset.shareText || title;
-    var target = "";
 
-    if (platform === "whatsapp") {
-      /* WhatsApp gets the recap text only; the link was deliberately dropped
-         from the top so it no longer shows twice. */
-      target = "https://wa.me/?text=" + encodeURIComponent(text);
-    } else if (platform === "facebook") {
-      /* Facebook sharer only honours the link; extra copy is ignored. */
-      target = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
-    } else if (platform === "twitter") {
-      /* X takes a short heading plus the link. */
-      target = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) +
-        "&url=" + encodeURIComponent(url);
+    function copyText(value, done) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () { done(true); }).catch(function () { done(false); });
+        return;
+      }
+      var ta = document.createElement("textarea");
+      ta.value = value;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
     }
 
-    if (target) window.open(target, "_blank", "noopener,noreferrer");
+    if (platform === "whatsapp") {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (platform === "twitter") {
+      /* X intent takes the formatted share text. */
+      window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (platform === "facebook") {
+      /* Facebook sharer only accepts a URL; copy the formatted text so the user can paste it. */
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener,noreferrer");
+      copyText(text, function (ok) {
+        if (ok && typeof bottomToast === "function") bottomToast("Share text copied. Paste it into your Facebook post.");
+      });
+      return;
+    }
+
+    if (platform === "instagram") {
+      /* Instagram has no web text-share intent; copy the formatted text and open Instagram. */
+      window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+      copyText(text, function (ok) {
+        if (ok && typeof bottomToast === "function") {
+          bottomToast("Share text copied. Paste it on Instagram (link in comment).");
+        } else if (typeof bottomToast === "function") {
+          bottomToast("Could not copy share text.", "error");
+        }
+      });
+      return;
+    }
   });
 
   /* ---------- newsletter: optimistic submit, revert on failure ---------- */

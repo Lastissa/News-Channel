@@ -82,7 +82,7 @@
           <a class="category-sort-btn {% if sort == 'oldest' %}is-active{% endif %}" href="?sort=oldest#headline" {% if sort == 'oldest' %}aria-current="true"{% endif %}>Oldest</a>
         </div>
       </div>
-      <p class="category-toolbar-note">Showing {{ category_label|lower }} stories{% if sort == 'oldest' %}, oldest first{% else %}, newest first{% endif %}.</p>
+      {% comment %} <p class="category-toolbar-note">Showing {{ category_label|lower }} stories{% if sort == 'oldest' %}, oldest first{% else %}, newest first{% endif %}.</p> {% endcomment %}
     </div>
   </div>
 </section>
