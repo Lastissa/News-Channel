@@ -37,7 +37,7 @@
   {% url 'home:home' as breadcrumb_home_url %}
   {% url 'home:category' blog.category|slugify as breadcrumb_category_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url blog.get_category_display|title breadcrumb_category_url blog.heading %}
-  <link rel="stylesheet" href="{% static 'blog/css/story-detail.css' %}?v=20261208-1">
+  <link rel="stylesheet" href="{% static 'blog/css/story-detail.css' %}?v=20261217-2">
   <link rel="stylesheet" href="{% static 'blog/css/story-ads.css' %}?v=20261023-2">
   <link rel="stylesheet" href="{% static 'home/css/image-viewer.css' %}?v=20261208-2">
   {% if request.user.is_authenticated %}
@@ -50,11 +50,14 @@
 {% block content %}
 {% static '404.jpg' as image_fallback %}
 {% if ticker_text %}
-<div class="story-ticker" aria-hidden="true">
-  <div class="story-ticker-track" data-ticker-track>
-    <span class="story-ticker-segment" data-ticker-segment>{{ ticker_text }}</span>
-    <span class="story-ticker-segment" data-ticker-segment>{{ ticker_text }}</span>
+<div class="story-ticker-wrap" data-story-ticker-wrap>
+  <div class="story-ticker" aria-hidden="true">
+    <div class="story-ticker-track" data-ticker-track>
+      <span class="story-ticker-segment" data-ticker-segment>{{ ticker_text }}</span>
+      <span class="story-ticker-segment" data-ticker-segment>{{ ticker_text }}</span>
+    </div>
   </div>
+  <button type="button" class="story-ticker-close" data-story-ticker-close aria-label="Hide headline ticker" title="Hide">X</button>
 </div>
 {% endif %}
 <section class="story-article-shell">
@@ -445,7 +448,7 @@ full details 👇
 
 {% block extra_scripts %}
   {{ block.super }}
-  <script src="{% static 'blog/js/story-ticker.js' %}" defer></script>
+  <script src="{% static 'blog/js/story-ticker.js' %}?v=20261217-2" defer></script>
   <script src="{% static 'home/js/image-viewer.js' %}?v=20261208-2" defer></script>
   <script src="{% static 'blog/js/story-toc.js' %}?v=20261017-2" defer></script>
   <script src="{% static 'blog/js/category-recommendations.js' %}?v=20261012-1" defer></script>

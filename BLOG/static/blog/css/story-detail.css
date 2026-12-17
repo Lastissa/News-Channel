@@ -1,10 +1,40 @@
 /* ---------- top-of-page reading ticker ---------- */
+.story-ticker-wrap {
+  position: sticky;
+  top: var(--header-h, 64px);
+  z-index: 40;
+}
 .story-ticker {
   background: linear-gradient(var(--brand) , 90%, var(--brand-deep));
   overflow: hidden;
   white-space: nowrap;
   padding: 9px 0;
 }
+.story-ticker-close {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  margin-top: 0;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0 0 6px 6px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+}
+.story-ticker-close:hover { background: #b42318; }
+.story-ticker-close:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.story-ticker-wrap.is-scrolling .story-ticker-close { display: inline-flex; }
+.story-ticker-wrap.is-dismissed { display: none; }
 
 .story-ticker-track {
   display: inline-flex;
