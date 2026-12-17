@@ -1,7 +1,19 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static seo_tags %}
+{% load archive_extras home_extras %}
 
-{% block title %}{{ category_label }} News | {{ project_name }}{% endblock %}
+{% block preload %}
+{% if featured_posts and featured_posts.0.image_1 %}
+{% with hero_preload=featured_posts.0.image_1|cloudinary_image:"f_auto/q_auto/w_1280" hero_preload_srcset=featured_posts.0.image_1|cloudinary_srcset:"640,960,1280,1600" %}
+<link rel="preload" as="image" href="{{ hero_preload }}"{% if hero_preload_srcset %} imagesrcset="{{ hero_preload_srcset }}" imagesizes="(max-width: 899px) 100vw, 70vw"{% endif %} fetchpriority="high">
+{% endwith %}
+{% endif %}
+{% if teaser_items and teaser_items.0.image %}
+<link rel="preload" as="image" href="{{ teaser_items.0.image }}">
+{% endif %}
+{% endblock preload %}
+
+{% block title %}{{ category_label }} News | {{ project_name }}{% if page_obj.number > 1 %} | Page {{ page_obj.number }}{% endif %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="index, follow">{% endblock %}
 
@@ -9,33 +21,229 @@
   {{ block.super }}
   {% url 'home:home' as breadcrumb_home_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url category_label %}
-{% endblock %}
+  <meta name="yandex-verification" content="1093315bd8192b90" />
+  <link rel="stylesheet" href="{% static 'home/css/personalized.css' %}?v=20261216-1">
+  {% if continue_popup_enabled %}{% include "includes/continue_popup_critical.html" %}{% endif %}
+{% endblock extra_head %}
 
 {% comment %}
-  PERMANENT CATEGORY LANDING PAGE at /category/<category-slog>/ . A stable
-  subpath (not a ?category= query) so search engines can discover and index a
-  category as its own page. The view maps the slug back to the stored category
-  name; an unknown slug 404s instead of rendering an empty indexable page.
+  CATEGORY LANDING PAGE at /category/<category-slog>/.
+  Built like a landing page on purpose: many readers arrive here directly from
+  search and should understand where they are, see fresh stories, discover other
+  categories, and keep moving without the page feeling like a dead-end filter.
 {% endcomment %}
 {% block content %}
-<section class="story-grid-section category-page">
-  <p class="category-page-eyebrow">Category</p>
-  <div class="section-heading">
-    <h1 id="headline">{{ category_label }} news</h1>
-  </div>
+{% static 'home_no_bg.svg' as placeholder %}
 
-  <div class="story-grid">
-    {% for post in page_obj.object_list %}
-      {% include "HOME/partials/_story_card.html" with post=post %}
-    {% empty %}
-      <p class="empty-state">No {{ category_label|lower }} stories published yet. Check back shortly.</p>
+<div class="carousel-progress-bar" style="position: relative; height: 3px; background: rgba(250, 15, 15, 0.91); width: 100%; margin-bottom: 4px;">
+  <div class="carousel-progress-fill" style="height: 100%; background: var(--brand); width: 0%; transition: width 0.1s linear;"></div>
+</div>
+
+{% if announcement_items %}
+<div class="announcement-ticker" aria-label="Announcements">
+  <div class="headline-ticker-track" data-ticker-track>
+    <span class="headline-ticker-segment" data-ticker-segment>
+      {% for item in announcement_items %}<a class="announcement-ticker-link" href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_self"{% endif %}>{{ item.text }}</a><span class="ticker-sep" aria-hidden="true">*</span>{% endfor %}
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<section class="category-hero-band" aria-labelledby="category-title">
+  <div class="category-hero-band-inner">
+    <div class="category-hero-top">
+      <div>
+        <p class="category-page-eyebrow">Category</p>
+        <h1 class="category-hero-title" id="category-title">{{ category_label }} news</h1>
+        <p class="category-hero-lead">The latest {{ category_label|lower }} stories, verified updates and reports from {{ project_name }}. Browse fresh headlines, explore other categories, and keep reading without losing your place.</p>
+        <div class="category-hero-meta">
+          <span class="category-meta-pill"><strong>{{ total_count }}</strong> {% if total_count == 1 %}story{% else %}stories{% endif %}</span>
+          {% comment %} <span class="category-meta-pill">Focused on {{ category_label|lower }}</span> {% endcomment %}
+          <a class="category-meta-pill" href="{% url 'home:home' %}">All headlines</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="category-nav-wrap" aria-label="Browse categories">
+      <span class="category-nav-label">Explore Other categories</span>
+      <nav class="category-nav">
+        <a class="category-nav-pill {% if not active_category %}is-active{% endif %}" href="{% url 'home:home' %}">All</a>
+        {% for value, label in categories %}
+        <a class="category-nav-pill {% if active_category == value %}is-active{% endif %}" href="{% url 'home:category' slug=value|slugify %}" {% if active_category == value %}aria-current="page"{% endif %}>{{ label|title }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="category-toolbar">
+      <div class="category-toolbar-left">
+        <span class="category-toolbar-label">Sort</span>
+        <div class="category-sort" aria-label="Sort stories">
+          <a class="category-sort-btn {% if sort == 'latest' %}is-active{% endif %}" href="?sort=latest#headline" {% if sort == 'latest' %}aria-current="true"{% endif %}>Latest</a>
+          <a class="category-sort-btn {% if sort == 'oldest' %}is-active{% endif %}" href="?sort=oldest#headline" {% if sort == 'oldest' %}aria-current="true"{% endif %}>Oldest</a>
+        </div>
+      </div>
+      <p class="category-toolbar-note">Showing {{ category_label|lower }} stories{% if sort == 'oldest' %}, oldest first{% else %}, newest first{% endif %}.</p>
+    </div>
+  </div>
+</section>
+
+{% if page_obj.number == 1 %}
+<div class="hero-row">
+<section class="hero" {% if featured_posts %}id="hero-carousel" data-autoplay="6000"{% endif %} aria-label="Top {{ category_label }} stories">
+  {% if featured_posts %}
+  <div class="hero-track">
+    {% for post in featured_posts %}
+        <article class="hero-slide {% if forloop.first %}is-active{% endif %}" style="--slide-image: url('{{ post.image_1|cloudinary_image:"f_auto/q_auto/w_1280"|default:placeholder|css_url }}');" data-index="{{ forloop.counter0 }}">
+      {% if post.image_1 %}
+      {% with hero_src=post.image_1|cloudinary_image:"f_auto/q_auto/w_1280" hero_srcset=post.image_1|cloudinary_srcset:"640,960,1280,1600" %}
+      <img class="hero-slide-img" src="{{ hero_src }}"{% if hero_srcset %} srcset="{{ hero_srcset }}" sizes="(max-width: 899px) 100vw, 70vw"{% endif %} alt="{{ post.heading }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async"{% if forloop.first %} fetchpriority="high"{% endif %} onload="if(!this.getAttribute('width')){this.width=this.naturalWidth;this.height=this.naturalHeight;}" onerror="this.remove();">
+      {% endwith %}
+      {% endif %}
+      <div class="hero-scrim"></div>
+      <a class="hero-slide-link" href="{% url 'blog:story_detail' post.slug %}" tabindex="-1" aria-hidden="true"></a>
+      <div class="hero-content">
+        <div class="hero-actions">
+          <a class="glass-btn" href="{% url 'blog:story_detail' post.slug %}" target="_self">Read story</a>
+          <button type="button" class="glass-btn glass-btn-outline glass-btn-icon"
+                  data-native-share data-share-url="{{ site_domain }}{% url 'blog:story_detail' post.slug %}"
+                  aria-label="Share this story" title="Share this story">
+            <svg viewBox="0 0 24 24" class="share-icon" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="6" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="18" cy="19" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8.2 10.6l7.4-4.1M8.2 13.4l7.4 4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            </svg>
+          </button>
+        </div>
+        <div class="hero-text-bottom">
+          <p class="hero-label"><span class="dot"></span>{{ category_label }} spotlight</p>
+          <h2 class="hero-headline"><a href="{% url 'blog:story_detail' post.slug %}">{{ post.heading }}</a></h2>
+          <p class="hero-byline">By {{ post.author_name|slice:":24" }} </p>
+        </div>
+      </div>
+      <button type="button"
+              class="bookmark-chip hero-bookmark has-label"
+              data-bookmark-btn
+              data-blog-id="{{ post.id }}"
+              data-endpoint="{% url 'home:bookmark' post.id %}"
+              data-saved="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+              aria-pressed="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+              aria-label="Save story"
+              title="{% if post.id in saved_ids %}Click me to remove from history{% else %}Click me to read later{% endif %}">
+        <svg viewBox="0 0 20 20" class="bookmark-icon" aria-hidden="true">
+          <path d="M5 3.5h10a1 1 0 011 1V18l-6-3.6L4 18V4.5a1 1 0 011-1z" fill="{% if post.id in saved_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </article>
     {% endfor %}
   </div>
+
+  {% if featured_posts|length > 1 %}
+  <div class="hero-selector" aria-label="Featured stories selector">
+    <div class="hero-selector-track" role="tablist" aria-label="Choose featured story">
+      {% for post in featured_posts %}
+      <button type="button"
+              class="hero-selector-card {% if forloop.first %}is-active{% endif %}"
+              data-index="{{ forloop.counter0 }}"
+              role="tab"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="Show featured story: {{ post.heading|striptags }}">
+        <span class="hero-selector-thumb">
+          <img src="{{ post.image_1|cloudinary_image:"f_auto/q_auto/w_240"|default:placeholder }}" alt="" loading="lazy" decoding="async" onerror="this.remove();">
+        </span>
+        <span class="hero-selector-title">{{ post.heading|striptags|truncatechars:62 }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% elif total_count == 0 %}
+  <div class="hero-empty">
+    <p class="hero-label"><span class="dot"></span>{{ category_label }}</p>
+    <h2 class="hero-headline hero-headline-empty">No {{ category_label|lower }} stories yet</h2>
+  </div>
+  {% else %}
+  <div class="hero-empty">
+    <p class="hero-label"><span class="dot"></span>{{ category_label }}</p>
+    <h2 class="hero-headline hero-headline-empty">{{ category_label }} news</h2>
+    <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">Browse the latest {{ category_label|lower }} stories below.</p>
+  </div>
+  {% endif %}
+</section>
+
+<aside class="hero-teaser" id="teaser-carousel" aria-label="Adverts"
+       data-autoplay="6000" data-resume-after="4500">
+  <div class="teaser-track" data-teaser-track tabindex="0"
+       aria-label="Advert carousel. It advances automatically; scroll or use the arrow buttons to choose an advert.">
+    {% for item in teaser_items %}
+    {% if item.url %}<a class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}" href="{{ item.url }}" rel="sponsored noopener" data-ad-click{% if item.url|slice:":4" == "http" %} target="_blank"{% endif %} aria-label="{{ item.heading|default:'Advert' }}"
+         data-index="{{ forloop.counter0 }}"
+         data-ad-view="{{ item.view_url }}"
+         {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% else %}<div class="teaser-slide{% if item.image %} has-image{% endif %}{% if forloop.first %} is-active{% endif %}{% if forloop.last %} is-last{% endif %}"
+         data-index="{{ forloop.counter0 }}"
+         data-ad-view="{{ item.view_url }}"
+         {% if item.image %}style="--teaser-image: url('{{ item.image|css_url }}');"{% endif %}>{% endif %}
+      {% if item.heading or item.body or not item.image %}
+      <div class="teaser-slide-inner">
+        {% if item.heading %}<p class="teaser-heading">{{ item.heading }}</p>{% endif %}
+        {% if item.body %}<p class="teaser-body">{{ item.body }}</p>{% endif %}
+        {% if not item.heading and not item.body %}<p class="teaser-placeholder">Coming soon</p>{% endif %}
+      </div>
+      {% endif %}
+    {% if item.url %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+    {% if teaser_items|length > 1 %}<span class="teaser-spacer" aria-hidden="true"></span>{% endif %}
+  </div>
+  {% if teaser_items|length > 1 %}
+  <div class="teaser-controls" data-teaser-controls>
+    <button type="button" class="teaser-arrow" data-teaser-prev aria-label="Previous advert" disabled>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 7 10l5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="teaser-arrow" data-teaser-next aria-label="Next advert">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 13 10l-5.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  {% endif %}
+</aside>
+</div>
+{% endif %}
+
+<section class="story-grid-section category-page">
+  <div class="section-heading">
+    <h2 id="headline">{{ category_label }} headlines</h2>
+    {% if headline_ticker_text or page_obj.object_list or featured_posts %}
+    <div class="headline-ticker">
+      <div class="headline-ticker-track" data-ticker-track data-ticker-speed="35">
+        <span class="headline-ticker-segment" data-ticker-segment>
+          {% if page_obj.object_list %}
+            {% for post in page_obj.object_list %}{% if post.heading and forloop.counter0 < 5 %}<a href="{% url 'blog:story_detail' post.slug %}" style="color: inherit; text-decoration: none;">{{ post.heading }}</a><span class="ticker-sep">*</span>{% endif %}{% endfor %}
+          {% endif %}
+          {% if featured_posts %}
+            {% for post in featured_posts %}{% if post.heading %}<a href="{% url 'blog:story_detail' post.slug %}" style="color: inherit; text-decoration: none;">{{ post.heading }}</a><span class="ticker-sep">*</span>{% endif %}{% endfor %}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+    {% endif %}
+    <a class="clear-filter" href="{% url 'home:home' %}">All news</a>
+  </div>
+
+  <div class="story-grid" id="story-grid" data-next-page="{% if page_obj.has_next %}{{ page_obj.next_page_number }}{% else %}{{ page_obj.number }}{% endif %}" data-query="" data-category="{{ active_category }}">
+    {% for post in page_obj.object_list %}
+      {% include "HOME/partials/_story_card.html" with post=post %}
+    {% endfor %}
+  </div>
+
+  {% if total_count == 0 %}
+  <p class="empty-state">No {{ category_label|lower }} stories published yet. Check back shortly or explore another category above.</p>
+  {% elif page_obj.paginator.count == 0 and featured_posts %}
+  <p class="empty-state">More {{ category_label|lower }} stories will appear here as they are published.</p>
+  {% endif %}
 
   {% if page_obj.paginator.num_pages > 1 %}
   <nav class="story-pagination" aria-label="{{ category_label }} story pages">
     {% if page_obj.has_previous %}
-      <a class="story-page-btn page-nav" href="?page={{ page_obj.previous_page_number }}#headline" aria-label="Go to previous page">Prev</a>
+      <a class="story-page-btn page-nav" href="?page={{ page_obj.previous_page_number }}{% if sort and sort != 'latest' %}&sort={{ sort }}{% endif %}#headline" aria-label="Go to previous page">Prev</a>
     {% endif %}
 
     {% for page_num in page_range %}
@@ -43,16 +251,34 @@
         <span class="story-page-btn is-ellipsis" aria-hidden="true">{{ page_num }}</span>
       {% else %}
         <a class="story-page-btn {% if page_num == page_obj.number %}is-active{% endif %}"
-           href="?page={{ page_num }}#headline"
+           href="?page={{ page_num }}{% if sort and sort != 'latest' %}&sort={{ sort }}{% endif %}#headline"
            aria-label="Go to page {{ page_num }}"
            {% if page_num == page_obj.number %}aria-current="page"{% endif %}>{{ page_num }}</a>
       {% endif %}
     {% endfor %}
 
     {% if page_obj.has_next %}
-      <a class="story-page-btn page-nav" href="?page={{ page_obj.next_page_number }}#headline" aria-label="Go to next page">Next</a>
+      <a class="story-page-btn page-nav" href="?page={{ page_obj.next_page_number }}{% if sort and sort != 'latest' %}&sort={{ sort }}{% endif %}#headline" aria-label="Go to next page">Next</a>
     {% endif %}
   </nav>
   {% endif %}
 </section>
+
+{% include "includes/personalized_popup.html" %}
+{% endblock %}
+
+{% block newsletter_popup %}
+{% include "includes/newsletter_popup.html" %}
+{% endblock %}
+
+{% block continue_popup %}
+{% if continue_popup_enabled %}{% include "HOME/partials/continue_popup.html" %}{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{{ block.super }}
+{% if continue_popup_enabled %}<script src="{% static 'home/js/continue-popup.js' %}?v=20261012-1" defer></script>{% endif %}
+<script src="{% static 'home/js/headline-ticker.js' %}" defer></script>
+<script src="{% static 'home/js/most-viewed.js' %}?v=20261107-1" defer></script>
+<script src="{% static 'home/js/personalized.js' %}?v=20261204-1" defer></script>
 {% endblock %}

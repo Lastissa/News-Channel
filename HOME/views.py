@@ -1611,15 +1611,45 @@ class CategoryView(View):
             raise Http404("Category not found.")
 
         page_number = _resolve_page_number(request.GET.get("page"), default=1)
-        base_qs = _home_blog_queryset().filter(category=value)
+        sort = (request.GET.get("sort") or "latest").strip().lower()
+        if sort not in {"latest", "oldest"}:
+            sort = "latest"
 
-        paginator = Paginator(base_qs, PAGE_SIZE)
+        base_qs = _home_blog_queryset().filter(category=value)
+        if sort == "oldest":
+            base_qs = base_qs.order_by("date_created", "pk")
+
+        # Featured stories for the hero carousel (default page 1 view only) so the
+        # category opens like a landing page. Excluded from the grid to avoid repeats.
+        featured = []
+        grid_qs = base_qs
+        if page_number == 1 and sort == "latest":
+            featured = list(base_qs[:FEATURED_COUNT])
+            featured_ids = {post.id for post in featured}
+            if featured_ids:
+                grid_qs = base_qs.exclude(id__in=featured_ids)
+
+        paginator = Paginator(grid_qs, PAGE_SIZE)
         if page_number > paginator.num_pages and paginator.num_pages:
             raise Http404("Page not found.")
         page = paginator.get_page(page_number)
 
+        total_count = paginator.count + len(featured)
+
         label = value.title()
         canonical_url = f"{About.domain.rstrip('/')}{reverse('home:category', args=[slug])}"
+
+        # Headline ticker is tailored to this category (its own stories only).
+        headline_ticker_text = " * ".join(
+            post.heading for post in list(featured) + list(page.object_list) if post.heading
+        )
+
+        continue_popup_enabled = bool(
+            getattr(settings, "CONTINUE_POPUP_ENABLED_ON_HOME", False)
+        )
+        continue_popup = (
+            _continue_popup_context(request.user) if continue_popup_enabled else {}
+        )
 
         context = {
             "active_category": value,
@@ -1629,7 +1659,16 @@ class CategoryView(View):
             "canonical_url": canonical_url,
             "meta_description": f"Latest {label} news and updates from {About.project_name}: verified reporting with a strong focus on Nigeria and Africa.",
             "page_range": list(paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)),
+            "featured_posts": featured,
+            "headline_ticker_text": headline_ticker_text,
+            "announcement_items": _announcement_items(),
+            "teaser_items": _teaser_items(),
+            "categories": get_category_choices(),
+            "sort": sort,
+            "total_count": total_count,
+            "continue_popup_enabled": continue_popup_enabled,
             **_page_context(page, request.user),
+            **continue_popup,
         }
         return render(request, "HOME/category.html", context)
 
