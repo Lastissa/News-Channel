@@ -150,7 +150,7 @@
           <div class="story-copy-link-row story-share-row" data-story-share>
             {% comment %}
               WhatsApp keeps its recap format. Facebook, X and Instagram use the same
-              formatted text (headline, first paragraph, CTA, URL); JS handles each
+              formatted text (headline, first paragraph via |share_lead, CTA, URL); JS handles each
               platform's URL/copy limitations.
             {% endcomment %}
             <button type="button" class="share-btn share-btn-copy" data-share-btn
@@ -178,7 +178,7 @@ full details ðŸ‘‡
                     data-share-title="{{ blog.heading }}"
                     data-share-text="{{ blog.heading }}
 
-{{ blog_content_html|filter_copy_btn_text }}
+{{ blog.content|share_lead }}
 
 READ FULL STORY IN COMMENT
 
@@ -192,7 +192,7 @@ READ FULL STORY IN COMMENT
                     data-share-title="{{ blog.heading }}"
                     data-share-text="{{ blog.heading }}
 
-{{ blog_content_html|filter_copy_btn_text }}
+{{ blog.content|share_lead }}
 
 READ FULL STORY IN COMMENT
 
@@ -206,7 +206,7 @@ READ FULL STORY IN COMMENT
                     data-share-title="{{ blog.heading }}"
                     data-share-text="{{ blog.heading }}
 
-{{ blog_content_html|filter_copy_btn_text }}
+{{ blog.content|share_lead }}
 
 READ FULL STORY IN COMMENT
 

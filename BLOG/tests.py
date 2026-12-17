@@ -1918,3 +1918,13 @@ class StoryTableOfContentsTests(TestCase):
         share_text = filter_copy_btn_text(body)
 
         self.assertEqual(share_text, "")
+
+    def test_share_lead_returns_only_the_first_paragraph_for_social_shares(self):
+        #   Facebook, X and Instagram put the first paragraph right after the
+        #   headline (|share_lead on the RAW content). WhatsApp is unchanged.
+        from HOME.templatetags.format_copy_btn import share_lead
+
+        raw = "The lead paragraph says **something** new.\n\n# Section one\n\nBody copy here.\n"
+        self.assertEqual(share_lead(raw), "The lead paragraph says something new.")
+        self.assertEqual(share_lead(""), "")
+        self.assertEqual(share_lead(None), "")

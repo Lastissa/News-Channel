@@ -1,7 +1,22 @@
 import re
 from django import template
 
+from HOME.templatetags.home_extras import _first_paragraph
+
 register = template.Library()
+
+
+@register.filter
+def share_lead(value):
+    """First paragraph of the story as plain text, for the Facebook, X and
+    Instagram share text (it goes right after the headline). WhatsApp keeps
+    using filter_copy_btn_text below, which stays empty on purpose.
+
+    Takes the RAW story content (`blog.content`), not the rendered HTML, and
+    reuses the same first-paragraph rules as the story cards: blank lines,
+    image directives, bare URLs and markdown markers are skipped or stripped.
+    """
+    return _first_paragraph(value or "")
 
 
 @register.filter

@@ -1,4 +1,4 @@
-{% comment %} Body of #profile-followers-list (authors only). Emails are masked by home.views._mask_email. {% endcomment %}
+{% comment %} Body of #profile-followers-list (authors only). Readers show a masked email (home.views._mask_email); followers who are authors show their full name. {% endcomment %}
 {% if oob %}<span class="panel-tag" id="followers-count-tag" hx-swap-oob="true">{{ followers_page_obj.paginator.count }} total</span>{% endif %}
 {% if followers_items %}
 <ul class="profile-list">

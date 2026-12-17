@@ -3436,10 +3436,20 @@ def _followers_page(user, page_number):
     qs = AuthorFollow.objects.filter(author=user).select_related("follower").order_by("-created_at", "-id")
     paginator = Paginator(qs, 5)
     page = paginator.get_page(page_number)
+    rows = list(page.object_list)
+    #   Followers who are authors/staff show their full name; plain readers
+    #   keep the masked email.
+    author_names = {
+        sp.auth_id: (sp.full_name or "").strip()
+        for sp in StaffProfile.objects.filter(auth_id__in=[row.follower_id for row in rows]).only("auth_id", "full_name")
+    }
     items = []
-    for row in page.object_list:
+    for row in rows:
         follower = row.follower
-        label = "Unknown" if getattr(follower, "deleted_at", None) else _mask_email(follower.email)
+        if getattr(follower, "deleted_at", None):
+            label = "Unknown"
+        else:
+            label = author_names.get(row.follower_id) or _mask_email(follower.email)
         items.append({"email": label, "since": row.created_at})
     return page, paginator, items
 

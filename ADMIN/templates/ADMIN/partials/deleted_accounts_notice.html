@@ -1,5 +1,22 @@
+{% comment %}
+  Deactivated-accounts notice for admins (PANEL and PROFILE). It rests as a slim
+  one-line bar. Tapping the bar opens the full notice in place; "Dismiss"
+  (or the X) closes it back up to the bar. Behaviour lives in
+  control/js/account_delete.js (data-acct-notice-*).
+{% endcomment %}
 {% if deleted_accounts or account_action_logs %}
-<section class="acct-notice" role="region" aria-label="Account lifecycle">
+<section class="acct-notice acct-notice--collapsible" role="region" aria-label="Account lifecycle" data-acct-notice>
+  <button type="button" class="acct-notice-bar" data-acct-notice-toggle aria-expanded="false" aria-controls="acct-notice-body">
+    <span class="acct-notice-dot" aria-hidden="true"></span>
+    <span class="acct-notice-title">
+      {% if deleted_accounts %}{{ deleted_accounts|length }} deactivated account{{ deleted_accounts|length|pluralize }}{% else %}Account action log{% endif %}
+    </span>
+    <span class="acct-notice-hint">Tap to view</span>
+    <svg class="acct-notice-chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="acct-notice-body" id="acct-notice-body" hidden>
+    <button type="button" class="acct-notice-x" data-acct-notice-dismiss aria-label="Dismiss notification" title="Dismiss">&times;</button>
   {% if deleted_accounts %}
     <h2>Deactivated accounts</h2>
     <ul>
@@ -32,5 +49,10 @@
       {% endfor %}
     </ul>
   {% endif %}
+
+    <div class="acct-notice-foot">
+      <button type="button" class="acct-btn" data-acct-notice-dismiss>Dismiss</button>
+    </div>
+  </div>
 </section>
 {% endif %}

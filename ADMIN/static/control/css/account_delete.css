@@ -14,6 +14,36 @@
 .acct-notice li.is-due p { font-weight: 600; }
 .acct-notice-actions, .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Collapsible variant: a slim bar until tapped, then the full notice in place. */
+.acct-notice--collapsible { padding: 0; overflow: hidden; }
+.acct-notice-bar {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 44px; padding: 8px 14px;
+  background: transparent; color: var(--ink); border: 0;
+  font: inherit; font-size: 0.88rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.acct-notice-bar:hover { background: var(--paper-dim, rgba(0, 0, 0, 0.04)); }
+.acct-notice-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.acct-notice-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--danger, #b3261e); }
+.acct-notice-title { flex: 1; min-width: 0; }
+.acct-notice-hint { font-size: 0.74rem; font-weight: 600; opacity: 0.6; }
+.acct-notice-chev { flex: none; transition: transform 0.2s ease; }
+.acct-notice-bar[aria-expanded="true"] .acct-notice-chev { transform: rotate(180deg); }
+.acct-notice-bar[aria-expanded="true"] .acct-notice-hint { display: none; }
+.acct-notice-body { position: relative; padding: 4px 16px 14px; border-top: 1px solid var(--line); }
+.acct-notice-body[hidden] { display: none; }
+.acct-notice-body h2 { margin-top: 10px; padding-right: 36px; }
+.acct-notice-body h3 { margin: 14px 0 8px; font-size: 0.95rem; }
+.acct-notice-x {
+  position: absolute; top: 6px; right: 8px; width: 32px; height: 32px;
+  background: transparent; color: var(--ink); border: 0; border-radius: 6px;
+  font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.acct-notice-x:hover { background: var(--paper-dim, rgba(0, 0, 0, 0.06)); }
+.acct-notice-foot { margin-top: 12px; display: flex; justify-content: flex-end; }
+@media (max-width: 520px) { .acct-notice-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .acct-notice-chev { transition: none; } }
+
 .acct-btn {
   display: inline-flex;
   align-items: center;

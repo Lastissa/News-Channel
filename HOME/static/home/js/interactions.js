@@ -612,11 +612,14 @@
     }
 
     if (platform === "facebook") {
-      /* Facebook sharer only accepts a URL; copy the formatted text so the user can paste it. */
-      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener,noreferrer");
+      // Start the copy while this page still has focus
       copyText(text, function (ok) {
-        if (ok && typeof bottomToast === "function") bottomToast("Share text copied. Paste it into your Facebook post.");
+        if (typeof bottomToast !== "function") return;
+        if (ok) bottomToast("Share text copied. Paste it into your Facebook post.");
+        else bottomToast("Could not copy share text.", "error");
       });
+      // Open right away (not inside the callback) to avoid the popup blocker
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener,noreferrer");
       return;
     }
 
