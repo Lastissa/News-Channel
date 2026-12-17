@@ -84,6 +84,11 @@ class ViewCounterTests(TestCase):
         self.assertFalse(view_counters.record_portfolio_view(request, self.author))
         self.assertEqual(view_counters.portfolio_views_today(self.author.pk), 0)
 
+    def test_keeable_bot_is_not_counted(self):
+        request = _request(agent="Keeable/1.0")
+        self.assertFalse(view_counters.record_portfolio_view(request, self.author))
+        self.assertEqual(view_counters.portfolio_views_today(self.author.pk), 0)
+
     def test_anonymous_personalized_visit_is_ignored(self):
         self.assertFalse(view_counters.record_personalized_visit(mock.Mock(is_authenticated=False, pk=None)))
         self.assertFalse(view_counters.record_personalized_visit(None))

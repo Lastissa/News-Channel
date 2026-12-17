@@ -1661,6 +1661,7 @@ class BotDetectionTests(TestCase):
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36",
             "Pingdom.com_bot_version_1.4",
             "Mozilla/5.0 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)",
+            "Keeable/1.0",
         ]
         for ua in crawlers:
             with self.subTest(user_agent=ua):

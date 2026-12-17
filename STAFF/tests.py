@@ -41,6 +41,8 @@ class PortfolioFeedTests(TestCase):
         response = self.client.get(reverse("staff:portfolio", args=[self.profile.slug]))
 
         self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="splash"')
+        self.assertNotContains(response, 'id="splash-critical"')
         self.assertContains(response, "Posts by Portfolio Author")
         # The feed keeps the skeleton loader and sentinel; numbered paging was
         # dropped (see the portfolio_feed endpoint tests below).
@@ -165,6 +167,8 @@ class EditorialTeamPageTests(TestCase):
         response = self.client.get(reverse("editorial_team"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="splash"')
+        self.assertNotContains(response, 'id="splash-critical"')
         self.assertContains(response, "Meet Our Editorial Team")
         self.assertContains(response, "Editorial Author")
         self.assertContains(response, "New-Editor")

@@ -2475,9 +2475,14 @@ class PersonalizedFeedTests(QuietTestCase):
         self.assertContains(response, '<meta name="robots" content="noindex, nofollow">')
         self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertNotContains(response, "data-continue-popup")
+        self.assertNotContains(response, 'id="splash"')
+        self.assertNotContains(response, 'id="splash-critical"')
         self.assertContains(response, "data-hero-skeleton")
         self.assertContains(response, "data-personalized-feed")
-        self.assertContains(response, "Last 5 reads")
+        self.assertContains(
+            response,
+            f'data-last-reads-url="{reverse("home:personalized_last_reads")}"',
+        )
         self.assertContains(
             response,
             "The further down you go, the more general the story gets",
@@ -2538,6 +2543,8 @@ class PersonalizedFeedTests(QuietTestCase):
                 "Read story 0",
             ],
         )
+        self.assertContains(response, 'class="trending-list personalized-last-reads-list"')
+        self.assertEqual(response.content.count(b'class="trending-item"'), 5)
 
     def test_short_history_messages_every_section_and_toasts_are_wired(self):
         ReadingHistory.objects.filter(user=self.reader).order_by("-read_at").first().delete()
@@ -2603,6 +2610,7 @@ class PersonalizedFeedTests(QuietTestCase):
         response = self.client.get(reverse("home:personalized_feed"), {"page": 1})
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Last 5 reads")
         items = list(response.context["feed_items"])
         self.assertEqual(len(items), 6)
         self.assertEqual(response.headers["X-Personalized-Next-Page"], "2")
@@ -2664,6 +2672,9 @@ class PersonalizedFeedTests(QuietTestCase):
         rows = list(response.context["authors"])
         self.assertEqual(len(rows), 5)
         self.assertEqual([row["following"] for row in rows].count(True), 1)
+        self.assertEqual(response.content.count(b'class="personalized-author-card"'), 5)
+        self.assertEqual(response.content.count(b'data-personalized-follow-form'), 5)
+        self.assertEqual(response.content.count(b'data-personalized-follow-btn'), 5)
         followed_row = next(row for row in rows if row["following"])
         self.assertEqual(followed_row["author_id"], authors[2].pk)
         self.assertTrue(followed_row["portfolio_url"].startswith("/portfolio/"))
@@ -2694,6 +2705,15 @@ class PersonalizedFeedTests(QuietTestCase):
         rows = list(response.context["authors"])
         self.assertEqual(len(rows), 4)
         self.assertNotIn(authors[1].pk, {row["author_id"] for row in rows})
+
+
+class AboutPageTests(TestCase):
+    def test_about_page_does_not_render_splash(self):
+        response = self.client.get(reverse("home:about"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="splash"')
+        self.assertNotContains(response, 'id="splash-critical"')
 
 
 class LlmsTxtTests(QuietTestCase):

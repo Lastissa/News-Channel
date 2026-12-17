@@ -11,8 +11,10 @@
   top: var(--header-h, 64px);
   right: 0;
   margin: 0;
+  padding: 0;
   z-index: 270;
   width: min(360px, 100%);
+  box-sizing: border-box;
   opacity: 0;
   transform: translateX(24px);
   pointer-events: none;
@@ -26,9 +28,9 @@
 }
 .personalized-prompt-card {
   margin: 0;
+  box-sizing: border-box;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-right: 0;
   border-top: 4px solid var(--amber);
   box-shadow: var(--shadow-raised);
   padding: 15px 16px 16px;
@@ -84,8 +86,9 @@
 .personalized-prompt-dismiss:hover { background: var(--paper); }
 .personalized-prompt-cta:hover { opacity: .9; color: var(--nav-fg); }
 
-@media (max-width: 560px) {
-  .personalized-prompt-card { padding: 13px 14px 14px; }
+@media (max-width: 899.98px) {
+  .personalized-prompt { width: 100vw; }
+  .personalized-prompt-card { width: 100%; padding: 13px 14px 14px; }
 }
 
 /* ---------- Shell ---------- */

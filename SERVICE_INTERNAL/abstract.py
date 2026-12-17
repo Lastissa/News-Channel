@@ -129,6 +129,7 @@ BOT_USER_AGENT_MARKERS = (
     "linkedinbot", "pinterest", "embedly", "quora link preview", "outbrain",
     "vkshare", "w3c_validator", "google-inspectiontool", "postmanruntime",
     "go-http-client", "java/", "libwww-perl", "okhttp",
+    "keeable",
     #   ---- ADDED: crawlers/clients seen in production logs (Oct 2026) whose
     #   UA does not necessarily contain one of the generic tokens above ----
     #   AI / LLM and answer-engine fetchers

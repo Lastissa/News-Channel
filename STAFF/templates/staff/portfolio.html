@@ -10,6 +10,8 @@
 {% block og_description %}{% if is_anonymized %}{{ meta_description }}{% else %}{{ meta_description }}. {{ stats.story_count }} stories. {{ stats.total_views }} views.{% endif %}{% endblock %}
 {% block twitter_title %}{% if is_anonymized %}Unknown | {{ project_name }}{% else %}{{ display_name }} | {{ role_label }} at {{ project_name }}{% endif %}{% endblock %}
 {% block twitter_description %}{{ meta_description }}{% endblock %}
+{% block splash_head %}{% endblock %}
+{% block splash %}{% endblock %}
 
 {% block og_image %}
   {% if staff_image and not is_anonymized %}
@@ -31,7 +33,7 @@
   {% url 'home:home' as breadcrumb_home_url %}
   {% url 'editorial_team' as breadcrumb_editorial_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "Editorial team" breadcrumb_editorial_url display_name %}
-  <link rel="stylesheet" href="{% static 'staff/css/portfolio.css' %}?v=20261204-1">
+  <link rel="stylesheet" href="{% static 'staff/css/portfolio.css' %}?v=20261216-1">
 {% endblock %}
 
 {% block floating_social %}
@@ -89,7 +91,7 @@
                 aria-pressed="{% if is_following %}true{% else %}false{% endif %}"
                 aria-label="{% if is_following %}Unfollow {{ display_name }}{% else %}Follow {{ display_name }}{% endif %}"
                 title="{% if is_following %}Unfollow {{ display_name }}{% else %}Follow {{ display_name }}{% endif %}">
-          <svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <svg class="follow-icon" width="14" hwight="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M15.5 19.5v-1.4c0-2.1-1.7-3.8-3.8-3.8H7.8C5.7 14.3 4 16 4 18.1v1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             <circle cx="9.8" cy="7.6" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
             <path class="follow-icon-plus" d="M18 7v6m-3-3h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
