@@ -1011,6 +1011,11 @@
     }
 
     function render() {
+      items.sort(function (a, b) {
+        var ai = Number(a.display_index) || 1000;
+        var bi = Number(b.display_index) || 1000;
+        return ai - bi;
+      });
       list.textContent = "";
       items.forEach(function (item) { list.appendChild(buildRow(item)); });
       if (!items.length) list.appendChild(el("p", "ta-empty", "No text yet. Readers see the default placeholder until you add one."));
@@ -1213,11 +1218,14 @@
       body.name = "body"; body.rows = 2; body.maxLength = 200; body.value = item.body;
       var expiry = el("input");
       expiry.type = "datetime-local"; expiry.name = "expiry_date"; expiry.required = true; expiry.value = item.expiry_input;
+      var displayIndex = el("input");
+      displayIndex.type = "number"; displayIndex.name = "display_index"; displayIndex.min = "1"; displayIndex.max = "9999"; displayIndex.required = true; displayIndex.value = item.display_index;
 
       //  The link is set in the Ads desk, so there is no link field here.
       row.appendChild(field("Heading", heading, key + "h"));
       row.appendChild(field("Text", body, key + "b"));
       row.appendChild(field("Ends", expiry, key + "e"));
+      row.appendChild(field("Display index", displayIndex, key + "d"));
 
       var activeWrap = el("label", "ta-check");
       var active = el("input");

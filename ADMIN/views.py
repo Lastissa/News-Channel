@@ -2633,6 +2633,7 @@ def _image_advert_item(row):
         "body": row.body,
         "image": row.image_url,
         "url": row.url or "",
+        "display_index": row.display_index,
         "expiry_input": expiry.strftime("%Y-%m-%dT%H:%M"),
         "expiry_label": expiry.strftime("%d %b %Y, %H:%M"),
         "is_active": row.is_active,
@@ -2654,7 +2655,7 @@ def _image_advert_item(row):
 def _image_advert_items():
     rows = (
         AdvertImage.objects.select_related("author", "landing_page__author")
-        .order_by("-date_created")[:IMAGE_ADVERT_LIST_LIMIT]
+        .order_by("display_index", "-date_created")[:IMAGE_ADVERT_LIST_LIMIT]
     )
     return [_image_advert_item(row) for row in rows]
 
@@ -2678,7 +2679,19 @@ def _clean_image_advert(post):
         expiry = timezone.make_aware(expiry, timezone.get_current_timezone())
 
     is_active = (post.get("is_active") or "").lower() in ("1", "true", "on", "yes")
-    return {"heading": heading, "body": body, "expiry_date": expiry, "is_active": is_active}, None
+    try:
+        display_index = int((post.get("display_index") or "1000").strip())
+    except (TypeError, ValueError):
+        return None, "Display index must be a whole number."
+    if display_index < 1 or display_index > 9999:
+        return None, "Display index must be between 1 and 9999."
+    return {
+        "heading": heading,
+        "body": body,
+        "expiry_date": expiry,
+        "is_active": is_active,
+        "display_index": display_index,
+    }, None
 
 
 class PanelImageAdvertCreateView(View):

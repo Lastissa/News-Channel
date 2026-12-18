@@ -235,6 +235,10 @@
                 <label for="ad-expiry"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="panel-sr">Stops showing on</span></label>
                 <input id="ad-expiry" type="datetime-local" name="expiry_date" required>
               </div>
+              <div class="panel-field">
+                <label for="ad-display-index">Display index</label>
+                <input id="ad-display-index" type="number" name="display_index" min="1" max="9999" value="1000" required>
+              </div>
               <input type="hidden" name="is_active" value="1">
               <button type="submit" class="panel-primary-btn ta-add-btn" aria-label="Add advert" title="Add advert"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
             </form>

@@ -42,4 +42,7 @@ OTHERS:
 MOST IMPORTANTLY
 -   MAKE NO MISTALE
 
-look into the [doc/](docs/) folder guidance partidcualrly the [ui](docs/UI.MD) and the news content convention in [NEWS_CONTENT_CONVENTION.MD](DOCS/NEWS_CONTENT_CONVENTION.MD)
+look into the [doc/](docs/) folder for guidance partidcualrly the [ui](docs/UI.MD) and the news content convention in [NEWS_CONTENT_CONVENTION.MD](DOCS/NEWS_CONTENT_CONVENTION.MD)
+
+
+humaize worings and stop using generic ai slop word articulation: https://github.com/blader/humanizer

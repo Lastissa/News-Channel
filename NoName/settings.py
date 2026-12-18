@@ -343,3 +343,7 @@ ARCHIVE_UPLOAD_ALERT_EMAIL = os.getenv('archive_upload_alert_email', 'lastissa11
 #   STORY VIEW ALERTS: staff with StaffProfile.get_blog_notification on get
 #   an email every N views their own story crosses
 STORY_VIEWS_ALERT_INTERVAL = int(os.getenv('story_views_alert_interval', 10))
+
+
+SLACK_WEBHOOK_URL = os.getenv('slack_webhook_url')
+VTPASS_SANDBOX = os.getenv('vtpass')

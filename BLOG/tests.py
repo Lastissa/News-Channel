@@ -528,12 +528,31 @@ __Please note:__ deadlines are strict.
         )
         self.client.force_login(self.author)
 
-        first = self.client.post(f"/story/{blog.id}/comment/", {"comment": "First comment"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        second = self.client.post(f"/story/{blog.id}/comment/", {"comment": "Second comment"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        first = self.client.post(f"/story/{blog.id}/comment/", {"comment": "👍"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        second = self.client.post(f"/story/{blog.id}/comment/", {"comment": "😂"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
 
         self.assertEqual(first.status_code, 201)
         self.assertEqual(second.status_code, 400)
         self.assertEqual(Comment.objects.filter(blog=blog, author=self.author).count(), 1)
+        self.assertIn("delete_url", first.json())
+
+    def test_comments_reject_non_emoji_text(self):
+        blog = Blog.objects.create(
+            author=self.author,
+            category="GENERAL",
+            heading="Emoji-only comments",
+            content="This is a story for comments.",
+        )
+        self.client.force_login(self.author)
+
+        response = self.client.post(
+            f"/story/{blog.id}/comment/",
+            {"comment": "Nice article"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"], "Comments can contain emojis only.")
 
 
     def test_video_tokens_accept_other_social_providers(self):

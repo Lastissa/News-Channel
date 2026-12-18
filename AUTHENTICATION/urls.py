@@ -25,6 +25,8 @@ urlpatterns = [
     path('register/undefined', _auth_root_null),
     path('gate/', views.GateView.as_view(), name='gate'),
     path('password-reset/', views.PasswordResetView.as_view(), name='password_reset'),
+    path('verify-email/request/', views.EmailVerificationRequestView.as_view(), name='email_verification_request'),
+    path('verify-email/', views.EmailVerificationView.as_view(), name='verify_email'),
     path('', _auth_root_null),
     path('<path:subpath>', _auth_root_null),
 ]

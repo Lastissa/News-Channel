@@ -6,8 +6,6 @@ anonymized so an admin can still restore the real account later. The only
 irreversible path is the off-grid superuser endpoint.
 """
 
-from __future__ import annotations
-
 import random
 import string
 

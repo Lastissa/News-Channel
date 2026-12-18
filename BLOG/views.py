@@ -1852,6 +1852,34 @@ class StoryReportView(View):
 
 
 class CommentCreateView(View):
+    @staticmethod
+    def _emoji_only(value):
+        text = "".join((value or "").split())
+        if not text:
+            return False
+        text = re.sub(r"[#*0-9]\ufe0f?\u20e3", "", text)
+        found_emoji = False
+        for char in text:
+            cp = ord(char)
+            is_emoji = (
+                0x00A9 <= cp <= 0x00A9
+                or 0x00AE == cp
+                or 0x203C == cp
+                or 0x2049 == cp
+                or 0x2122 == cp
+                or 0x2139 == cp
+                or 0x2190 <= cp <= 0x23FF
+                or 0x25A0 <= cp <= 0x27BF
+                or 0x2B00 <= cp <= 0x2BFF
+                or 0x1F000 <= cp <= 0x1FFFF
+            )
+            is_structure = cp in (0x200D, 0xFE0F) or 0x1F3FB <= cp <= 0x1F3FF
+            if is_emoji:
+                found_emoji = True
+            elif not is_structure:
+                return False
+        return found_emoji
+
     def post(self, request, blog_id):
         remaining_time, limited = is_rate_limited(
             request,
@@ -1869,8 +1897,10 @@ class CommentCreateView(View):
             return redirect("auth:login")
 
         content = (request.POST.get("comment", "") or "").strip()
-        if not content or len(content) < 2:
+        if not content:
             return JsonResponse({"detail": "Comment cannot be empty."}, status=400)
+        if not self._emoji_only(content):
+            return JsonResponse({"detail": "Comments can contain emojis only."}, status=400)
 
         if Comment.objects.filter(blog=blog, author=user).exists():
             return JsonResponse({"detail": "You can only post one comment per story."}, status=400)
@@ -1889,7 +1919,13 @@ class CommentCreateView(View):
                 _try_send_new_comment_email(blog.author, blog, comment, _actor_label(user))
 
         if _is_ajax(request):
-            return JsonResponse({"detail": "Comment posted.", "comment_id": comment.id, "comment_count": blog.comments.count(), "content": comment.content}, status=201)
+            return JsonResponse({
+                "detail": "Comment posted.",
+                "comment_id": comment.id,
+                "comment_count": blog.comments.count(),
+                "content": comment.content,
+                "delete_url": reverse("blog:comment_delete", args=[comment.id]),
+            }, status=201)
         return redirect("blog:story_detail", blog_slug=blog.slug)
 
 

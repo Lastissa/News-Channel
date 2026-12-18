@@ -55,6 +55,7 @@ class AdvertImage(models.Model):
     image_public_id = models.CharField(max_length=255, blank=True, default="")
     url = models.URLField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    display_index = models.PositiveIntegerField(default=1000)
 
     def __str__(self):
         return (self.heading or "Image advert") + " ---Expiry: " + str(self.expiry_date.strftime("%d of %b, %Y"))

@@ -799,7 +799,7 @@ def _teaser_items():
             "landing_page__author", "reference__advert__landing_page"
         )
         .filter(expiry_date__gte=timezone.now(), is_active=True)
-        .order_by("-date_created")
+        .order_by("display_index", "-date_created")
     )
     rows = []
     for row in live:

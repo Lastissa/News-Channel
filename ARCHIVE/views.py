@@ -629,7 +629,10 @@ class ArchiveGalleryView(View):
             )
         except Http404:
             context = _paginate(page_number=1, descr=descr, kind=kind, category=category, uploader=uploader, viewer=viewer)
-        context["can_upload"] = is_authenticated(request.user)
+        authenticated = is_authenticated(request.user)
+        context["is_authenticated"] = authenticated
+        context["email_verified"] = bool(authenticated and request.user.verified)
+        context["can_upload"] = bool(authenticated and request.user.verified)
         context["categories"] = ARCHIVE_CATEGORIES
         context["uploaders"] = _uploader_options(viewer)
         return render(request, "ARCHIVE/gallery.html", context)
@@ -644,7 +647,8 @@ class ArchiveGalleryView(View):
             uploader=_clean_uploader(request.POST.get("uploader"), request.user),
             viewer=request.user,
         )
-        context["can_upload"] = is_authenticated(request.user)
+        authenticated = is_authenticated(request.user)
+        context["can_upload"] = bool(authenticated and request.user.verified)
         return render(request, "ARCHIVE/partials/gallery_grid.html", context)
 
 
@@ -656,6 +660,8 @@ class ArchiveUploadModalView(View):
     def get(self, request):
         if not is_authenticated(request.user):
             return JsonResponse({"detail": "You are not logged in.Sign in to add an image or file."}, status=401)
+        if not request.user.verified:
+            return JsonResponse({"detail": "Email verification required.", "verified": False}, status=403)
         return render(
             request,
             "ARCHIVE/partials/upload_modal.html",
@@ -687,6 +693,11 @@ class ArchiveUploadView(View):
     def post(self, request):
         if not is_authenticated(request.user):
             return JsonResponse({"detail": "Please sign in to add an image or file.", "valid": False}, status=401)
+        if not request.user.verified:
+            return JsonResponse(
+                {"detail": "Email verification required.", "valid": False, "verified": False},
+                status=403,
+            )
 
         upload_file = request.FILES.get("upload_file")
         alt = (request.POST.get("alt") or "").strip()

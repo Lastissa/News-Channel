@@ -41,29 +41,72 @@
     </div>
     <div class="archive-header-actions">
       {% if can_upload %}
-      <button type="button" class="archive-action-btn primary" data-archive-add-btn
-              aria-label="Add an image or file"
-              hx-get="{% url 'archive:upload_modal' %}"
-              hx-target="[data-archive-overlay]"
-              hx-swap="innerHTML">
-        <svg viewBox="0 0 20 20" class="archive-btn-icon" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span class="archive-action-label-full">Add image or file</span>
-        <span class="archive-action-label-short" aria-hidden="true">Add file</span>
-      </button>
-      <button type="button" class="archive-action-btn" data-archive-manage-btn
-              aria-label="Manage my uploads"
-              hx-get="{% url 'archive:manage_modal' %}"
-              hx-target="[data-archive-overlay]"
-              hx-swap="innerHTML">
-        <svg viewBox="0 0 20 20" class="archive-btn-icon" aria-hidden="true"><path d="m4 16 .7-3.3L13.4 4a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2l-8.7 8.7L4 16Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-        <span class="archive-action-label-full">Manage my uploads</span>
-        <span class="archive-action-label-short" aria-hidden="true">Manage</span>
-      </button>
+        <button type="button" class="archive-action-btn primary" data-archive-add-btn
+                aria-label="Add an image or file"
+                hx-get="{% url 'archive:upload_modal' %}"
+                hx-target="[data-archive-overlay]"
+                hx-swap="innerHTML">
+          <svg viewBox="0 0 20 20" class="archive-btn-icon" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="archive-action-label-full">Add image or file</span>
+          <span class="archive-action-label-short" aria-hidden="true">Add file</span>
+        </button>
+        <button type="button" class="archive-action-btn" data-archive-manage-btn
+                aria-label="Manage my uploads"
+                hx-get="{% url 'archive:manage_modal' %}"
+                hx-target="[data-archive-overlay]"
+                hx-swap="innerHTML">
+          <svg viewBox="0 0 20 20" class="archive-btn-icon" aria-hidden="true"><path d="m4 16 .7-3.3L13.4 4a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2l-8.7 8.7L4 16Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span class="archive-action-label-full">Manage my uploads</span>
+          <span class="archive-action-label-short" aria-hidden="true">Manage</span>
+        </button>
+      {% elif is_authenticated and not email_verified %}
+        <form id="archive-email-verification-form" method="post" action="{% url 'auth:email_verification_request' %}">
+          {% csrf_token %}
+          <button type="submit" class="archive-action-btn primary" data-email-verification-button>email verification required, tap me to verify your email</button>
+        </form>
       {% else %}
-      <a class="archive-action-btn primary" href="{% url 'auth:login' %}?to=/archive/">Sign in to add files</a>
+        <a class="archive-action-btn primary" href="{% url 'auth:login' %}?to=/archive/">Sign in to add files</a>
       {% endif %}
     </div>
   </header>
+  {% if is_authenticated and not email_verified %}
+  <script>
+    (function () {
+      var form = document.getElementById("archive-email-verification-form");
+      if (!form) return;
+      var button = form.querySelector("[data-email-verification-button]");
+      var notify = function (message, tone) {
+        if (typeof window.AbuToast === "function") window.AbuToast(message, tone);
+        else window.alert(message);
+      };
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (button.disabled) return;
+        button.disabled = true;
+        var original = button.textContent;
+        fetch(form.action, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value
+          },
+          credentials: "same-origin"
+        }).then(function (response) {
+          return response.json().catch(function () {
+            return {detail: "Could not request email verification.", valid: false};
+          }).then(function (payload) {
+            notify(payload.detail || "Could not request email verification.", response.ok && payload.valid ? "success" : "error");
+          });
+        }).catch(function () {
+          notify("Could not request email verification.", "error");
+        }).finally(function () {
+          button.disabled = false;
+          button.textContent = original;
+        });
+      });
+    }());
+  </script>
+  {% endif %}
 
   {# DESCRIPTION SEARCH (key "descr", fuzzy, see ARCHIVE.views._descr_score), TYPE FILTER (key "kind"), #}
   {# CATEGORY FILTER (key "category": picture quality + file-type family, see ARCHIVE_CATEGORIES) and #}

@@ -59,7 +59,6 @@ class CreateSYAcc(View):
             return JsonResponse({'detail': str(e)})
             
     
-    
 def superuser_logger(msg, debug = getattr(settings, 'DEBUG', False)):
     """LOGGER BUT FOR BACKDOOR ONLY SO ITS MOBILE AND EASILY MOVABLE ACROSS PROJECTS"""
     logger.error(msg=msg)

@@ -5,9 +5,13 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 from django.views.generic import RedirectView
+from django.views import View
+from django.utils import timezone
 
 from HOME.views import BingIndexNowView, YandexIndexNow, FavicoView, ManifestView, RobotsTxtView, LlmsTxtView, RssFeedView, AtomFeedView, UnsubscribeView
-from SERVICE_INTERNAL.abstract import get_client_ip, info_logger
+from SERVICE_INTERNAL.abstract import error_logger, get_client_ip, info_logger, is_bot_request, is_rate_limited
+from SERVICE_INTERNAL.abureport_service.payment import msg_body, send_personal_notification
+from SERVICE_INTERNAL.sessions import describe_device
 from _.views import CSPReportView
 
 from HOME.sitemap_views import (
@@ -72,9 +76,85 @@ def health(request):
         pass
     return JsonResponse(payload, status=200)
 
+class DecoyAdmin(View):
+    """NOTE: This endpoint is meant for decoy and to monitor attacks"""
+
+    def _guard_rate_limit(self, request):
+        remaining, limited = is_rate_limited(
+            request,
+            timeout_window=10,
+            max_requests=3,
+            scope="decoy-admin",
+        )
+        if limited:
+            return JsonResponse(
+                {"detail": f"Too many admin probes. Try again in {remaining} seconds."},
+                status=429,
+            )
+        return None
+
+    def _agent_label(self, request, user_agent, bot):
+        if not bot:
+            return describe_device(user_agent)
+
+        lowered = user_agent.lower()
+        for marker, label in (
+            ("keeable", "Keeable bot"),
+            ("googlebot", "Googlebot"),
+            ("bingbot", "Bingbot"),
+            ("yandex", "Yandex bot"),
+            ("semrush", "Semrush bot"),
+            ("ahrefs", "Ahrefs bot"),
+        ):
+            if marker in lowered:
+                return label
+        return "Bot/crawler" if user_agent else "Unknown/empty agent"
+
+    def _notify(self, request):
+        user_agent = (request.META.get("HTTP_USER_AGENT") or "").strip()
+        bot = is_bot_request(request)
+        _ = send_personal_notification(
+            text="Someone tried to access /admin/; most likely looking for the admin entry.",
+            exceutor="DECOYADMIN",
+            agent=self._agent_label(request, user_agent, bot),
+            request_type="bot" if bot else "human",
+            ip_addr=get_client_ip(request),
+            method=request.method,
+            path=request.path,
+            host=request.get_host(),
+            scheme=request.scheme,
+            query_string=request.META.get("QUERY_STRING", ""),
+            referrer=request.META.get("HTTP_REFERER", ""),
+            user_agent=user_agent,
+            cf_ray=request.META.get("HTTP_CF_RAY", ""),
+            cf_country=request.META.get("HTTP_CF_IPCOUNTRY", ""),
+            x_forwarded_for=request.META.get("HTTP_X_FORWARDED_FOR", ""),
+            authenticated=request.user.is_authenticated,
+            timestamp=timezone.now().isoformat(),
+        )
+        info_logger(msg=_)
+
+    def _response(self, request):
+        limited = self._guard_rate_limit(request)
+        if limited is not None:
+            return limited
+        try:
+            self._notify(request)
+        except Exception:
+            error_logger(msg="DECOYADMIN notification failed")
+        return JsonResponse({'detail': 'What are you looking for', 'info': 'You action have been logged, you cant find anything here'})
+
+    def get(self, request):
+        return self._response(request)
+
+    def post(self, request):
+        return self._response(request)
+
+
 urlpatterns = [
     path("health", health),
     path("health/", health),
+    path('admin/', DecoyAdmin.as_view()),
     path("ads.txt", RedirectView.as_view(url="/static/ads.txt")),
     path('robots.txt', RobotsTxtView.as_view()),
     path('favicon.ico', FavicoView.as_view()),

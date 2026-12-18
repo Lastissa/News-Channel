@@ -6,6 +6,59 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 
+class DecoyAdminNotificationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @patch("NoName.urls.send_personal_notification")
+    def test_human_request_includes_agent_ip_and_debug_context(self, notify):
+        response = self.client.get(
+            "/admin/?probe=1",
+            HTTP_USER_AGENT=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+            ),
+            HTTP_REFERER="https://example.com/start",
+            REMOTE_ADDR="203.0.113.10",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        notify.assert_called_once()
+        payload = notify.call_args.kwargs
+        self.assertEqual(payload["exceutor"], "DECOYADMIN")
+        self.assertEqual(payload["agent"], "Chrome on Windows")
+        self.assertEqual(payload["request_type"], "human")
+        self.assertEqual(payload["ip_addr"], "203.0.113.10")
+        self.assertEqual(payload["method"], "GET")
+        self.assertEqual(payload["path"], "/admin/")
+        self.assertEqual(payload["query_string"], "probe=1")
+        self.assertEqual(payload["referrer"], "https://example.com/start")
+
+    @patch("NoName.urls.send_personal_notification")
+    def test_bot_request_is_classified_and_notified(self, notify):
+        response = self.client.get(
+            "/admin/",
+            HTTP_USER_AGENT="Keeable/1.0",
+            REMOTE_ADDR="198.51.100.20",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = notify.call_args.kwargs
+        self.assertEqual(payload["agent"], "Keeable bot")
+        self.assertEqual(payload["request_type"], "bot")
+        self.assertEqual(payload["ip_addr"], "198.51.100.20")
+
+    @patch("NoName.urls.send_personal_notification")
+    def test_admin_probe_is_limited_to_three_requests_per_ten_seconds(self, notify):
+        for _ in range(3):
+            response = self.client.get("/admin/", REMOTE_ADDR="192.0.2.44")
+            self.assertEqual(response.status_code, 200)
+
+        limited = self.client.get("/admin/", REMOTE_ADDR="192.0.2.44")
+        self.assertEqual(limited.status_code, 429)
+        self.assertEqual(notify.call_count, 3)
+
+
 LEGACY_REPORT = {
     "csp-report": {
         "document-uri": "https://abureport.com.ng/story/example/",

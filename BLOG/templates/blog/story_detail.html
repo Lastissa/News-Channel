@@ -316,7 +316,8 @@ READ FULL STORY IN COMMENT
       <form method="post" action="{% url 'blog:comment_create' blog.id %}" class="comment-form" data-comment-form novalidate>
         {% csrf_token %}
         <label for="comment-input" class="sr-only">Write a comment</label>
-        <textarea id="comment-input" name="comment" rows="4" placeholder="Share Your Though On This Post..."></textarea>
+        <textarea id="comment-input" name="comment" rows="4" placeholder="Add emojis only..." aria-describedby="comment-emoji-rule"></textarea>
+        <small id="comment-emoji-rule">Comments can contain emojis only.</small>
         <button type="submit" class="comment-submit-btn">Post comment</button>
       </form>
 

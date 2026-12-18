@@ -1757,6 +1757,28 @@
       });
   });
 
+  function commentContainsOnlyEmoji(value) {
+    var compact = String(value || "").replace(/\s/g, "").replace(/[#*0-9]\uFE0F?\u20E3/g, "");
+    if (!compact) return false;
+    var foundEmoji = false;
+    for (var char of compact) {
+      var cp = char.codePointAt(0);
+      var emoji =
+        cp === 0x00a9 || cp === 0x00ae ||
+        cp === 0x203c || cp === 0x2049 ||
+        cp === 0x2122 || cp === 0x2139 ||
+        (cp >= 0x2190 && cp <= 0x23ff) ||
+        (cp >= 0x25a0 && cp <= 0x27bf) ||
+        (cp >= 0x2b00 && cp <= 0x2bff) ||
+        (cp >= 0x1f000 && cp <= 0x1ffff);
+      var structure = cp === 0x200d || cp === 0xfe0f ||
+        (cp >= 0x1f3fb && cp <= 0x1f3ff);
+      if (emoji) foundEmoji = true;
+      else if (!structure) return false;
+    }
+    return foundEmoji;
+  }
+
   document.addEventListener("submit", function (event) {
     var commentForm = event.target.closest("[data-comment-form]");
     if (!commentForm) return;
@@ -1766,6 +1788,11 @@
     var value = textarea ? textarea.value.trim() : "";
     if (!value) {
       toast("Comment cannot be empty.", "error");
+      if (textarea) textarea.focus();
+      return;
+    }
+    if (!commentContainsOnlyEmoji(value)) {
+      toast("Comments can contain emojis only.", "error");
       if (textarea) textarea.focus();
       return;
     }
@@ -1816,7 +1843,7 @@
         article.setAttribute("data-comment-id", String(payload.comment_id || ""));
         article.innerHTML = '<div class="comment-header">' +
           '<div class="comment-author-block"><span class="comment-avatar">Y</span><strong>Me</strong></div>' +
-          '<div class="comment-toolbar"><form method="post" action="/story/comment/' + (payload.comment_id || "") + '/like/" class="comment-like-form" data-comment-like-form data-endpoint="/story/comment/' + (payload.comment_id || "") + '/like/"><input type="hidden" name="csrfmiddlewaretoken" value="' + getCookie("csrftoken") + '"><button type="submit" class="comment-like-btn" data-comment-like-btn data-liked="false" aria-pressed="false" title="Like"><svg viewBox=\"0 0 20 20\" class=\"comment-like-icon\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 17s-6.5-4-8-8.2C1 5.8 2.6 3.5 5.2 3.3c1.5-.1 2.9.8 3.6 2 .7-1.2 2.1-2.1 3.6-2 2.6.2 4.2 2.5 3.2 5.5-1.5 4.2-8 8.2-8 8.2z\" stroke-linejoin=\"round\"/></svg><span class="comment-like-count" data-comment-like-count>0</span></button></form></div></div>' +
+          '<div class="comment-toolbar"><form method="post" action="/story/comment/' + (payload.comment_id || "") + '/like/" class="comment-like-form" data-comment-like-form data-endpoint="/story/comment/' + (payload.comment_id || "") + '/like/"><input type="hidden" name="csrfmiddlewaretoken" value="' + getCookie("csrftoken") + '"><button type="submit" class="comment-like-btn" data-comment-like-btn data-liked="false" aria-pressed="false" title="Like"><svg viewBox=\"0 0 20 20\" class=\"comment-like-icon\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 17s-6.5-4-8-8.2C1 5.8 2.6 3.5 5.2 3.3c1.5-.1 2.9.8 3.6 2 .7-1.2 2.1-2.1 3.6-2 2.6.2 4.2 2.5 3.2 5.5-1.5 4.2-8 8.2-8 8.2z\" stroke-linejoin=\"round\"/></svg><span class="comment-like-count" data-comment-like-count>0</span></button></form><form method="post" action="' + (payload.delete_url || "") + '" class="comment-delete-form" data-comment-delete-form data-endpoint="' + (payload.delete_url || "") + '"><input type="hidden" name="csrfmiddlewaretoken" value="' + getCookie("csrftoken") + '"><button type="submit" class="comment-delete-btn" data-comment-delete-btn aria-label="Delete comment" title="Delete comment">Delete</button></form></div></div>' +
           '<p>' + (payload.content || value) + '</p>' +
           '<small data-comment-like-summary>0 likes</small>';
         list.prepend(article);

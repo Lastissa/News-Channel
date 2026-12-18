@@ -28,7 +28,7 @@ class ArchiveIframeTests(TestCase):
 @override_settings(CLOUDINARY_CLOUD_NAME="test-cloud")
 class ArchiveAssetManagementTests(TestCase):
     def setUp(self):
-        self.user = Auth.objects.create_user(email="archive-assets@example.com")
+        self.user = Auth.objects.create_user(email="archive-assets@example.com", verified=True)
         with mock.patch("AUTHENTICATION.signals._try_send_login_email"):
             self.client.force_login(self.user)
 
@@ -311,7 +311,7 @@ class ArchiveUploadRulesTests(TestCase):
     says something, and every picture format the site can actually store."""
 
     def setUp(self):
-        self.user = Auth.objects.create_user(email="archive-rules@example.com")
+        self.user = Auth.objects.create_user(email="archive-rules@example.com", verified=True)
         with mock.patch("AUTHENTICATION.signals._try_send_login_email"):
             self.client.force_login(self.user)
 
@@ -438,7 +438,7 @@ class ArchiveFilterTests(TestCase):
     same masked email the cards use)."""
 
     def setUp(self):
-        self.alice = Auth.objects.create_user(email="alice-uploader@example.com")
+        self.alice = Auth.objects.create_user(email="alice-uploader@example.com", verified=True)
         self.bob = Auth.objects.create_user(email="bob-uploader@example.com")
         with mock.patch("AUTHENTICATION.signals._try_send_login_email"):
             self.client.force_login(self.alice)
@@ -783,7 +783,7 @@ class ArchiveOnlyMeTests(TestCase):
     PUBLIC_PATH = "image/upload/v1/abureport/archive/open.jpg"
 
     def setUp(self):
-        self.owner = Auth.objects.create_user(email="only-me-owner@example.com")
+        self.owner = Auth.objects.create_user(email="only-me-owner@example.com", verified=True)
         self.other = Auth.objects.create_user(email="only-me-other@example.com")
         self.secret = ArchiveImage.objects.create(
             kind=ArchiveKind.IMAGE, url=f"/archive/cdn/{self.PRIVATE_PATH}", alt="Hidden family photo",

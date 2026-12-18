@@ -2,7 +2,7 @@ import logging
 import math
 import secrets
 import string
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
@@ -19,13 +19,23 @@ from urllib.parse import unquote
 from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
+from django.core import signing
+from django.core.signing import BadSignature, SignatureExpired
+from django.core.cache import cache
 #   TEMPORARY IP DIAGNOSTIC -- import disabled with the helper; see
 #   SERVICE_INTERNAL.abstract.log_forwarded_headers.
 # from SERVICE_INTERNAL.abstract import _response, is_rate_limited, log_forwarded_headers
 from SERVICE_INTERNAL.abstract import _response, is_rate_limited
 from SERVICE_INTERNAL.config import About
-from SERVICE_INTERNAL.email_single import _try_send_login_email, _try_send_password_reset_email, _try_send_password_reset_success_email
+from SERVICE_INTERNAL.email_single import (
+    _build_email_html,
+    _dispatch_email,
+    _try_send_login_email,
+    _try_send_password_reset_email,
+    _try_send_password_reset_success_email,
+)
 from SERVICE_INTERNAL.passwords import first_password_error
+from SERVICE_INTERNAL.permissions import is_authenticated
 
 logger = logging.getLogger(__name__)
 
@@ -497,6 +507,93 @@ class PasswordResetView(View):
 
         messages.success(request, "Password updated. You can now sign in with your new password.")
         return redirect("auth:login")
+
+
+EMAIL_VERIFICATION_SALT = "AUTHENTICATION.email-verification"
+
+
+class EmailVerificationRequestView(View):
+    def post(self, request):
+        if not is_authenticated(request.user):
+            return JsonResponse({"detail": "Please sign in to request email verification.", "valid": False}, status=401)
+        user = request.user
+        if user.verified:
+            return JsonResponse({"detail": "Your email is already verified.", "valid": True, "verified": True})
+
+        dedupe_key = f"email-verification-dedupe:{user.pk}"
+        dedupe_remaining = cache.get(dedupe_key)
+        if dedupe_remaining:
+            wait = max(1, int(dedupe_remaining))
+            return JsonResponse(
+                {
+                    "detail": f"That verification email was just requested. Please wait {wait} second(s) before requesting it again.",
+                    "valid": False,
+                    "retry_after": wait,
+                    "deduplicated": True,
+                },
+                status=429,
+            )
+
+        remaining_time, is_limited = is_rate_limited(
+            request,
+            timeout_window=30,
+            max_requests=2,
+            scope=f"email-verification-request:{user.pk}",
+        )
+        if is_limited:
+            wait = max(1, int(remaining_time or 1))
+            return JsonResponse(
+                {
+                    "detail": f"Too many verification emails. Please wait {wait} second(s) and try again.",
+                    "valid": False,
+                    "retry_after": wait,
+                },
+                status=429,
+            )
+
+        # Short de-dupe window for accidental double taps/concurrent submits.
+        # The 10-second account limit above remains the longer resend cap.
+        cache.set(dedupe_key, 1, timeout=1)
+
+        token = signing.dumps({"user_id": user.pk}, salt=EMAIL_VERIFICATION_SALT)
+        verify_url = request.build_absolute_uri(
+            f"{reverse('auth:verify_email')}?{urlencode({'token': token})}"
+        )
+        html_message = _build_email_html(
+            "Verify your email",
+            f"<p>Verify your email address to enable archive uploads.</p>"
+            f"<p><a href=\"{verify_url}\">Verify my email</a></p>"
+            f"<p>This one-time link expires 5 minutes after it is sent.</p>",
+        )
+        _dispatch_email(user.email, "Verify your email", html_message)
+        return JsonResponse(
+            {
+                "detail": "Verification email is on its way. Please check your inbox.",
+                "valid": True,
+                "retry_after": 10,
+            }
+        )
+
+
+class EmailVerificationView(View):
+    def get(self, request):
+        token = request.GET.get("token", "")
+        if not token:
+            return redirect(f"{reverse('archive:gallery')}?verification=invalid")
+        try:
+            payload = signing.loads(token, salt=EMAIL_VERIFICATION_SALT, max_age=300)
+        except (BadSignature, SignatureExpired):
+            return redirect(f"{reverse('archive:gallery')}?verification=invalid")
+
+        user = get_user_model().objects.filter(pk=payload.get("user_id")).first()
+        if not user:
+            return redirect(f"{reverse('archive:gallery')}?verification=invalid")
+        if user.verified:
+            return redirect(f"{reverse('archive:gallery')}?verification=used")
+
+        user.verified = True
+        user.save(update_fields=["verified"])
+        return redirect(f"{reverse('archive:gallery')}?verification=success")
 
 
 from SERVICE_INTERNAL.abstract import info_logger
