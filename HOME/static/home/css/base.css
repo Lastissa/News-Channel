@@ -1018,6 +1018,16 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 
 /* ---------- Search + category landing pages ---------- */
 .search-page-form { display: flex; gap: 10px; margin: 0 0 24px; max-width: 620px; }
+.search-page-search-sticky {
+  position: sticky;
+  top: var(--header-h, 64px);
+  z-index: 36;
+  padding: 10px 20px;
+  margin: 0 0 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.search-page-search-sticky .search-page-form { margin: 0; }
 .search-page-form input {
   flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--line);
   background: var(--input-fill); color: var(--ink); font: inherit; border-radius: var(--radius-s);
@@ -1054,7 +1064,7 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .search-filter-group .search-filter-select { flex: 1 1 160px; }
 .search-filter-sticky {
   position: sticky;
-  top: var(--header-h, 64px);
+  top: calc(var(--header-h, 64px) + 72px);
   z-index: 35;
   background: var(--paper);
   padding: 10px 0;
