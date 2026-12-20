@@ -3,7 +3,7 @@ from unittest import mock
 from datetime import timedelta
 
 from django.templatetags.static import static
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -301,6 +301,41 @@ class EditorialTeamPageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "1,234,567")
+
+    @override_settings(
+        STORAGES={
+            "staticfiles": {
+                "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            },
+        }
+    )
+    def test_editorial_author_contacts_are_clickable_before_story_metrics(self):
+        self.profile.whatsapp_handle = "https://wa.me/2348000000000"
+        self.profile.twitter_handle = "https://x.com/editorial-author"
+        self.profile.facebook_handle = "https://facebook.com/editorial-author"
+        self.profile.save(
+            update_fields=["whatsapp_handle", "twitter_handle", "facebook_handle"]
+        )
+
+        response = self.client.get(reverse("editorial_team"))
+
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertContains(response, f'href="mailto:{self.author.email}"')
+        self.assertContains(response, 'href="https://wa.me/2348000000000"')
+        self.assertContains(response, "https://wa.me/2348000000000")
+        self.assertContains(response, 'href="https://x.com/editorial-author"')
+        self.assertContains(response, 'href="https://facebook.com/editorial-author"')
+        self.assertContains(response, static("staff/icons/email.svg"))
+        self.assertContains(response, static("staff/icons/whatsapp.svg"))
+        self.assertContains(response, static("staff/icons/twitter.svg"))
+        self.assertContains(response, static("staff/icons/facebook.svg"))
+        self.assertContains(response, 'rel="noopener noreferrer"')
+        contact_position = body.index(f'href="mailto:{self.author.email}"')
+        self.assertLess(
+            contact_position,
+            body.index('class="ef-m"', contact_position),
+        )
 
     def test_editorial_portraits_link_to_the_author_portfolio(self):
         response = self.client.get(reverse("editorial_team"))

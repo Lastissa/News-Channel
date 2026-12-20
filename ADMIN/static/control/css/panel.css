@@ -238,6 +238,14 @@ html { scroll-behavior: smooth; }
 
 .panel-empty { margin: 0; padding: 18px 12px; text-align: center; color: var(--ink); font-size: 0.86rem; border: 1px dashed var(--line); border-radius: var(--radius-s); }
 
+.archive-upload-table-wrap { max-width: 100%; overflow-x: auto; }
+.archive-upload-table { width: 100%; border-collapse: collapse; text-align: left; }
+.archive-upload-table th,
+.archive-upload-table td { padding: 11px 12px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.archive-upload-table thead th { font-size: .8rem; font-weight: 700; }
+.archive-upload-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.archive-upload-table td { font-variant-numeric: tabular-nums; }
+
 /* ---------- Staff gallery strip ---------- */
 .panel-gallery-viewport { overflow-x: auto; overflow-y: hidden; cursor: grab; scrollbar-width: thin; padding-bottom: 6px; }
 .panel-gallery-viewport.is-dragging { cursor: grabbing; scroll-behavior: auto; }

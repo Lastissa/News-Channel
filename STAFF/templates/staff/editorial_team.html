@@ -26,7 +26,7 @@
   <script type="application/ld+json">{{ team_schema_json|safe }}</script>
   {% url 'home:home' as breadcrumb_home_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "Editorial Team" %}
-  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261202-1">
+  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261220-3">
 {% endblock %}
 
 {% block content %}
@@ -108,6 +108,16 @@
         </ul>
         {% endif %}
         <p>{{ member.profile.bio|default:"This author have not setup their bio but we know for sure they covers stories that matter to our readers as thats what Abureportse stands for."|truncatechars:340 }}</p>
+        <ul class="ef-contact" aria-label="Contact {{ member.display_name }}">
+          <li>
+            <a href="mailto:{{ member.email }}"><img class="ef-contact-icon" src="{% static 'staff/icons/email.svg' %}" alt="" aria-hidden="true">{{ member.email }}</a>
+          </li>
+          {% for social in member.socials %}
+          <li>
+            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" title="{{ social.aria }}"><img class="ef-contact-icon" src="{% static 'staff/icons/'|add:social.key|add:'.svg' %}" alt="" aria-hidden="true">{{ social.label }}: {{ social.url }}</a>
+          </li>
+          {% endfor %}
+        </ul>
         <div class="ef-m">
           <span><b>{{ member.story_count }}</b> stor{{ member.story_count|pluralize:"y,ies" }}</span>
           <span><b>{{ member.total_views_display }}</b> views</span>

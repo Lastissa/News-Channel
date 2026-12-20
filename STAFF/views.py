@@ -349,13 +349,16 @@ class EditorialTeamView(View):
             profile = profiles.get(author.pk)
             slug = profile.slug if profile else ""
             speciality = profile.speciality if profile and isinstance(profile.speciality, list) else []
+            display_name = _display_name(profile, author)
             members.append(
                 {
-                    "display_name": _display_name(profile, author),
+                    "display_name": display_name,
                     "portrait": author.profile_img or "",
                     "slug": slug,
                     "portfolio_url": reverse("staff:portfolio", args=[slug]) if slug else "",
                     "profile": profile,
+                    "email": author.email,
+                    "socials": _portfolio_socials(profile, display_name),
                     "speciality": [str(beat).strip() for beat in speciality if str(beat).strip()],
                     "joined": author.date_joined,
                     "story_count": author.story_count,

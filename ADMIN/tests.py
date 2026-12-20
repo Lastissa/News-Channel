@@ -31,6 +31,7 @@ from ADMIN.analytics import (
     member_overview,
 )
 from ADMIN.models import SiteSettings
+from ARCHIVE.models import ArchiveImage, ArchiveVisibility
 from ADMIN.views import (
     ADVERT_STORAGE_LINK_SALT,
     _advert_storage_display_name,
@@ -240,6 +241,46 @@ class PanelCategoryTests(TestCase):
         self.assertContains(response, "2 stories")
         self.assertContains(response, "1 story")
         self.assertContains(response, f">{ORIGINAL_COUNT}<")
+
+    def test_panel_archive_upload_count_groups_total_and_private_uploads(self):
+        StaffProfile.objects.create(
+            auth=self.writer,
+            full_name="Writer Full Name",
+            gender="O",
+        )
+        for index, visibility in enumerate(
+            [ArchiveVisibility.PUBLIC, ArchiveVisibility.PRIVATE]
+        ):
+            ArchiveImage.objects.create(
+                author=self.writer,
+                url=f"https://example.com/writer-{index}.jpg",
+                alt=f"Writer upload {index}",
+                visibility=visibility,
+            )
+        ArchiveImage.objects.create(
+            author=self.member,
+            url="https://example.com/member-upload.jpg",
+            alt="Member upload",
+            visibility=ArchiveVisibility.PRIVATE,
+        )
+        self.client.force_login(self.admin)
+
+        response = self.client.get(reverse("control:panel"))
+
+        self.assertEqual(response.status_code, 200)
+        rows = {
+            row["display_name"]: row
+            for row in response.context["archive_upload_rows"]
+        }
+        self.assertEqual(rows["Writer Full Name"]["total_uploads"], 2)
+        self.assertEqual(rows["Writer Full Name"]["private_uploads"], 1)
+        self.assertEqual(rows[self.member.email]["total_uploads"], 1)
+        self.assertEqual(rows[self.member.email]["private_uploads"], 1)
+        self.assertContains(response, "Archive upload count")
+        self.assertContains(response, "Email or full name")
+        self.assertContains(response, "Total uploads")
+        self.assertContains(response, "Private uploads")
+        self.assertContains(response, "Writer Full Name")
 
     def test_panel_page_is_not_shown_to_plain_staff(self):
         self.client.force_login(self.writer)

@@ -44,6 +44,7 @@ from SERVICE_INTERNAL.analytics_buffer import (
 )
 from SERVICE_INTERNAL.account_lifecycle import hibernate_account, restore_account
 from ADMIN.models import AccountActionLog
+from ARCHIVE.models import ArchiveImage, ArchiveVisibility
 from SERVICE_INTERNAL.config import StaffConfig
 from SERVICE_INTERNAL.email_batch import _try_send_panel_mass_email, _try_send_staff_created_batch_email
 from SERVICE_INTERNAL.hosts import RESERVED_SUBDOMAINS, ads_base_host, advert_host
@@ -975,6 +976,29 @@ class PanelView(View):
 
         sessions_paginator, sessions_page, sessions_rows, sessions_total_people = _active_sessions_page(1)
 
+        archive_upload_rows = [
+            {
+                "display_name": (row["author__staffprofile__full_name"] or "").strip()
+                or row["author__email"],
+                "total_uploads": row["total_uploads"],
+                "private_uploads": row["private_uploads"],
+            }
+            for row in (
+                ArchiveImage.objects.values(
+                    "author__email",
+                    "author__staffprofile__full_name",
+                )
+                .annotate(
+                    total_uploads=Count("pk"),
+                    private_uploads=Count(
+                        "pk",
+                        filter=Q(visibility=ArchiveVisibility.PRIVATE),
+                    ),
+                )
+                .order_by("author__staffprofile__full_name", "author__email")
+            )
+        ]
+
         return render(
             request,
             "ADMIN/panel.html",
@@ -1000,6 +1024,7 @@ class PanelView(View):
                 "sessions_rows": sessions_rows,
                 "sessions_total_people": sessions_total_people,
                 "sessions_page_obj": sessions_page,
+                "archive_upload_rows": archive_upload_rows,
             },
         )
 
