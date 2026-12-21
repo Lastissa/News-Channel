@@ -72,6 +72,7 @@ class Auth(AbstractBaseUser):
     #   comment (any signed in reader). Sits on Auth, not StaffProfile, so
     #   regular members get the same control as staff.
     receive_like_alert = models.BooleanField(default=True)
+    wrap_notifications_enabled = models.BooleanField(default=True)
     profile_img = models.URLField(blank=True, null=True)    #   profile picture for each and every users
     
     USERNAME_FIELD = 'email'

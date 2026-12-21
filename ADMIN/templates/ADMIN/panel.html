@@ -54,6 +54,7 @@
     <nav class="panel-nav" aria-label="Panel sections" data-panel-nav>
       <a class="panel-nav-link" href="#panel-staff-gallery" aria-label="Staff" title="Staff"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="panel-nav-text">Staff</span></a>
       <a class="panel-nav-link" href="#panel-archive-upload-count" aria-label="Archive upload count" title="Archive upload count"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span class="panel-nav-text">Archive upload count</span></a>
+      <a class="panel-nav-link" href="#panel-year-wrap" aria-label="Annual Wrap" title="Annual Wrap"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="panel-nav-text">Annual Wrap</span></a>
       <a class="panel-nav-link" href="#panel-unknown-author" aria-label="Unknown Author" title="Unknown Author"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="panel-nav-text">Unknown Author</span></a>
       <a class="panel-nav-link" href="#panel-announcements" aria-label="Announcements" title="Announcements"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><span class="panel-nav-text">Announcements</span></a>
       <a class="panel-nav-link" href="#panel-image-adverts" aria-label="Image adverts" title="Image adverts"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span class="panel-nav-text">Image adverts</span></a>
@@ -150,6 +151,36 @@
         {% else %}
         <p class="panel-empty">No archive uploads yet.</p>
         {% endif %}
+      </div></div>
+    </section>
+
+    <section class="panel-card panel-card-wide is-collapsed" id="panel-year-wrap" aria-label="Annual Wrap settings">
+      <header class="panel-card-header">
+        <span class="panel-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>
+        <h2>Annual Wrap</h2>
+        <div class="panel-card-header-actions">
+          <button type="button" class="panel-icon-btn panel-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Annual Wrap" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        </div>
+      </header>
+      <div class="panel-collapse"><div class="panel-collapse-inner">
+        <div class="panel-wrap-control" data-year-wrap-control>
+          <div>
+            <strong>Show the 2026 Wrap across the site</strong>
+            <p>Enabling adds the floating Wrap launcher and invitations to eligible pages. Users can turn off reminders in profile settings.</p>
+            <p class="panel-wrap-status" data-year-wrap-status role="status" aria-live="polite">
+              Annual Wrap is {% if site_settings.wrap_enabled %}enabled{% else %}disabled{% endif %}.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="panel-wrap-toggle {% if site_settings.wrap_enabled %}is-enabled{% endif %}"
+            data-year-wrap-toggle
+            data-enabled="{{ site_settings.wrap_enabled|yesno:'true,false' }}"
+            data-endpoint="{% url 'control:panel_year_wrap_toggle' %}"
+            aria-pressed="{{ site_settings.wrap_enabled|yesno:'true,false' }}">
+            {% if site_settings.wrap_enabled %}Disable Wrap{% else %}Enable Wrap{% endif %}
+          </button>
+        </div>
       </div></div>
     </section>
 

@@ -102,6 +102,14 @@ def custom_context_processors(request):
     support_email = (site_settings.support_email if site_settings else default_social)
     whatsapp = (site_settings.whatsapp_channel if site_settings else default_social) #or About.whatsapp
     customer_support_mobile = (site_settings.customer_support_mobile if site_settings else default_social) #or About.mobile
+    wrap_enabled = bool(site_settings and site_settings.wrap_enabled)
+    auth_page = bool(request and request.path.startswith("/auth/"))
+    wrap_page = bool(request and request.path.rstrip("/") == "/wrap")
+    show_year_wrap = wrap_enabled and not auth_page and not wrap_page
+    show_year_wrap_prompt = show_year_wrap and (
+        not request.user.is_authenticated
+        or bool(getattr(request.user, "wrap_notifications_enabled", True))
+    )
 
     #   SEO: every social link that actually has a value, used for the sitewide
     #   JSON-LD "sameAs" list so an empty handle never renders as a blank entry.
@@ -133,6 +141,9 @@ def custom_context_processors(request):
         'mobile': About.mobile,
         'customer_support_mobile': customer_support_mobile,
         'theme_preference': theme,
+        'year_wrap_enabled': wrap_enabled,
+        'show_year_wrap': show_year_wrap,
+        'show_year_wrap_prompt': show_year_wrap_prompt,
         #   Exposed so templates can gate production-only third-party tags
         #   (e.g. Google AdSense in base.html) off localhost/dev entirely.
         'debug': settings.DEBUG,

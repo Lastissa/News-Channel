@@ -82,7 +82,7 @@
           <span class="bookmark-count" data-bookmark-count>{{ bookmark_count }}</span>
         </button>
         <time datetime="{{ blog.date_created|date:'c' }}">{{ blog.date_created|date:"j M Y, g:i A" }}</time>
-        <span class="story-separator">â€¢</span>
+        <span class="story-separator">&bull;</span>
         <a class="story-kicker" href="{% url 'home:category' blog.category|slugify %}">{{ blog.get_category_display|title }}</a>
       </div>
 
@@ -165,7 +165,7 @@
                     data-share-text="{{ blog.heading }}
 
 {{ blog_content_html|filter_copy_btn_text }}
-full details ðŸ‘‡
+full details 👇
 {{ site_domain }}{{ request.path }}
 
 {{ blog.author_name | upper}} | ABUREPORT"

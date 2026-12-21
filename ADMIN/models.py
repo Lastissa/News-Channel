@@ -34,6 +34,10 @@ class SiteSettings(models.Model):
         default=False,
         help_text="Email the owner every time a new item is uploaded to the archive gallery.",
     )
+    wrap_enabled = models.BooleanField(
+        default=False,
+        help_text="Show the annual reader and author wrap across the public site.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

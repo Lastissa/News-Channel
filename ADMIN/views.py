@@ -38,6 +38,7 @@ from AUTHENTICATION.models import Auth, UserSession
 from BLOG.models import Blog, Category, Comment, get_category_choices
 from HOME.views import _release_story_image, _resolve_page_number
 from SERVICE_INTERNAL.abstract import get_client_ip, info_logger, invalidate_cache, is_rate_limited
+from SERVICE_INTERNAL.cache_keys import HOME_PAGE_HTML_CACHE_KEY
 from SERVICE_INTERNAL.analytics_buffer import (
     pending_advert_event_counts,
     pending_advert_event_rows,
@@ -2188,6 +2189,47 @@ class PanelSiteSettingsUpdateView(View):
         info_logger(msg=f"PANEL: site settings updated by {request.user.email}")
 
         return JsonResponse({"detail": "Site settings saved."}, status=200)
+
+
+class PanelYearWrapToggleView(View):
+    """Admin-only site-wide switch for annual Wrap visibility."""
+
+    def post(self, request):
+        remaining_seconds, limited = is_rate_limited(request, 10, 20)
+        if limited:
+            return JsonResponse(
+                {"detail": f"Permission Denied, Wait {remaining_seconds} seconds"},
+                status=403,
+            )
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        value = request.POST.get("enabled")
+        if value not in {"true", "false"}:
+            return JsonResponse(
+                {"detail": "Choose whether to enable or disable Wrap."},
+                status=400,
+            )
+
+        settings_row = SiteSettings.get_solo()
+        settings_row.wrap_enabled = value == "true"
+        settings_row.save(update_fields=["wrap_enabled", "updated_at"])
+        invalidate_cache("site_settings_socials")
+        invalidate_cache(HOME_PAGE_HTML_CACHE_KEY)
+        info_logger(
+            msg=f"PANEL: annual Wrap {'enabled' if settings_row.wrap_enabled else 'disabled'} by {request.user.email}"
+        )
+        return JsonResponse(
+            {
+                "detail": (
+                    "Annual Wrap enabled site-wide."
+                    if settings_row.wrap_enabled
+                    else "Annual Wrap disabled site-wide."
+                ),
+                "enabled": settings_row.wrap_enabled,
+            },
+            status=200,
+        )
 
 
 def _category_rows():

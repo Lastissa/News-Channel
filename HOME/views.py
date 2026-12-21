@@ -37,6 +37,7 @@ from HOME.author_analytics import (
     normalize_range as normalize_author_range,
 )
 from HOME.models import Bookmark, CategorySubscription
+from HOME.year_wrap import build_author_wrap, build_reader_wrap
 from Partner.advert_analytics import RANGE_CHOICES, build_advert_analytics, normalize_range
 from Partner.models import AdvertEvent, AdvertImage, AdvertLead, AdvertReference
 from Partner.plans import plan_allows, time_left
@@ -3232,6 +3233,55 @@ class ProfileArchiveAlertToggleView(View):
         )
 
 
+class ProfileWrapPreferenceToggleView(View):
+    """Persist one account's Wrap reminder or Meet Partner preference."""
+
+    setting_field = ""
+    on_detail = "Wrap preference enabled."
+    off_detail = "Wrap preference disabled."
+
+    def post(self, request):
+        if not request.user.is_authenticated:
+            return JsonResponse(
+                {"detail": "Please sign in to update settings."},
+                status=401,
+            )
+
+        if request.content_type == "application/json":
+            try:
+                data = json.loads(request.body or "{}")
+            except (TypeError, ValueError):
+                return JsonResponse({"detail": "Invalid setting value."}, status=400)
+        else:
+            data = request.POST
+
+        if not isinstance(data, dict):
+            return JsonResponse({"detail": "Invalid setting value."}, status=400)
+        value = data.get("enabled")
+        if isinstance(value, bool):
+            enabled = value
+        elif isinstance(value, str) and value in {"true", "false"}:
+            enabled = value == "true"
+        else:
+            return JsonResponse({"detail": "Choose whether this setting is on or off."}, status=400)
+
+        setattr(request.user, self.setting_field, enabled)
+        request.user.save(update_fields=[self.setting_field])
+        return JsonResponse(
+            {
+                "detail": self.on_detail if enabled else self.off_detail,
+                "enabled": enabled,
+            },
+            status=200,
+        )
+
+
+class ProfileWrapNotificationToggleView(ProfileWrapPreferenceToggleView):
+    setting_field = "wrap_notifications_enabled"
+    on_detail = "Wrap reminders enabled."
+    off_detail = "Wrap reminders disabled."
+
+
 class ProfileLogoutAllSessionsView(View):
     """End every session the signed in user holds, the current one included.
 
@@ -4052,6 +4102,342 @@ class ProfileView(View):
             "speciality_csv": ", ".join(profile.speciality) if profile and isinstance(profile.speciality, list) else "",
         }
         return render(request, "HOME/profile.html", context)
+
+
+class YearWrapView(View):
+    """Private, server-computed annual Wrap for the signed-in account."""
+
+    @staticmethod
+    def _number(value):
+        return f"{value:,}"
+
+    def _reader_cards(self, data):
+        year = data["year"]
+        cards = [
+            {
+                "eyebrow": f"{year} IN STORIES",
+                "title": "You kept finding a story worth opening.",
+                "value": self._number(data["story_views"]),
+                "unit": "counted story opens",
+                "detail": (
+                    f"Across {self._number(data['unique_stories'])} different "
+                    f"stories and {self._number(data['active_days'])} days."
+                ),
+                "visual": "views",
+                "transition": "turn",
+            },
+            {
+                "eyebrow": "YOUR READING BEAT",
+                "title": "The category you returned to most",
+                "value": data["top_category"] or "No category yet",
+                "unit": "",
+                "detail": "Based on your counted story opens this year.",
+                "secondary_detail": (
+                    f'And "{data["second_category"]}" was your second-most-viewed category.'
+                    if data["second_category"]
+                    else ""
+                ),
+                "visual": "category",
+                "transition": "spiral",
+            },
+            {
+                "eyebrow": "YOUR FOOTPRINT",
+                "title": "You saved, liked and joined the conversation.",
+                "value": self._number(
+                    data["bookmarks"] + data["likes"] + data["comments"]
+                ),
+                "unit": "recorded actions",
+                "detail": (
+                    f"{self._number(data['bookmarks'])} saved, "
+                    f"{self._number(data['likes'])} liked and "
+                    f"{self._number(data['comments'])} comments."
+                ),
+                "visual": "footprint",
+                "transition": "lift",
+            },
+        ]
+        if data["top_author"]:
+            cards.append(
+                {
+                    "eyebrow": "A BYLINE YOU CAME BACK TO",
+                    "title": data["top_author"]["name"],
+                    "value": self._number(data["top_author"]["views"]),
+                    "unit": "story opens",
+                    "detail": "The author whose stories you opened most this year.",
+                    "image": data["top_author"]["image"],
+                    "secondary_detail": (
+                        f'Next most-read: {data["second_author"]["name"]} '
+                        f'({self._number(data["second_author"]["views"])} story opens).'
+                        if data["second_author"]
+                        else ""
+                    ),
+                    "visual": "portrait",
+                    "transition": "portrait",
+                }
+            )
+        if data["top_story"]:
+            cards.append(
+                {
+                    "eyebrow": "YOUR MOST-OPENED STORY",
+                    "title": data["top_story"]["heading"],
+                    "value": data["top_story"]["category"],
+                    "unit": "",
+                    "detail": "Your most-opened story this year.",
+                    "url": data["top_story"]["url"],
+                    "image": data["top_story"]["image"],
+                    "visual": "story",
+                    "transition": "image",
+                }
+            )
+        joined = timezone.localtime(data["joined"]).date()
+        cards.append(
+            {
+                "eyebrow": "WHEN YOUR STORY BEGAN",
+                "title": "Your story with us began",
+                "value": joined,
+                "unit": "",
+                "detail": "",
+                "first_story": data["first_story"],
+                "visual": "date",
+                "transition": "date",
+            }
+        )
+        if data["active_sessions"]:
+            count = data["active_sessions"]
+            cards.append(
+                {
+                    "eyebrow": "A QUICK ACCOUNT CHECK",
+                    "title": f"You’re signed in through {count} active "
+                    f"{'session' if count == 1 else 'sessions'} right now.",
+                    "value": "All familiar? 😄",
+                    "unit": "",
+                    "detail": "You can review active sessions in your profile settings.",
+                    "visual": "sessions",
+                    "transition": "reveal",
+                }
+            )
+        else:
+            cards.append(
+                {
+                    "eyebrow": "A QUICK ACCOUNT CHECK",
+                    "title": "No active sign-ins were found.",
+                    "value": "",
+                    "unit": "",
+                    "detail": "You can review active sessions in your profile settings.",
+                    "visual": "sessions",
+                    "transition": "reveal",
+                }
+            )
+        return cards
+
+    def _author_cards(self, data):
+        year = data["year"]
+        cards = [
+            {
+                "eyebrow": f"{year} BEHIND THE BYLINE",
+                "title": "Stories you brought to readers",
+                "value": self._number(data["stories"]),
+                "unit": "stories published",
+                "detail": "Stories published since the start of your Wrap year.",
+                "visual": "publishing",
+                "transition": "lift",
+            },
+            {
+                "eyebrow": "READER RESPONSE",
+                "title": "Your stories travelled through the newsroom.",
+                "value": self._number(data["views"]),
+                "unit": "counted views",
+                "detail": (
+                    f"{self._number(data['likes'])} likes, "
+                    f"{self._number(data['comments'])} comments and "
+                    f"{self._number(data['bookmarks'])} bookmarks."
+                ),
+                "visual": "response",
+                "transition": "turn",
+            },
+            {
+                "eyebrow": "YOUR EDITORIAL BEAT",
+                "title": data["top_category"] or "A year across the newsroom",
+                "value": "",
+                "unit": "",
+                "detail": "Your most-published category this year."
+                if data["top_category"]
+                else "You published across the newsroom this year.",
+                "visual": "category",
+                "transition": "spiral",
+            },
+            {
+                "eyebrow": "AUTHOR OF THE WEEK",
+                "title": "You led the weekly bylines",
+                "value": self._number(data["author_week_wins"]),
+                "unit": "completed weeks at the top",
+                "detail": "Weeks run Sunday to Saturday. The current unfinished week is not counted.",
+                "visual": "award",
+                "transition": "reveal",
+            },
+        ]
+        if data["top_story"]:
+            cards.append(
+                {
+                    "eyebrow": "YOUR MOST-READ STORY",
+                    "title": data["top_story"]["heading"],
+                    "value": self._number(data["top_story"]["views"]),
+                    "unit": "counted views this year",
+                    "detail": data["top_story"]["category"],
+                    "url": data["top_story"]["url"],
+                    "image": data["top_story"]["image"],
+                    "visual": "story",
+                    "transition": "image",
+                }
+            )
+        rank_labels = {
+            "views": "views",
+            "likes": "likes",
+            "comments": "comments",
+        }
+        rankings = []
+        total_authors = data["ranked_author_count"]
+        for index, (metric, label) in enumerate(rank_labels.items()):
+            rank = data["ranks"][metric]
+            if rank is not None:
+                max_height = 150
+                min_height = 38
+                rank_span = max(total_authors - 1, 1)
+                height = (
+                    max_height
+                    if total_authors == 1
+                    else min_height
+                    + round(
+                        (max_height - min_height)
+                        * (total_authors - rank)
+                        / rank_span
+                    )
+                )
+                x = 95 + index * 105
+                rankings.append(
+                    {
+                        "label": label.title(),
+                        "rank": rank,
+                        "total": total_authors,
+                        "x": x,
+                        "bar_x": x - 24,
+                        "height": height,
+                        "y": 205 - height,
+                        "line_y": 205 - height - 8,
+                        "delay": f"{index * 0.12:.2f}s",
+                    }
+                )
+        if rankings:
+            rank_line = "M" + " L".join(
+                f"{item['x']},{item['line_y']}" for item in rankings
+            )
+            rank_area = (
+                f"M{rankings[0]['x']},205 L"
+                + " L".join(f"{item['x']},{item['line_y']}" for item in rankings)
+                + f" L{rankings[-1]['x']},205 Z"
+            )
+            cards.append(
+                {
+                    "eyebrow": "YOUR PLACE AMONG AUTHORS",
+                    "title": "Your work found its place among the bylines.",
+                    "value": "",
+                    "unit": "",
+                    "detail": "Views, likes and comments—measured across active authors.",
+                    "visual": "ranking",
+                    "transition": "chart",
+                    "rankings": rankings,
+                    "rank_line": rank_line,
+                    "rank_area": rank_area,
+                    "ranked_author_count": self._number(total_authors),
+                    "ranked_author_count_label": "author"
+                    if total_authors == 1
+                    else "authors",
+                }
+            )
+        return cards
+
+    def get(self, request):
+        from ADMIN.models import SiteSettings
+
+        if not SiteSettings.get_solo().wrap_enabled:
+            raise Http404
+
+        year = timezone.localdate().year
+        wrap_url = reverse("home:year_wrap")
+        if not request.user.is_authenticated:
+            login_url = reverse("auth:login") + "?" + urlencode({"to": wrap_url})
+            register_url = reverse("auth:register") + "?" + urlencode({"to": wrap_url})
+            return render(
+                request,
+                "HOME/year_wrap.html",
+                {
+                    "year": year,
+                    "anonymous": True,
+                    "login_url": login_url,
+                    "register_url": register_url,
+                },
+            )
+
+        staff_profile = StaffProfile.objects.filter(auth=request.user).first()
+        mode = request.GET.get("mode", "")
+        if staff_profile and mode not in {"reader", "author"}:
+            return render(
+                request,
+                "HOME/year_wrap.html",
+                {
+                    "year": year,
+                    "mode_choice": True,
+                    "wrap_url": wrap_url,
+                    "staff_profile": staff_profile,
+                },
+            )
+
+        if not staff_profile:
+            mode = "reader"
+        reader_data = build_reader_wrap(request.user)
+        cards = self._reader_cards(reader_data)
+        author_data = None
+        if mode == "author" and staff_profile:
+            author_data = build_author_wrap(request.user)
+            cards.extend(
+                [
+                    {
+                        "eyebrow": f"{year} AS AN AUTHOR",
+                        "title": "And this was your year behind the byline.",
+                        "value": "",
+                        "unit": "",
+                        "detail": "Your readership and author stats, in one story.",
+                    },
+                    *self._author_cards(author_data),
+                ]
+            )
+
+        featured_story = reader_data["top_story"]
+        author_featured_story = author_data["top_story"] if author_data else None
+        if (
+            author_featured_story
+            and author_featured_story["image"]
+            and (not featured_story or not featured_story["image"])
+        ):
+            featured_story = author_featured_story
+        elif not featured_story:
+            featured_story = author_featured_story
+
+        return render(
+            request,
+            "HOME/year_wrap.html",
+            {
+                "year": year,
+                "mode": mode,
+                "mode_choice": False,
+                "cards": cards,
+                "featured_story": featured_story,
+                "partner": reader_data["partner"],
+                "user": request.user,
+                "staff_profile": staff_profile,
+                "wrap_url": wrap_url,
+            },
+        )
 
 
 DELETE_PLACARD_STEPS = 4  #   THREE "ARE YOU SURE" CONFIRMS + THE FINAL VERIFICATION STEP

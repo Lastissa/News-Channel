@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ year }} Wrap | {{ project_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block adsense %}{% endblock %}
+{% block splash_head %}{% endblock %}
+{% block splash %}{% endblock %}
+{% block body_class %}year-wrap-body{% endblock %}
+{% block navbar %}
+<header class="wrap-topbar">
+  <a class="wrap-wordmark" href="{% url 'home:home' %}">
+    <span class="wrap-wordmark-icon" aria-hidden="true">A</span>
+    <span>ABUREPORT <small>/ {{ year }} WRAP</small></span>
+  </a>
+  <nav class="wrap-top-actions" aria-label="Wrap navigation">
+    <button class="wrap-audio-toggle" type="button" data-wrap-audio-toggle aria-label="Play Wrap soundtrack" aria-pressed="false">
+      <span class="wrap-audio-note" data-wrap-audio-label>Play soundtrack</span>
+      <span class="wrap-audio-glyph" aria-hidden="true">♪</span>
+    </button>
+    {% if not anonymous %}
+    <a href="{% url 'home:profile' %}#profile-prefs">Your preferences</a>
+    {% endif %}
+    <a class="wrap-exit" href="{% url 'home:home' %}" data-wrap-close aria-label="Close Wrap and return to the previous page">
+      Close <span aria-hidden="true">×</span>
+    </a>
+  </nav>
+</header>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block floating_social %}{% endblock %}
+{% block content %}
+<section class="wrap-world" data-wrap-world>
+  <audio data-wrap-audio src="{% static 'hayya.mp3' %}" preload="auto" loop hidden></audio>
+  <div class="wrap-room" aria-hidden="true">
+    <div class="wrap-room-halo wrap-room-halo--one" data-room-depth="1"></div>
+    <div class="wrap-room-halo wrap-room-halo--two" data-room-depth="2"></div>
+    <div class="wrap-room-arch" data-room-depth="3"></div>
+    <div class="wrap-room-side wrap-room-side--left" data-room-depth="4"></div>
+    <div class="wrap-room-side wrap-room-side--right" data-room-depth="4"></div>
+    <div class="wrap-room-floor" data-room-depth="5"></div>
+    <div class="wrap-room-specks"></div>
+  </div>
+
+  {% if anonymous %}
+  <section class="wrap-entry wrap-entry--guest">
+    <div class="wrap-entry-copy">
+      <span class="wrap-kicker"><span class="wrap-live-dot"></span> A PERSONAL STORY, WAITING</span>
+      <h1>Your year<br>is a world<br><em>of its own.</em></h1>
+      <p>Step into the stories you opened, the voices you followed and the moments that made {{ year }} yours.</p>
+      <div class="wrap-entry-actions">
+        <a class="wrap-primary-action" href="{{ login_url }}">Sign in to enter <span aria-hidden="true">↗</span></a>
+        <a class="wrap-secondary-action" href="{{ register_url }}">Create an account</a>
+      </div>
+      <span class="wrap-entry-note">Your personal Wrap lives inside your account.</span>
+    </div>
+    <div class="wrap-entry-art wrap-entry-art--guest" aria-hidden="true">
+      <div class="wrap-entry-orbit wrap-entry-orbit--outer"></div>
+      <div class="wrap-entry-orbit wrap-entry-orbit--inner"></div>
+      <div class="wrap-entry-sun"></div>
+      <div class="wrap-entry-ribbon wrap-entry-ribbon--one"></div>
+      <div class="wrap-entry-ribbon wrap-entry-ribbon--two"></div>
+      <span class="wrap-entry-year">{{ year }}</span>
+      <span class="wrap-entry-year-shadow">{{ year }}</span>
+    </div>
+  </section>
+  {% elif mode_choice %}
+  <section class="wrap-entry wrap-entry--choice">
+    <div class="wrap-entry-copy">
+      <span class="wrap-kicker"><span class="wrap-live-dot"></span> TWO SIDES OF YOUR YEAR</span>
+      <h1>How do you<br>want to remember<br><em>{{ year }}?</em></h1>
+      <p>Your year as a reader, or the full story—including everything you brought to the newsroom.</p>
+    </div>
+    <div class="wrap-mode-picker">
+      <a class="wrap-mode-choice wrap-mode-choice--reader" href="{{ wrap_url }}?mode=reader">
+        <span class="wrap-choice-number">01</span>
+        <span class="wrap-choice-orbit" aria-hidden="true"></span>
+        <strong>The reader</strong>
+        <span>Stories you returned to, the authors you followed and your year in reading.</span>
+        <b>Enter this room <span aria-hidden="true">↗</span></b>
+      </a>
+      <a class="wrap-mode-choice wrap-mode-choice--author" href="{{ wrap_url }}?mode=author">
+        <span class="wrap-choice-number">02</span>
+        <span class="wrap-choice-orbit" aria-hidden="true"></span>
+        <strong>The author</strong>
+        <span>Your reading year, the work you published and the response it found.</span>
+        <b>Enter this room <span aria-hidden="true">↗</span></b>
+      </a>
+    </div>
+  </section>
+  {% else %}
+  <section class="wrap-deck" data-wrap-deck role="region" aria-label="Your {{ year }} Wrap" tabindex="0">
+    <article class="wrap-scene wrap-scene--opening is-current" data-wrap-slide data-visual="opening" data-transition="iris">
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> {% if mode == "author" %}READER & AUTHOR EDITION{% else %}YOUR READER EDITION{% endif %}</span>
+        <p class="wrap-scene-index">Your 2026 In A Nutshell<span>·</span> {{ year }}</p>
+        <h1>Your year<br>had a <em>story.</em></h1>
+        <p class="wrap-opening-line">{% if mode == "author" %}First, the stories you read. Then, the ones you brought to the newsroom.{% else %}A world of stories, voices and moments—revisited just for you.{% endif %}</p>
+        {% if featured_story %}
+        <div class="wrap-featured-caption">
+          <span>YOUR MOST-OPENED STORY</span>
+          <strong>{{ featured_story.heading }}</strong>
+        </div>
+        {% endif %}
+        <button class="wrap-primary-action" type="button" data-wrap-next>Step inside <span aria-hidden="true">↓</span></button>
+        <p class="wrap-swipe-hint" aria-hidden="true">
+          <span class="wrap-swipe-mark">↔</span>
+          <span>Swipe to explore</span>
+        </p>
+      </div>
+      <div class="wrap-scene-art wrap-opening-art">
+        {% if featured_story and featured_story.image %}
+        <figure class="wrap-image-window">
+          <img src="{{ featured_story.image }}" alt="{{ featured_story.heading }}" fetchpriority="high">
+          <span class="wrap-image-frame wrap-image-frame--back" aria-hidden="true"></span>
+          <span class="wrap-image-frame wrap-image-frame--front" aria-hidden="true"></span>
+          <figcaption><span>{{ featured_story.category }}</span><span>{{ year }} / YOUR STORY</span></figcaption>
+        </figure>
+        {% else %}
+        <div class="wrap-entry-art wrap-entry-art--guest" aria-hidden="true">
+          <div class="wrap-entry-orbit wrap-entry-orbit--outer"></div>
+          <div class="wrap-entry-orbit wrap-entry-orbit--inner"></div>
+          <div class="wrap-entry-sun"></div>
+          <div class="wrap-entry-ribbon wrap-entry-ribbon--one"></div>
+          <div class="wrap-entry-ribbon wrap-entry-ribbon--two"></div>
+          <span class="wrap-entry-year">{{ year }}</span>
+          <span class="wrap-entry-year-shadow">{{ year }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+
+    {% for card in cards %}
+    <article class="wrap-scene wrap-scene--{{ card.visual|default:'interlude' }}" data-wrap-slide data-visual="{{ card.visual|default:'interlude' }}" data-transition="{{ card.transition|default:'wash' }}" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> {{ card.eyebrow }}</span>
+        <p class="wrap-scene-index">{{ year }} / YOUR STORY</p>
+        <h2>{{ card.title }}</h2>
+        {% if card.value %}<p class="wrap-scene-value">{% if card.visual == "date" %}{{ card.value|date:"F j, Y" }}{% else %}{{ card.value }}{% endif %}</p>{% endif %}
+        {% if card.unit %}<span class="wrap-scene-unit">{{ card.unit }}</span>{% endif %}
+        {% if card.detail %}<p class="wrap-scene-detail">{{ card.detail }}</p>{% endif %}
+        {% if card.secondary_detail %}<p class="wrap-scene-secondary">{{ card.secondary_detail }}</p>{% endif %}
+        {% if card.first_story %}
+        <a class="wrap-first-story" href="{{ card.first_story.url }}">
+          {% if card.first_story.image %}<img src="{{ card.first_story.image }}" alt="" loading="lazy">{% endif %}
+          <span><small>FIRST STORY YOU OPENED</small><strong>{{ card.first_story.heading }}</strong></span>
+          <b aria-hidden="true">↗</b>
+        </a>
+        {% endif %}
+        {% if card.url %}<a class="wrap-story-link" href="{{ card.url }}">Return to the story <span aria-hidden="true">↗</span></a>{% endif %}
+      </div>
+      <div class="wrap-scene-art">
+        {% if card.visual == "ranking" %}
+        <figure class="wrap-rank-stage" aria-label="Your rankings among {{ card.ranked_author_count }} {{ card.ranked_author_count_label }}">
+          <div class="wrap-rank-3d" aria-hidden="true">
+            <svg class="wrap-rank-chart" viewBox="0 0 400 230" role="presentation">
+              <defs>
+                <linearGradient id="wrap-rank-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f3ff98" stop-opacity=".76"/>
+                  <stop offset="1" stop-color="#82ecf5" stop-opacity=".08"/>
+                </linearGradient>
+                <linearGradient id="wrap-rank-bars" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f5ff9b"/>
+                  <stop offset="1" stop-color="#91efff"/>
+                </linearGradient>
+              </defs>
+              <path class="wrap-rank-grid" d="M25 55H375 M25 105H375 M25 155H375 M25 205H375"/>
+              <path class="wrap-rank-area" d="{{ card.rank_area }}"/>
+              <path class="wrap-rank-line" d="{{ card.rank_line }}"/>
+              {% for ranking in card.rankings %}
+              <rect class="wrap-rank-bar" x="{{ ranking.bar_x }}" y="{{ ranking.y }}" width="48" height="{{ ranking.height }}" rx="7" style="--rank-delay:{{ ranking.delay }}"/>
+              <circle class="wrap-rank-point" cx="{{ ranking.x }}" cy="{{ ranking.line_y }}" r="6" style="--rank-delay:{{ ranking.delay }}"/>
+              {% endfor %}
+            </svg>
+          </div>
+          <div class="wrap-rank-legend">
+            {% for ranking in card.rankings %}
+            <div class="wrap-rank-metric">
+              <span>{{ ranking.label }}</span>
+              <strong>#{{ ranking.rank }}</strong>
+              <small>of {{ ranking.total }}</small>
+            </div>
+            {% endfor %}
+          </div>
+        </figure>
+        {% elif card.image %}
+        <figure class="wrap-image-window{% if card.visual == 'portrait' %} wrap-image-window--portrait{% endif %}">
+          <img src="{{ card.image }}" alt="{{ card.title }}" loading="lazy">
+          <span class="wrap-image-frame wrap-image-frame--back" aria-hidden="true"></span>
+          <span class="wrap-image-frame wrap-image-frame--front" aria-hidden="true"></span>
+          <figcaption>
+            {% if card.visual == "portrait" %}
+            <span>THE AUTHOR YOU READ MOST</span><span>{{ card.unit }}</span>
+            {% else %}
+            <span>{{ card.eyebrow }}</span><span>{{ year }} / YOUR STORY</span>
+            {% endif %}
+          </figcaption>
+        </figure>
+        {% else %}
+        <div class="wrap-stat-sculpture" aria-hidden="true">
+          <div class="wrap-stat-halo wrap-stat-halo--one"></div>
+          <div class="wrap-stat-halo wrap-stat-halo--two"></div>
+          <div class="wrap-stat-orb"></div>
+          <span>{{ card.value|default:year }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+
+    {% if partner %}
+    <article class="wrap-scene wrap-scene--mystery" data-wrap-slide data-visual="mystery" data-transition="spiral" data-wrap-hold hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> A KINDRED READER IS NEAR</span>
+        <p class="wrap-scene-index">{{ year }} / ONE LAST SURPRISE</p>
+        <h2>Someone out there<br>reads like <em>you.</em></h2>
+        <p class="wrap-scene-detail">A reader shared your story trail. Tap to step into the suspense before we reveal who they are.</p>
+        <button class="wrap-primary-action" type="button" data-wrap-next>Enter the mystery <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="wrap-scene-art wrap-mystery-art" aria-hidden="true">
+        <div class="wrap-mystery-orbit wrap-mystery-orbit--one"></div>
+        <div class="wrap-mystery-orbit wrap-mystery-orbit--two"></div>
+        <div class="wrap-mystery-box"><span>?</span><i></i></div>
+        <div class="wrap-mystery-pulse"></div>
+      </div>
+    </article>
+    <article class="wrap-scene wrap-scene--suspense" data-wrap-slide data-visual="suspense" data-transition="reveal" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> A STORY TRAIL CROSSED YOURS</span>
+        <p class="wrap-scene-index">{{ year }} / THE REVEAL</p>
+        <h2>One more moment<br>before the <em>hello.</em></h2>
+        <p class="wrap-scene-detail">We found the reader. Their profile stays hidden for just a beat longer.</p>
+      </div>
+      <div class="wrap-scene-art wrap-mystery-art" aria-hidden="true">
+        <div class="wrap-mystery-orbit wrap-mystery-orbit--one"></div>
+        <div class="wrap-mystery-orbit wrap-mystery-orbit--two"></div>
+        <div class="wrap-mystery-box wrap-mystery-box--opening"><span>✦</span><i></i></div>
+        <div class="wrap-mystery-pulse"></div>
+      </div>
+    </article>
+    <article class="wrap-scene wrap-scene--partner" data-wrap-slide data-visual="partner" data-transition="drift" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> MEET PARTNER / SHARED INTERESTS</span>
+        <p class="wrap-scene-index">{{ year }} / A KINDRED READER</p>
+        <h2>Some stories<br>bring us <em>closer.</em></h2>
+        <p class="wrap-scene-detail">You both found your way to similar stories. Their email stays private.</p>
+        {% if partner.categories %}<p class="wrap-interest-line">You explored <strong>{{ partner.categories|join:", " }}</strong> together.</p>{% endif %}
+      </div>
+      <div class="wrap-scene-art wrap-partner-art">
+        <div class="wrap-partner-portrait">
+          <img src="{{ partner.image }}" alt="A reader matched through shared story interests" loading="lazy">
+          <span class="wrap-portrait-orbit wrap-portrait-orbit--one" aria-hidden="true"></span>
+          <span class="wrap-portrait-orbit wrap-portrait-orbit--two" aria-hidden="true"></span>
+          <span class="wrap-portrait-label">A KINDRED READER</span>
+        </div>
+        {% if partner.stories %}
+        <div class="wrap-partner-stories">
+          <span class="wrap-partner-stories-title">THEIR MOST-READ STORIES</span>
+          {% for story in partner.stories %}
+          <a href="{{ story.url }}">
+            {% if story.image %}<img src="{{ story.image }}" alt="" loading="lazy">{% endif %}
+            <span><strong>{{ story.heading }}</strong><small>{{ story.category }} · {{ story.views }} views</small></span>
+            <b aria-hidden="true">↗</b>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <article class="wrap-scene wrap-scene--no-match" data-wrap-slide data-visual="no-match" data-transition="turn" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> MEET PARTNER</span>
+        <p class="wrap-scene-index">{{ year }} / YOUR NEXT CHAPTER</p>
+        <h2>Your reading twin<br>is still <em>out there.</em></h2>
+        <p class="wrap-scene-detail">We didn’t find a close enough story match this year. Your next chapter is still waiting.</p>
+      </div>
+      <div class="wrap-scene-art"><div class="wrap-stat-sculpture wrap-stat-sculpture--meet" aria-hidden="true"><div class="wrap-stat-halo wrap-stat-halo--one"></div><div class="wrap-stat-halo wrap-stat-halo--two"></div><div class="wrap-stat-orb"></div><span>?</span></div></div>
+    </article>
+    {% endif %}
+
+    <article class="wrap-scene wrap-scene--ending" data-wrap-slide data-visual="ending" data-transition="iris" data-wrap-ending hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> THAT WAS YOUR {{ year }}</span>
+        <p class="wrap-scene-index">{{ year }} / UNTIL NEXT TIME</p>
+        <h2>See you<br><em>next year.</em></h2>
+        <p class="wrap-scene-detail">Keep finding stories that stay with you. We’ll meet again for the next chapter.</p>
+        <a class="wrap-primary-action" href="{% url 'home:home' %}" data-wrap-close>Close your Wrap <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="wrap-scene-art wrap-ending-art" aria-hidden="true">
+        <div class="wrap-ending-sun"></div>
+        <span class="wrap-ending-year">{{ year }}</span>
+        <span class="wrap-ending-caption">UNTIL NEXT TIME</span>
+      </div>
+    </article>
+
+    <div class="wrap-hud" role="group" aria-label="Automatic Wrap progression">
+      <div class="wrap-hud-progress">
+        <span data-wrap-progress aria-live="polite"></span>
+        <div class="wrap-hud-track" data-wrap-timer role="progressbar" aria-label="Time until the next moment" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span data-wrap-progress-fill></span>
+        </div>
+      </div>
+      <span class="wrap-hud-duration" data-wrap-duration aria-hidden="true">6 sec</span>
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}
+  {{ block.super }}
+  <script src="/static/home/js/year-wrap-deck.js?v=20261221-4" defer></script>
+{% endblock %}

@@ -260,6 +260,28 @@
         </div>
       </div>
 
+      <div class="profile-setting-block">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <span class="setting-label">Annual Wrap reminders</span>
+            <small>Show the Wrap invitation around the site. Turn this off to hide future reminders.</small>
+          </div>
+          <div class="newsletter-toggle-wrap">
+            <button
+              type="button"
+              class="toggle-switch {% if user.wrap_notifications_enabled %}is-on{% endif %}"
+              aria-pressed="{{ user.wrap_notifications_enabled|yesno:'true,false' }}"
+              data-newsletter-toggle
+              data-enable-url="{% url 'home:profile_wrap_notification_toggle' %}"
+              data-enabled="{{ user.wrap_notifications_enabled|yesno:'true,false' }}"
+              data-on-text="Wrap reminders are on."
+              data-off-text="Wrap reminders are off.">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {% if user.is_superuser %}
       <div class="profile-setting-block">
         <div class="setting-row">

@@ -1968,4 +1968,43 @@
     input.addEventListener("input", runSearch);
     load("", 1);
   })();
+
+  (function () {
+    var button = document.querySelector("[data-year-wrap-toggle]");
+    if (!button) return;
+
+    var status = document.querySelector("[data-year-wrap-status]");
+    button.addEventListener("click", function () {
+      if (button.disabled) return;
+
+      var previous = button.dataset.enabled === "true";
+      var next = !previous;
+      var body = new FormData();
+      body.append("enabled", String(next));
+      button.disabled = true;
+      button.classList.add("is-pending");
+
+      postForm(button.dataset.endpoint, body)
+        .then(function (result) {
+          button.disabled = false;
+          button.classList.remove("is-pending");
+          if (!result.ok) {
+            toast(extractDetail(result.text, "Could not update Annual Wrap."), "error");
+            return;
+          }
+
+          button.dataset.enabled = String(next);
+          button.setAttribute("aria-pressed", String(next));
+          button.textContent = next ? "Disable Wrap" : "Enable Wrap";
+          button.classList.toggle("is-enabled", next);
+          if (status) status.textContent = "Annual Wrap is " + (next ? "enabled." : "disabled.");
+          toast(extractDetail(result.text, "Annual Wrap setting saved."), "success");
+        })
+        .catch(function () {
+          button.disabled = false;
+          button.classList.remove("is-pending");
+          toast("Network error. Annual Wrap was not changed.", "error");
+        });
+    });
+  })();
 })();

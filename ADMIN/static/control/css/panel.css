@@ -682,3 +682,27 @@ body.ad-landing-open { overflow: hidden; }
 .unknown-author-row-main a:hover { text-decoration: underline; }
 .unknown-author-row-meta,
 .unknown-author-row-from { font-size: 0.78rem; color: var(--slate, #5B6B7C); }
+
+.panel-wrap-control {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 18px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--paper-dim, #F3F6FB);
+}
+.panel-wrap-control strong { display: block; color: var(--ink); }
+.panel-wrap-control p { margin: 6px 0 0; color: var(--slate, #5B6B7C); font-size: 0.86rem; }
+.panel-wrap-control .panel-wrap-status { color: var(--ink); font-weight: 700; }
+.panel-wrap-toggle {
+  flex: 0 0 auto; min-height: 42px; padding: 9px 16px;
+  border: 1px solid var(--brand-deep); border-radius: 999px;
+  color: var(--paper); background: var(--brand-deep);
+  font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.panel-wrap-toggle:hover { transform: translateY(-1px); }
+.panel-wrap-toggle.is-enabled { color: var(--ink); background: transparent; }
+.panel-wrap-toggle:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.panel-wrap-toggle:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .panel-wrap-control { align-items: stretch; flex-direction: column; }
+  .panel-wrap-toggle { width: 100%; }
+}

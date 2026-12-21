@@ -1,0 +1,21 @@
+<div class="year-wrap-widget" data-year-wrap-widget data-prompt="{{ show_year_wrap_prompt|yesno:'true,false' }}">
+  <a class="year-wrap-launcher" href="{% url 'home:year_wrap' %}" aria-label="Open your 2026 Wrap">
+    <span class="year-wrap-launcher-kicker">YOUR YEAR</span>
+    <span class="year-wrap-launcher-years" aria-hidden="true"><span>2026</span><span>2026</span></span>
+    <span class="year-wrap-launcher-label">Your stories, in a year</span>
+  </a>
+
+  {% if show_year_wrap_prompt %}
+  <div class="year-wrap-invite-backdrop" data-year-wrap-invite hidden>
+    <section class="year-wrap-invite" role="dialog" aria-modal="true" aria-labelledby="year-wrap-invite-title" aria-describedby="year-wrap-invite-copy">
+      <button class="year-wrap-invite-close" type="button" data-year-wrap-dismiss aria-label="Close Wrap invitation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <span class="year-wrap-invite-eyebrow">2026 In A Nutshell</span>
+      <h2 id="year-wrap-invite-title">Your 2026 Wrap</h2>
+      <p id="year-wrap-invite-copy">Revisit the stories you opened, the voices you followed and the moments you made part of AbuReport.</p>
+      <a class="year-wrap-cta" href="{% url 'home:year_wrap' %}">Unbox<span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+  {% endif %}
+</div>
