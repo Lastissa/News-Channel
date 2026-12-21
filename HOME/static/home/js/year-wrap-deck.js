@@ -340,17 +340,17 @@
       }
       show(current + 1, 1);
     });
+  });
 
-    document.addEventListener("click", function (event) {
-      var target = event.target;
-      if (!target || typeof target.closest !== "function") return;
-      if (
-        target.closest(
-          "button, a, input, select, textarea, [contenteditable='true'], [role='button'], [data-wrap-preloader]"
-        )
-      ) return;
-      toggleSlideshowPause();
-    });
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || typeof target.closest !== "function") return;
+    if (
+      target.closest(
+        "button, a, input, select, textarea, [contenteditable='true'], [role='button'], [data-wrap-preloader]"
+      )
+    ) return;
+    toggleSlideshowPause();
   });
 
   function formatCount(value) {
