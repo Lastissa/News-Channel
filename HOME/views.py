@@ -4379,21 +4379,11 @@ class YearWrapView(View):
             )
 
         staff_profile = StaffProfile.objects.filter(auth=request.user).first()
-        mode = request.GET.get("mode", "")
-        if staff_profile and mode not in {"reader", "author"}:
-            return render(
-                request,
-                "HOME/year_wrap.html",
-                {
-                    "year": year,
-                    "mode_choice": True,
-                    "wrap_url": wrap_url,
-                    "staff_profile": staff_profile,
-                },
-            )
+        requested_mode = request.GET.get("mode")
+        mode = "author" if staff_profile else "reader"
+        if staff_profile and requested_mode in {"reader", "author"}:
+            mode = requested_mode
 
-        if not staff_profile:
-            mode = "reader"
         reader_data = build_reader_wrap(request.user)
         cards = self._reader_cards(reader_data)
         author_data = None
@@ -4429,13 +4419,14 @@ class YearWrapView(View):
             {
                 "year": year,
                 "mode": mode,
-                "mode_choice": False,
                 "cards": cards,
                 "featured_story": featured_story,
                 "partner": reader_data["partner"],
+                "author_quiz": reader_data["author_quiz"],
+                "story_quiz": reader_data["story_quiz"],
+                "category_quiz": reader_data["category_quiz"],
                 "user": request.user,
                 "staff_profile": staff_profile,
-                "wrap_url": wrap_url,
             },
         )
 

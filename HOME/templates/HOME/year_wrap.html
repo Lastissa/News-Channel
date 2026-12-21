@@ -6,16 +6,75 @@
 {% block splash_head %}{% endblock %}
 {% block splash %}{% endblock %}
 {% block body_class %}year-wrap-body{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <style>
+    body.year-wrap-body { margin: 0; overflow-x: hidden; background: #162d4d; }
+    .wrap-preloader {
+      position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+      padding: 22px; color: #fff; background:
+        radial-gradient(ellipse at 70% 22%, rgba(255,164,119,.44), transparent 30%),
+        radial-gradient(ellipse at 20% 75%, rgba(98,229,221,.25), transparent 36%),
+        linear-gradient(128deg,#172e52,#273e76 56%,#603f79);
+      font: 600 14px/1.5 "Segoe UI",sans-serif; opacity: 1;
+      transition: opacity .32s ease, visibility .32s ease;
+    }
+    .wrap-preloader[hidden] { display: none; }
+    .wrap-preloader.is-leaving { visibility: hidden; opacity: 0; }
+    .wrap-preloader-inner { width: min(100%,560px); }
+    .wrap-preloader-brand { margin-bottom: 26px; font: 900 1.15rem/1 "Georgia",serif; letter-spacing: .12em; }
+    .wrap-preloader-brand b { color: #ff7b82; }
+    .wrap-preloader-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
+    .wrap-preloader-copy { display: grid; gap: 12px; }
+    .wrap-preloader-line,.wrap-preloader-art,.wrap-preloader-caption {
+      position: relative; overflow: hidden; background: rgba(255,255,255,.15);
+    }
+    .wrap-preloader-line::after,.wrap-preloader-art::after,.wrap-preloader-caption::after {
+      position: absolute; inset: 0; content: ""; transform: translateX(-100%);
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.23),transparent);
+      animation: wrap-skeleton-shimmer 1.3s ease-in-out infinite;
+    }
+    .wrap-preloader-line { height: 15px; border-radius: 99px; }
+    .wrap-preloader-line--title { width: 92%; height: 32px; }
+    .wrap-preloader-line--short { width: 68%; }
+    .wrap-preloader-art { width: min(100%,230px); aspect-ratio: 1; justify-self: center; border-radius: 39% 61% 55% 45%; background: linear-gradient(145deg,rgba(231,255,128,.36),rgba(112,226,245,.25),rgba(237,111,170,.34)); }
+    .wrap-preloader-caption { width: min(100%,220px); height: 8px; margin: 25px auto 10px; border-radius: 99px; }
+    .wrap-preloader-status { margin: 0; color: rgba(255,255,255,.78); text-align: center; font-size: .75rem; letter-spacing: .07em; }
+    @keyframes wrap-skeleton-shimmer { to { transform: translateX(100%); } }
+    @media (max-width:560px) {
+      .wrap-preloader-layout { grid-template-columns: 1fr; gap: 18px; }
+      .wrap-preloader-brand { margin-bottom: 18px; text-align: center; }
+      .wrap-preloader-art { width: 150px; grid-row: 1; }
+      .wrap-preloader-copy { max-width: 290px; width: 100%; margin: 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wrap-preloader,.wrap-preloader-line::after,.wrap-preloader-art::after,.wrap-preloader-caption::after { transition: none; animation: none; }
+    }
+  </style>
+  <script>
+    window.setTimeout(function () {
+      var loader = document.querySelector("[data-wrap-preloader]");
+      if (loader) loader.hidden = true;
+    }, 10000);
+  </script>
+{% endblock %}
 {% block navbar %}
 <header class="wrap-topbar">
   <a class="wrap-wordmark" href="{% url 'home:home' %}">
-    <span class="wrap-wordmark-icon" aria-hidden="true">A</span>
-    <span>ABUREPORT <small>/ {{ year }} WRAP</small></span>
+    <img class="wrap-wordmark-icon" src="{% static 'home/icons/logo-72.png' %}" width="36" height="36" alt="">
+    <span class="brand-word mh">{{ project_name|slice:":3" }}<b>{{ project_name|slice:"3:" }}</b></span>
+    <span class="wrap-wordmark-edition">{{ year }} WRAP</span>
   </a>
   <nav class="wrap-top-actions" aria-label="Wrap navigation">
     <button class="wrap-audio-toggle" type="button" data-wrap-audio-toggle aria-label="Play Wrap soundtrack" aria-pressed="false">
-      <span class="wrap-audio-note" data-wrap-audio-label>Play soundtrack</span>
-      <span class="wrap-audio-glyph" aria-hidden="true">♪</span>
+      <span class="wrap-audio-glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+          <path class="wrap-audio-slash" d="M3 3l18 18" />
+        </svg>
+      </span>
     </button>
     {% if not anonymous %}
     <a href="{% url 'home:profile' %}#profile-prefs">Your preferences</a>
@@ -29,8 +88,23 @@
 {% block footer %}{% endblock %}
 {% block floating_social %}{% endblock %}
 {% block content %}
+<div class="wrap-preloader" data-wrap-preloader role="status" aria-live="polite">
+  <div class="wrap-preloader-inner">
+    <div class="wrap-preloader-brand">ABU<b>REPORT</b></div>
+    <div class="wrap-preloader-layout" aria-hidden="true">
+      <div class="wrap-preloader-copy">
+        <span class="wrap-preloader-line wrap-preloader-line--title"></span>
+        <span class="wrap-preloader-line"></span>
+        <span class="wrap-preloader-line wrap-preloader-line--short"></span>
+      </div>
+      <div class="wrap-preloader-art"></div>
+    </div>
+    <div class="wrap-preloader-caption" aria-hidden="true"></div>
+    <p class="wrap-preloader-status">Setting the stage for your {{ year }} story…</p>
+  </div>
+</div>
 <section class="wrap-world" data-wrap-world>
-  <audio data-wrap-audio src="{% static 'hayya.mp3' %}" preload="auto" loop hidden></audio>
+  <audio data-wrap-audio src="{% static 'home/audio/wrap-theme.mp3' %}" preload="auto" loop hidden></audio>
   <div class="wrap-room" aria-hidden="true">
     <div class="wrap-room-halo wrap-room-halo--one" data-room-depth="1"></div>
     <div class="wrap-room-halo wrap-room-halo--two" data-room-depth="2"></div>
@@ -63,37 +137,13 @@
       <span class="wrap-entry-year-shadow">{{ year }}</span>
     </div>
   </section>
-  {% elif mode_choice %}
-  <section class="wrap-entry wrap-entry--choice">
-    <div class="wrap-entry-copy">
-      <span class="wrap-kicker"><span class="wrap-live-dot"></span> TWO SIDES OF YOUR YEAR</span>
-      <h1>How do you<br>want to remember<br><em>{{ year }}?</em></h1>
-      <p>Your year as a reader, or the full story—including everything you brought to the newsroom.</p>
-    </div>
-    <div class="wrap-mode-picker">
-      <a class="wrap-mode-choice wrap-mode-choice--reader" href="{{ wrap_url }}?mode=reader">
-        <span class="wrap-choice-number">01</span>
-        <span class="wrap-choice-orbit" aria-hidden="true"></span>
-        <strong>The reader</strong>
-        <span>Stories you returned to, the authors you followed and your year in reading.</span>
-        <b>Enter this room <span aria-hidden="true">↗</span></b>
-      </a>
-      <a class="wrap-mode-choice wrap-mode-choice--author" href="{{ wrap_url }}?mode=author">
-        <span class="wrap-choice-number">02</span>
-        <span class="wrap-choice-orbit" aria-hidden="true"></span>
-        <strong>The author</strong>
-        <span>Your reading year, the work you published and the response it found.</span>
-        <b>Enter this room <span aria-hidden="true">↗</span></b>
-      </a>
-    </div>
-  </section>
   {% else %}
   <section class="wrap-deck" data-wrap-deck role="region" aria-label="Your {{ year }} Wrap" tabindex="0">
     <article class="wrap-scene wrap-scene--opening is-current" data-wrap-slide data-visual="opening" data-transition="iris">
       <div class="wrap-scene-copy">
         <span class="wrap-kicker"><span class="wrap-live-dot"></span> {% if mode == "author" %}READER & AUTHOR EDITION{% else %}YOUR READER EDITION{% endif %}</span>
-        <p class="wrap-scene-index">Your 2026 In A Nutshell<span>·</span> {{ year }}</p>
-        <h1>Your year<br>had a <em>story.</em></h1>
+        <p class="wrap-scene-index">2026 Wrap<span>·</span> {{ year }}</p>
+        <h1>Ready to view<br>how your <em>{{ year }}</em> went?</h1>
         <p class="wrap-opening-line">{% if mode == "author" %}First, the stories you read. Then, the ones you brought to the newsroom.{% else %}A world of stories, voices and moments—revisited just for you.{% endif %}</p>
         {% if featured_story %}
         <div class="wrap-featured-caption">
@@ -101,7 +151,7 @@
           <strong>{{ featured_story.heading }}</strong>
         </div>
         {% endif %}
-        <button class="wrap-primary-action" type="button" data-wrap-next>Step inside <span aria-hidden="true">↓</span></button>
+        <button class="wrap-primary-action" type="button" data-wrap-next>Start my Wrap <span aria-hidden="true">↓</span></button>
         <p class="wrap-swipe-hint" aria-hidden="true">
           <span class="wrap-swipe-mark">↔</span>
           <span>Swipe to explore</span>
@@ -128,6 +178,161 @@
         {% endif %}
       </div>
     </article>
+
+    {% if author_quiz %}
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-author" data-wrap-slide data-wrap-quiz="author" data-wrap-quiz-stage="select" data-wrap-hold data-transition="portrait" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> YOUR FIRST GUESS · 1 OF 3</span>
+        <p class="wrap-scene-index">{{ year }} / TRUST YOUR MEMORY</p>
+        <h2>Which author do you think you read the most?</h2>
+        <p class="wrap-scene-detail">Choose the author you think you returned to most.</p>
+        <div class="wrap-quiz-options wrap-quiz-options--authors" role="group" aria-label="Choose the author you read most">
+          {% for choice in author_quiz.choices %}
+          <button class="wrap-quiz-choice wrap-quiz-choice--author" type="button" data-wrap-quiz-choice data-choice-label="{{ choice.label }}" data-choice-count="{{ choice.views }}" data-choice-correct="{% if choice.id == author_quiz.answer.id %}true{% else %}false{% endif %}" aria-pressed="false">
+            <img src="{{ choice.image }}" alt="" loading="lazy">
+            <span>{{ choice.label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        <button class="wrap-quiz-skip" type="button" data-wrap-quiz-skip>Skip this question</button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-art" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <div class="wrap-quiz-question-mark">?</div>
+      </div>
+    </article>
+
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-reveal wrap-scene--quiz-author" data-wrap-slide data-wrap-quiz="author" data-wrap-quiz-stage="reveal" data-answer-label="{{ author_quiz.answer.label }}" data-answer-count="{{ author_quiz.answer.views }}" data-answer-kind="author" data-answer-image="{{ author_quiz.answer.image }}" data-answer-art="MOST READ" data-transition="portrait" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> YOUR FIRST REVEAL</span>
+        <p class="wrap-scene-index">{{ year }} / THE VOICE YOU FOLLOWED</p>
+        <h2 data-wrap-quiz-message>Your most-read author</h2>
+        <div class="wrap-quiz-reveal-fact">
+          <span>THE AUTHOR YOU OPENED MOST</span>
+          <strong data-wrap-quiz-answer></strong>
+          <p data-wrap-quiz-count></p>
+        </div>
+        <p class="wrap-quiz-reveal-feedback" data-wrap-quiz-feedback></p>
+        <button class="wrap-primary-action" type="button" data-wrap-next>Keep exploring <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-reveal-art" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <figure class="wrap-image-window wrap-quiz-answer-image" data-wrap-quiz-image-window hidden>
+          <img data-wrap-quiz-answer-image alt="">
+          <span class="wrap-image-frame wrap-image-frame--back" aria-hidden="true"></span>
+          <span class="wrap-image-frame wrap-image-frame--front" aria-hidden="true"></span>
+          <figcaption><span data-wrap-quiz-answer-caption></span><span>{{ year }} / YOUR STORY</span></figcaption>
+        </figure>
+        <div class="wrap-quiz-reveal-sculpture" data-wrap-quiz-reveal-sculpture>
+          <span data-wrap-quiz-reveal-mark></span>
+          <small>THE VOICE YOU FOLLOWED</small>
+        </div>
+      </div>
+    </article>
+    {% endif %}
+
+    {% if story_quiz %}
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-story" data-wrap-slide data-wrap-quiz="story" data-wrap-quiz-stage="select" data-wrap-hold data-transition="image" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> SECOND GUESS · 1 OF 3</span>
+        <p class="wrap-scene-index">{{ year }} / THE STORY THAT STAYED</p>
+        <h2>Which story did you open the most?</h2>
+        <p class="wrap-scene-detail">Choose the headline you remember most.</p>
+        <div class="wrap-quiz-options wrap-quiz-options--stories" role="group" aria-label="Choose the story you opened most">
+          {% for choice in story_quiz.choices %}
+          <button class="wrap-quiz-choice wrap-quiz-choice--story" type="button" data-wrap-quiz-choice data-choice-label="{{ choice.label }}" data-choice-count="{{ choice.views }}" data-choice-correct="{% if choice.id == story_quiz.answer.id %}true{% else %}false{% endif %}" aria-pressed="false">
+            {% if choice.image %}<img src="{{ choice.image }}" alt="" loading="lazy">{% else %}<span class="wrap-quiz-choice-number">{{ forloop.counter|stringformat:"02d" }}</span>{% endif %}
+            <span><small>{{ choice.category }}</small><strong>{{ choice.label }}</strong></span>
+          </button>
+          {% endfor %}
+        </div>
+        <button class="wrap-quiz-skip" type="button" data-wrap-quiz-skip>Skip this question</button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-art wrap-quiz-art--story" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <div class="wrap-quiz-question-mark">?</div>
+      </div>
+    </article>
+
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-reveal wrap-scene--quiz-story" data-wrap-slide data-wrap-quiz="story" data-wrap-quiz-stage="reveal" data-answer-label="{{ story_quiz.answer.label }}" data-answer-count="{{ story_quiz.answer.views }}" data-answer-kind="story" data-answer-image="{{ story_quiz.answer.image }}" data-answer-art="{{ story_quiz.answer.category }}" data-transition="image" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> SECOND REVEAL</span>
+        <p class="wrap-scene-index">{{ year }} / THE STORY THAT STAYED</p>
+        <h2 data-wrap-quiz-message>Your most-opened story</h2>
+        <div class="wrap-quiz-reveal-fact">
+          <span>THE STORY YOU OPENED MOST</span>
+          <strong data-wrap-quiz-answer></strong>
+          <p data-wrap-quiz-count></p>
+        </div>
+        <p class="wrap-quiz-reveal-feedback" data-wrap-quiz-feedback></p>
+        <button class="wrap-primary-action" type="button" data-wrap-next>Keep exploring <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-reveal-art wrap-quiz-reveal-art--story" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <figure class="wrap-image-window wrap-quiz-answer-image" data-wrap-quiz-image-window hidden>
+          <img data-wrap-quiz-answer-image alt="">
+          <span class="wrap-image-frame wrap-image-frame--back" aria-hidden="true"></span>
+          <span class="wrap-image-frame wrap-image-frame--front" aria-hidden="true"></span>
+          <figcaption><span data-wrap-quiz-answer-caption></span><span>{{ year }} / YOUR STORY</span></figcaption>
+        </figure>
+        <div class="wrap-quiz-reveal-sculpture" data-wrap-quiz-reveal-sculpture>
+          <span data-wrap-quiz-reveal-mark></span>
+          <small>THE STORY THAT STAYED</small>
+        </div>
+      </div>
+    </article>
+    {% endif %}
+
+    {% if category_quiz %}
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-category" data-wrap-slide data-wrap-quiz="category" data-wrap-quiz-stage="select" data-wrap-hold data-transition="spiral" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> LAST GUESS · 1 OF 3</span>
+        <p class="wrap-scene-index">{{ year }} / FOLLOW YOUR CURIOSITY</p>
+        <h2>Which category owned your reading year?</h2>
+        <p class="wrap-scene-detail">Choose the category you returned to most.</p>
+        <div class="wrap-quiz-options wrap-quiz-options--categories" role="group" aria-label="Choose your most-read category">
+          {% for choice in category_quiz.choices %}
+          <button class="wrap-quiz-choice wrap-quiz-choice--category" type="button" data-wrap-quiz-choice data-choice-label="{{ choice.label }}" data-choice-count="{{ choice.views }}" data-choice-correct="{% if choice.id == category_quiz.answer.id %}true{% else %}false{% endif %}" aria-pressed="false">
+            <span>{{ choice.label|title }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        <button class="wrap-quiz-skip" type="button" data-wrap-quiz-skip>Skip this question</button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-art wrap-quiz-art--category" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <div class="wrap-quiz-question-mark">?</div>
+      </div>
+    </article>
+
+    <article class="wrap-scene wrap-scene--quiz wrap-scene--quiz-reveal wrap-scene--quiz-category" data-wrap-slide data-wrap-quiz="category" data-wrap-quiz-stage="reveal" data-answer-label="{{ category_quiz.answer.label }}" data-answer-count="{{ category_quiz.answer.views }}" data-answer-kind="category" data-answer-art="{{ category_quiz.answer.label }}" data-transition="reveal" hidden>
+      <div class="wrap-scene-copy">
+        <span class="wrap-kicker"><span class="wrap-live-dot"></span> FINAL REVEAL</span>
+        <p class="wrap-scene-index">{{ year }} / FOLLOW YOUR CURIOSITY</p>
+        <h2 data-wrap-quiz-message>Your most-read category</h2>
+        <div class="wrap-quiz-reveal-fact">
+          <span>THE CATEGORY THAT KEPT CALLING</span>
+          <strong data-wrap-quiz-answer></strong>
+          <p data-wrap-quiz-count></p>
+        </div>
+        <p class="wrap-quiz-reveal-feedback" data-wrap-quiz-feedback></p>
+        <button class="wrap-primary-action" type="button" data-wrap-next>Keep exploring <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="wrap-scene-art wrap-quiz-reveal-art wrap-quiz-reveal-art--category" aria-hidden="true">
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--one"></div>
+        <div class="wrap-quiz-orbit wrap-quiz-orbit--two"></div>
+        <div class="wrap-quiz-reveal-sculpture" data-wrap-quiz-reveal-sculpture>
+          <span data-wrap-quiz-reveal-mark></span>
+          <small>YOUR CURIOSITY, IN COLOR</small>
+        </div>
+      </div>
+    </article>
+    {% endif %}
 
     {% for card in cards %}
     <article class="wrap-scene wrap-scene--{{ card.visual|default:'interlude' }}" data-wrap-slide data-visual="{{ card.visual|default:'interlude' }}" data-transition="{{ card.transition|default:'wash' }}" hidden>
@@ -308,5 +513,5 @@
 {% endblock %}
 {% block extra_scripts %}
   {{ block.super }}
-  <script src="/static/home/js/year-wrap-deck.js?v=20261221-4" defer></script>
+  <script src="/static/home/js/year-wrap-deck.js?v=20261221-10" defer></script>
 {% endblock %}

@@ -1,3 +1,4 @@
+import random
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone as datetime_timezone
 
@@ -405,6 +406,52 @@ def build_reader_wrap(user, today=None):
         else None
     )
 
+    def make_quiz(choices, answer_id, key):
+        if len(choices) < 2:
+            return None
+        random.Random(f"{user.pk}:{today.year}:{key}").shuffle(choices)
+        answer = next(
+            (choice for choice in choices if choice["id"] == answer_id),
+            None,
+        )
+        return {"choices": choices, "answer": answer} if answer else None
+
+    author_choices = [
+        {
+            "id": author_id,
+            "label": author_names.get(author_id, "Unknown"),
+            "image": author_images.get(author_id)
+            or "/static/Profile_avatar_placeholder.png",
+            "views": views,
+        }
+        for author_id, views in author_counts.most_common(4)
+    ]
+    story_choices = []
+    for story_id, views in story_counts.most_common(4):
+        story = story_details.get(story_id, {})
+        heading = story.get("blog__heading") or story.get("heading")
+        if not heading:
+            continue
+        slug = story.get("blog__slug") or story.get("slug")
+        story_choices.append(
+            {
+                "id": story_id,
+                "label": heading,
+                "category": story.get("blog__category")
+                or story.get("category")
+                or "",
+                "image": story.get("blog__image_1")
+                or story.get("image_1")
+                or "",
+                "url": reverse("blog:story_detail", args=[slug]) if slug else "",
+                "views": views,
+            }
+        )
+    category_choices = [
+        {"id": category, "label": category, "views": views}
+        for category, views in category_counts.most_common(4)
+    ]
+
     return {
         "year": today.year,
         "joined": user.date_joined,
@@ -421,6 +468,13 @@ def build_reader_wrap(user, today=None):
         "top_author": top_author,
         "second_author": second_author,
         "top_story": top_story_data,
+        "author_quiz": make_quiz(author_choices, top_author_id, "author"),
+        "story_quiz": make_quiz(story_choices, top_story_id, "story"),
+        "category_quiz": make_quiz(
+            category_choices,
+            top_category,
+            "category",
+        ),
         "active_sessions": active_session_count,
         "partner": partner,
     }

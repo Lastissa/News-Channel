@@ -201,6 +201,22 @@ class YearWrapTests(TestCase):
         )
         most_read_story = self.make_story(most_read_author, "A story from the author")
         StoryView.objects.create(user=reader, blog=most_read_story)
+        StoryView.objects.create(user=reader, blog=most_read_story)
+        second_author = Auth.objects.create_user(
+            email="wrap-second-quiz-author@example.com",
+            is_staff=True,
+        )
+        StaffProfile.objects.create(
+            auth=second_author,
+            gender="F",
+            full_name="Second Quiz Author",
+        )
+        second_story = self.make_story(
+            second_author,
+            "A different story to guess",
+            category="POLITICS",
+        )
+        StoryView.objects.create(user=reader, blog=second_story)
         partner = Auth.objects.create_user(email="wrap-reader-partner@example.com")
         StoryView.objects.create(user=partner, blog=most_read_story)
         self.client.force_login(reader)
@@ -230,15 +246,23 @@ class YearWrapTests(TestCase):
         ):
             reader_page = self.client.get(reverse("home:year_wrap"))
         self.assertEqual(reader_page.status_code, 200)
-        self.assertContains(reader_page, "Your year")
-        self.assertContains(reader_page, "story.")
+        self.assertContains(reader_page, "A world of stories")
+        self.assertContains(reader_page, "Ready to view")
+        self.assertContains(reader_page, "data-wrap-preloader")
+        self.assertContains(reader_page, "class=\"brand-word mh\"")
         self.assertContains(reader_page, "data-wrap-deck")
         self.assertContains(reader_page, "wrap-room")
         self.assertContains(reader_page, "wrap-hud")
         self.assertContains(reader_page, "data-wrap-timer")
         self.assertContains(reader_page, "data-wrap-audio")
-        self.assertContains(reader_page, "hayya.mp3")
+        self.assertContains(reader_page, "wrap-theme.mp3")
         self.assertContains(reader_page, "data-wrap-audio-toggle")
+        self.assertContains(reader_page, "wrap-audio-slash")
+        self.assertContains(reader_page, "<svg")
+        self.assertNotContains(reader_page, "♪")
+        self.assertContains(reader_page, 'data-wrap-quiz="author"')
+        self.assertContains(reader_page, 'data-wrap-quiz="story"')
+        self.assertContains(reader_page, 'data-wrap-quiz="category"')
         self.assertContains(reader_page, "data-wrap-ending")
         self.assertContains(reader_page, "data-wrap-hold")
         self.assertNotContains(reader_page, "wrap-reader-partner@example.com")
@@ -255,7 +279,55 @@ class YearWrapTests(TestCase):
         self.assertContains(reader_home, "data-year-wrap-widget")
         self.assertNotContains(reader_home, "data-year-wrap-invite")
 
-    def test_staff_can_choose_reader_or_combined_author_wrap(self):
+    def test_reader_wrap_quizzes_reveal_after_selection_without_count_stage(self):
+        SiteSettings.objects.update_or_create(
+            pk=1,
+            defaults={"wrap_enabled": True},
+        )
+        reader = Auth.objects.create_user(email="wrap-staged-quiz-reader@example.com")
+
+        for email, name, category, heading in (
+            (
+                "wrap-staged-quiz-author-one@example.com",
+                "First Quiz Author",
+                "GENERAL",
+                "First quiz story",
+            ),
+            (
+                "wrap-staged-quiz-author-two@example.com",
+                "Second Quiz Author",
+                "POLITICS",
+                "Second quiz story",
+            ),
+        ):
+            author = Auth.objects.create_user(email=email, is_staff=True)
+            StaffProfile.objects.create(auth=author, gender="M", full_name=name)
+            story = self.make_story(author, heading, category=category)
+            StoryView.objects.create(user=reader, blog=story)
+
+        self.client.force_login(reader)
+        with mock.patch("HOME.year_wrap.live_sessions_for", return_value=[]), mock.patch(
+            "HOME.year_wrap._pending_views", return_value=[]
+        ):
+            response = self.client.get(reverse("home:year_wrap"))
+
+        self.assertEqual(response.status_code, 200)
+        for quiz in ("author", "story", "category"):
+            for stage in ("select", "reveal"):
+                self.assertContains(
+                    response,
+                    f'data-wrap-quiz="{quiz}" data-wrap-quiz-stage="{stage}"',
+                )
+            self.assertNotContains(
+                response,
+                f'data-wrap-quiz="{quiz}" data-wrap-quiz-stage="count"',
+            )
+        self.assertNotContains(response, "data-wrap-quiz-count-options")
+        self.assertNotContains(response, "How many")
+        self.assertNotContains(response, "type=\"number\"")
+        self.assertNotContains(response, "data-wrap-quiz-reveal disabled")
+
+    def test_staff_wrap_defaults_to_combined_edition_without_mode_picker(self):
         staff = Auth.objects.create_user(email="wrap-staff@example.com", is_staff=True)
         StaffProfile.objects.create(auth=staff, gender="M", full_name="Wrap Staff")
         reader = Auth.objects.create_user(email="wrap-chart-reader@example.com")
@@ -276,17 +348,17 @@ class YearWrapTests(TestCase):
         )
         self.client.force_login(staff)
 
-        chooser = self.client.get(reverse("home:year_wrap"))
-        self.assertContains(chooser, "The reader")
-        self.assertContains(chooser, "The author")
-
         with mock.patch("HOME.year_wrap.live_sessions_for", return_value=[]), mock.patch(
             "HOME.year_wrap._pending_views", return_value=[]
         ):
-            author_page = self.client.get(reverse("home:year_wrap") + "?mode=author")
+            author_page = self.client.get(reverse("home:year_wrap"))
         self.assertEqual(author_page.status_code, 200)
+        self.assertContains(author_page, "data-wrap-deck")
+        self.assertContains(author_page, "Ready to view")
         self.assertContains(author_page, "READER & AUTHOR EDITION")
         self.assertContains(author_page, "BEHIND THE BYLINE")
         self.assertContains(author_page, "wrap-rank-chart")
         self.assertContains(author_page, "Your rankings among 2 authors")
         self.assertContains(author_page, "https://example.com/ranked-story.jpg")
+        self.assertNotContains(author_page, "TWO SIDES OF YOUR YEAR")
+        self.assertNotContains(author_page, "wrap-mode-picker")
