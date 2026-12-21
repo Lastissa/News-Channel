@@ -254,6 +254,7 @@ class YearWrapTests(TestCase):
         self.assertContains(reader_page, "wrap-room")
         self.assertContains(reader_page, "wrap-hud")
         self.assertContains(reader_page, "data-wrap-timer")
+        self.assertContains(reader_page, "10.2 sec")
         self.assertContains(reader_page, "data-wrap-audio")
         self.assertContains(reader_page, "wrap-theme.mp3")
         self.assertContains(reader_page, "data-wrap-audio-toggle")

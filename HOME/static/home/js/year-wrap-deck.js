@@ -152,7 +152,10 @@
   var isTransitioning = false;
   var transitionNames = ["iris", "turn", "wash"];
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var timerDuration = 6000;
+  var timerDuration = 10200;
+  var timerRemaining = timerDuration;
+  var timerDeadline = 0;
+  var slideshowPaused = false;
 
   function warmImage(index) {
     var slide = slides[index];
@@ -169,31 +172,53 @@
     if (timerLabel) {
       timerLabel.textContent = slides[current].hasAttribute("data-wrap-ending")
         ? "THE END"
-        : (timerDuration / 1000) + " SEC";
+        : slideshowPaused
+          ? "PAUSED"
+          : (timerDuration / 1000) + " SEC";
     }
     timerTrack.setAttribute("aria-valuenow", "0");
   }
 
-  function startTimer() {
-    window.clearTimeout(autoAdvanceTimer);
-    progressFill.style.transition = "none";
-    progressFill.style.width = "0%";
-    timerTrack.setAttribute("aria-valuenow", "0");
-    void progressFill.offsetWidth;
-
-    if (slides[current].hasAttribute("data-wrap-ending")) {
-      progressFill.style.width = "100%";
-      timerTrack.setAttribute("aria-valuenow", "100");
-      if (progress) progress.textContent = "Until next year";
-      return;
+  function updatePausePresentation() {
+    if (progress) {
+      progress.textContent = slideshowPaused
+        ? "Paused · tap anywhere to resume"
+        : timerRemaining === 0 && slides[current].hasAttribute("data-wrap-hold")
+          ? slides[current].hasAttribute("data-wrap-quiz")
+            ? "Choose an answer or skip"
+            : "Tap to enter the mystery"
+          : "Moment " + String(current + 1).padStart(2, "0")
+            + " of " + String(slides.length).padStart(2, "0");
     }
+    if (timerLabel) {
+      timerLabel.textContent = slides[current].hasAttribute("data-wrap-ending")
+        ? "THE END"
+        : slideshowPaused
+          ? "PAUSED"
+          : timerRemaining > 0
+            ? (timerRemaining / 1000).toFixed(1) + " SEC"
+            : "WAITING";
+    }
+    timerTrack.setAttribute(
+      "aria-label",
+      slideshowPaused ? "Slideshow paused" : "Time until the next moment"
+    );
+  }
 
-    progressFill.style.transition = reduceMotion.matches ? "none" : "width " + timerDuration + "ms linear";
+  function runTimer(duration) {
+    timerRemaining = duration;
+    timerDeadline = Date.now() + duration;
+    progressFill.style.transition = reduceMotion.matches
+      ? "none"
+      : "width " + duration + "ms linear";
     window.requestAnimationFrame(function () {
       progressFill.style.width = "100%";
     });
 
     autoAdvanceTimer = window.setTimeout(function () {
+      autoAdvanceTimer = null;
+      timerRemaining = 0;
+      timerDeadline = 0;
       timerTrack.setAttribute("aria-valuenow", "100");
       if (slides[current].hasAttribute("data-wrap-hold")) {
         var isQuiz = slides[current].hasAttribute("data-wrap-quiz");
@@ -202,11 +227,67 @@
             ? "Choose an answer or skip"
             : "Tap to enter the mystery";
         }
-        // if (timerLabel) timerLabel.textContent = isQuiz ? "YOUR GUESS" : "YOUR MOVE";
         return;
       }
       show(current + 1, 1);
-    }, timerDuration);
+    }, duration);
+  }
+
+  function startTimer() {
+    window.clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+    timerDeadline = 0;
+    timerRemaining = timerDuration;
+    progressFill.style.transition = "none";
+    progressFill.style.width = "0%";
+    timerTrack.setAttribute("aria-valuenow", "0");
+    void progressFill.offsetWidth;
+
+    if (slides[current].hasAttribute("data-wrap-ending")) {
+      timerRemaining = 0;
+      progressFill.style.width = "100%";
+      timerTrack.setAttribute("aria-valuenow", "100");
+      if (progress) progress.textContent = "Until next year";
+      return;
+    }
+
+    if (slideshowPaused) {
+      updatePausePresentation();
+      return;
+    }
+    runTimer(timerDuration);
+  }
+
+  function toggleSlideshowPause() {
+    if (slides[current].hasAttribute("data-wrap-ending")) return;
+
+    if (slideshowPaused) {
+      slideshowPaused = false;
+      updatePausePresentation();
+      if (timerRemaining > 0) {
+        runTimer(timerRemaining);
+      } else if (!slides[current].hasAttribute("data-wrap-hold")) {
+        show(current + 1, 1);
+      }
+      return;
+    }
+
+    slideshowPaused = true;
+    timerRemaining = autoAdvanceTimer === null
+      ? 0
+      : Math.max(0, timerDeadline - Date.now());
+    window.clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+    progressFill.style.transition = "none";
+    progressFill.style.width = Math.min(
+      100,
+      Math.max(0, ((timerDuration - timerRemaining) / timerDuration) * 100)
+    ) + "%";
+    timerTrack.setAttribute(
+      "aria-valuenow",
+      String(Math.round(((timerDuration - timerRemaining) / timerDuration) * 100))
+    );
+    updatePausePresentation();
   }
 
   function show(index, direction) {
@@ -214,6 +295,7 @@
     if (nextIndex === current || isTransitioning) return;
 
     window.clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
     var outgoing = slides[current];
     var incoming = slides[nextIndex];
     var transitionClass = direction < 0 ? "is-leaving-right" : "is-leaving-left";
@@ -257,6 +339,17 @@
         playSoundtrack();
       }
       show(current + 1, 1);
+    });
+
+    document.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      if (
+        target.closest(
+          "button, a, input, select, textarea, [contenteditable='true'], [role='button'], [data-wrap-preloader]"
+        )
+      ) return;
+      toggleSlideshowPause();
     });
   });
 

@@ -4,7 +4,7 @@
     <span class="year-wrap-launcher-years" aria-hidden="true"><span>2026</span><span>2026</span></span>
     <span class="year-wrap-launcher-label">Your stories, in a year</span>
   </a>
-
+{% comment %} 
   {% if show_year_wrap_prompt %}
   <div class="year-wrap-invite-backdrop" data-year-wrap-invite hidden>
     <section class="year-wrap-invite" role="dialog" aria-modal="true" aria-labelledby="year-wrap-invite-title" aria-describedby="year-wrap-invite-copy">
@@ -17,5 +17,5 @@
       <a class="year-wrap-cta" href="{% url 'home:year_wrap' %}">Unbox<span aria-hidden="true">→</span></a>
     </section>
   </div>
-  {% endif %}
+  {% endif %} {% endcomment %}
 </div>

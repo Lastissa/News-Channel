@@ -52,14 +52,14 @@
 .year-wrap-invite-close {
   position: absolute; top: 14px; right: 14px; display: grid; place-items: center;
   width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255,255,255,.42);
-  border-radius: 50%; color: #fff; background: rgba(255,255,255,.13); cursor: pointer;
+  border-radius: 50%; color: #fff; background: rgba(255, 255, 255, 0.13); cursor: pointer;
 }
 .year-wrap-invite-close svg { width: 18px; height: 18px; }
 .year-wrap-invite-eyebrow { font-size: .7rem; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; opacity: .86; }
 .year-wrap-invite h2 { max-width: 370px; margin: 15px 0 12px; font: 800 clamp(2rem, 7vw, 3.1rem)/1.04 "Playfair Display", Georgia, serif; }
 .year-wrap-invite p { margin: 0 0 24px; color: rgba(255,255,255,.9); line-height: 1.65; }
 .year-wrap-cta {
-  display: inline-flex; align-items: center; gap: 15px; padding: 12px 18px;
+  display: inline-flex; align-items: center; gap: 15px; padding: 12px 180px;
   border: 0; border-radius: 999px; color: #49359f; background: #e8ff7c;
   font-weight: 800; text-decoration: none;
 }
