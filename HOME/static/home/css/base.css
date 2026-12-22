@@ -1276,7 +1276,7 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 }
 .category-sort-btn:hover { border-color: var(--line-strong); color: var(--ink); }
 .category-sort-btn.is-active {
-  background: var(--amber-soft, rgba(217, 163, 74, 0.16));
+  background: var(--amber-soft);
   color: var(--amber-deep);
   border-color: rgba(217, 163, 74, 0.35);
 }
