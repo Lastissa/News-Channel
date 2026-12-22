@@ -101,7 +101,7 @@
     <script src="/static/home/js/csrf-retry.js?v=20261121-1"></script>
     {% block splash %}{% include "includes/splash.html" %}{% endblock splash %}
     {% block navbar %}{% include "includes/navbar.html" %}{% endblock navbar %}
-    {% if show_year_wrap %}{% include "includes/year_wrap_launcher.html" %}{% endif %}
+    {% block show_Wrap %} {% if show_year_wrap %}{% include "includes/year_wrap_launcher.html" %}{% endif %} {% endblock %}
     {% if messages %}
     <div id="django-message-host" style="display:none;">
         {% for message in messages %}

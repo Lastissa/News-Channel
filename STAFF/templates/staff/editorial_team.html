@@ -114,7 +114,7 @@
           </li>
           {% for social in member.socials %}
           <li>
-            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" title="{{ social.aria }}"><img class="ef-contact-icon" src="{% static 'staff/icons/'|add:social.key|add:'.svg' %}" alt="" aria-hidden="true">{{ social.label }}: {{ social.url }}</a>
+            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" title="{{ social.aria }}"><img class="ef-contact-icon" src="{% static 'staff/icons/'|add:social.key|add:'.svg' %}" alt="" aria-hidden="true">{{ social.url }}</a>
           </li>
           {% endfor %}
         </ul>

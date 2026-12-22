@@ -139,7 +139,7 @@ def _portfolio_socials(profile, display_name):
     if not profile:
         return socials
     for key, label, field, aria in SOCIAL_LINKS:
-        url = (getattr(profile, field, "") or "").strip()
+        url = (getattr(profile, field, "") or "").strip().rstrip('/')
         if url.lower().startswith(("http://", "https://")):
             socials.append({"key": key, "label": label, "url": url, "aria": aria.format(name=display_name)})
     return socials
