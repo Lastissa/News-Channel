@@ -1791,11 +1791,11 @@
       if (textarea) textarea.focus();
       return;
     }
-    if (!commentContainsOnlyEmoji(value)) {
-      toast("Comments can contain emojis only.", "error");
-      if (textarea) textarea.focus();
-      return;
-    }
+    // if (!commentContainsOnlyEmoji(value)) {
+    //   toast("Comments can contain emojis only.", "error");
+    //   if (textarea) textarea.focus();
+    //   return;
+    // }
 
     var submitBtn = commentForm.querySelector("button[type='submit']");
     if (submitBtn) {
