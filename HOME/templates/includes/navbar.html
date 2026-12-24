@@ -60,6 +60,7 @@
           phone alike. It is a link of its own, not an item in the Profile menu.
         {% endcomment %}
         {% if request.user.is_admin %}<li class="nav-panel-link"><a href="{% url 'control:panel' %}"{% if request.resolver_match.namespace == 'control' %} class="is-current" aria-current="page"{% endif %}>Panel</a></li>{% endif %}
+        {% if request.user.is_staff or request.user.is_admin or request.user.is_superuser %}<li class="nav-panel-link"><a href="{% url 'home:author_studio' %}"{% if request.resolver_match.url_name == "author_studio" %} class="is-current" aria-current="page"{% endif %}>Studio</a></li>{% endif %}
         {% if request.user.is_staff %}<li class="nav-panel-link"><a href="{% url 'home:add_news' %}">+ News</a></li>{% endif %}
         {% comment %} {% if request.user.is_staff %}<li class="nav-news-link"><a href="{% url 'home:add_news' %}">+ News</a></li>{% endif %} {% endcomment %}
         <li class="nav-logout-item">

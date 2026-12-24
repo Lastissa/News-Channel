@@ -922,7 +922,14 @@ class PromotePageViewTests(QuietTestCase):
         self.assertContains(response, 'value="ADVERTISER@EXAMPLE.COM"')
         self.assertContains(response, "Signed in as ADVERTISER@EXAMPLE.COM")
 
-    def test_advertiser_profile_defaults_to_the_dashboard(self):
+    @override_settings(
+        STORAGES={
+            "staticfiles": {
+                "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            },
+        }
+    )
+    def test_advertiser_profile_remains_a_stable_account_destination(self):
         advertiser = Auth.objects.create_user(
             email="advertiser@example.com", is_advertiser=True
         )
@@ -930,12 +937,17 @@ class PromotePageViewTests(QuietTestCase):
 
         response = self.client.get(reverse("home:profile"))
 
-        self.assertRedirects(
-            response,
-            reverse("home:advertise_dashboard"),
-            fetch_redirect_response=False,
-        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Advertiser")
+        self.assertContains(response, reverse("home:advertise_dashboard"))
 
+    @override_settings(
+        STORAGES={
+            "staticfiles": {
+                "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            },
+        }
+    )
     def test_advertiser_can_still_open_the_regular_profile(self):
         advertiser = Auth.objects.create_user(
             email="advertiser@example.com", is_advertiser=True

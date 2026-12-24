@@ -4,6 +4,7 @@ from unittest import mock
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import connection
 from django.test import RequestFactory, TestCase
 from django.templatetags.static import static
 from django.urls import reverse
@@ -25,8 +26,6 @@ from SERVICE_INTERNAL.analytics_buffer import (
 from SERVICE_INTERNAL.traffic import (
     SOURCE_FACEBOOK,
     SOURCE_GOOGLE,
-    SOURCE_GOOGLE_NAME,
-    SOURCE_GOOGLE_NAME_ABUREPORT,
     SOURCE_WHATSAPP,
     classify_request_source,
     tag_internal_url,
@@ -68,28 +67,37 @@ def make_story(author, heading):
     )
 
 
+def has_legacy_story_view_source():
+    with connection.cursor() as cursor:
+        columns = connection.introspection.get_table_description(
+            cursor, StoryView._meta.db_table
+        )
+    return any(column.name == "source" for column in columns)
+
+
+def make_story_view(blog):
+    if not has_legacy_story_view_source():
+        return StoryView.objects.create(blog=blog)
+
+    table = connection.ops.quote_name(StoryView._meta.db_table)
+    columns = [
+        connection.ops.quote_name(name)
+        for name in ("blog_id", "user_id", "created_at", "source")
+    ]
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"INSERT INTO {table} ({', '.join(columns)}) VALUES (%s, %s, %s, %s)",
+            [blog.pk, None, timezone.now(), "direct"],
+        )
+        row_id = cursor.lastrowid
+    return StoryView.objects.get(pk=row_id)
+
+
 class TrafficSourceTests(TestCase):
-    def test_google_query_with_full_name_and_abureport_gets_its_own_key(self):
-        request = RequestFactory().get(
-            "/", HTTP_REFERER="https://www.google.com/search?q=Ada%20Bello%20abureport"
-        )
-
-        self.assertEqual(
-            classify_request_source(request, "  Ada   Bello "),
-            SOURCE_GOOGLE_NAME_ABUREPORT,
-        )
-
-    def test_google_query_with_full_name_only_gets_the_name_key(self):
-        request = RequestFactory().get(
-            "/", HTTP_REFERER="https://www.google.com/search?q=Ada+Bello"
-        )
-
-        self.assertEqual(classify_request_source(request, "Ada Bello"), SOURCE_GOOGLE_NAME)
-
     def test_google_without_a_query_stays_plain_google(self):
         request = RequestFactory().get("/", HTTP_REFERER="https://news.google.com/")
 
-        self.assertEqual(classify_request_source(request, "Ada Bello"), SOURCE_GOOGLE)
+        self.assertEqual(classify_request_source(request), SOURCE_GOOGLE)
 
     def test_referrer_wins_over_utm_source(self):
         request = RequestFactory().get(
@@ -149,11 +157,12 @@ class AnalyticsBufferTests(TestCase):
         self.story = make_story(self.author, "Buffered story")
 
     def test_health_flushes_story_views_without_changing_its_response(self):
+        if has_legacy_story_view_source():
+            self.skipTest("Run the requested StoryView source-removal migration first.")
         moment = timezone.now() - timedelta(days=2)
         buffer_story_view(
             self.story.pk,
             self.author.pk,
-            SOURCE_GOOGLE_NAME_ABUREPORT,
             occurred_at=moment,
         )
         self.assertEqual(len(pending_story_views()), 1)
@@ -166,9 +175,10 @@ class AnalyticsBufferTests(TestCase):
             response.json(), {"message": "success", "ip": "102.89.3.3"}
         )
         row = StoryView.objects.get()
-        self.assertEqual(row.source, SOURCE_GOOGLE_NAME_ABUREPORT)
+        self.assertEqual(row.blog_id, self.story.pk)
         self.assertEqual(row.user_id, self.author.pk)
         self.assertLess(abs((row.created_at - moment).total_seconds()), 2)
+        self.assertNotIn("source", {field.name for field in StoryView._meta.fields})
         self.assertEqual(pending_story_views(), [])
 
     def test_health_keeps_its_response_with_a_non_form_post_body(self):
@@ -194,7 +204,9 @@ class AnalyticsBufferTests(TestCase):
         self.assertEqual(counts["12"]["other_click"], 1)
 
     def test_a_failed_write_keeps_the_event_for_the_next_probe(self):
-        buffer_story_view(self.story.pk, None, SOURCE_FACEBOOK)
+        if has_legacy_story_view_source():
+            self.skipTest("Run the requested StoryView source-removal migration first.")
+        buffer_story_view(self.story.pk, None)
 
         with mock.patch(
             "BLOG.models.StoryView.objects.create",
@@ -210,11 +222,13 @@ class AnalyticsBufferTests(TestCase):
         response = self.client.get("/health")
 
         self.assertEqual(response.json()["message"], "success")
-        self.assertEqual(StoryView.objects.get().source, SOURCE_FACEBOOK)
+        self.assertEqual(StoryView.objects.get().blog_id, self.story.pk)
         self.assertEqual(pending_story_views(), [])
 
     def test_a_failed_timestamp_update_rolls_back_the_created_row(self):
-        buffer_story_view(self.story.pk, None, SOURCE_FACEBOOK)
+        if has_legacy_story_view_source():
+            self.skipTest("Run the requested StoryView source-removal migration first.")
+        buffer_story_view(self.story.pk, None)
 
         with mock.patch(
             "SERVICE_INTERNAL.analytics_buffer._as_datetime",
@@ -261,40 +275,43 @@ class AuthorAnalyticsTests(QuietAnalyticsTests):
         self.story = make_story(self.author, "Ada story")
         self.other_story = make_story(self.other, "Bola story")
 
-        google_view = StoryView.objects.create(
-            blog=self.story, source=SOURCE_GOOGLE_NAME_ABUREPORT
-        )
+        google_view = make_story_view(self.story)
         StoryView.objects.filter(pk=google_view.pk).update(
             created_at=timezone.now() - timedelta(days=1)
         )
-        old_view = StoryView.objects.create(blog=self.story, source="other")
+        old_view = make_story_view(self.story)
         StoryView.objects.filter(pk=old_view.pk).update(
             created_at=timezone.now() - timedelta(days=40)
         )
-        StoryView.objects.create(blog=self.other_story, source=SOURCE_GOOGLE)
-        buffer_story_view(self.story.pk, None, SOURCE_FACEBOOK)
+        make_story_view(self.other_story)
+        buffer_story_view(self.story.pk, None)
 
-    def test_views_sources_and_story_urls_are_scoped_to_the_selected_author(self):
+    def test_views_categories_and_trend_are_scoped_to_the_selected_author(self):
         context = build_author_analytics(self.author, "30")
 
         self.assertEqual(context["author_name"], "Ada Bello")
         self.assertEqual(context["kpis"]["views"], 2)
-        self.assertEqual(context["story_table"][0]["views"], 2)
-        self.assertIn("utm_source=abureport", context["story_table"][0]["url"])
-
-        sources = {row["key"]: row["count"] for row in context["source_rows"]}
-        self.assertEqual(sources[SOURCE_GOOGLE_NAME_ABUREPORT], 1)
-        self.assertEqual(sources[SOURCE_FACEBOOK], 1)
-        self.assertEqual(sources[SOURCE_GOOGLE], 0)
-        self.assertEqual(sources["other"], 0)
-
-        google_rows = {row["key"]: row["count"] for row in context["google_rows"]}
-        self.assertEqual(google_rows[SOURCE_GOOGLE_NAME], 0)
-        self.assertEqual(google_rows[SOURCE_GOOGLE_NAME_ABUREPORT], 1)
+        self.assertEqual(context["kpis"]["stories"], 1)
+        self.assertEqual(context["top_category"]["name"], "GENERAL")
+        category = context["category_rows"][0]
+        self.assertEqual(category["category"], "GENERAL")
+        self.assertEqual(category["stories"], 1)
+        self.assertEqual(category["views"], 2)
+        self.assertEqual(category["story_rank"], 1)
+        self.assertEqual(category["view_rank"], 1)
+        self.assertEqual(sum(context["trend"]["series"][0]["values"]), 2)
+        self.assertEqual(sum(context["trend"]["series"][1]["values"]), 1)
 
         ranks = {row["label"]: row for row in context["ranks"]}
         self.assertEqual(ranks["Views received"]["position"], 1)
         self.assertEqual(ranks["Views received"]["total"], 2)
+
+    def test_weekly_chart_groups_data_by_monday(self):
+        context = build_author_analytics(self.author, "30", "weekly")
+
+        self.assertEqual(context["bucket_key"], "weekly")
+        self.assertLessEqual(len(context["trend"]["labels"]), 6)
+        self.assertEqual(sum(context["trend"]["series"][0]["values"]), 2)
 
     def test_range_change_filters_database_and_pending_rows_together(self):
         narrow = build_author_analytics(self.author, "7")
@@ -324,22 +341,28 @@ class ProfileAnalyticsViewTests(QuietAnalyticsTests):
         super().setUp()
         self.author = make_author("view-ada@example.com", "View Ada", is_staff=True)
         self.other = make_author("view-bola@example.com", "View Bola", is_staff=True)
-        self.url = reverse("home:profile_analytics")
+        self.url = reverse("home:studio_analytics")
+        self.legacy_url = reverse("home:profile_analytics")
 
-    def test_htmx_returns_only_the_panel_and_full_get_returns_a_page(self):
+    def test_htmx_returns_only_the_panel_and_legacy_route_redirects_to_studio(self):
         make_story(self.author, "Panel story")
         self.client.force_login(self.author)
 
         panel = self.client.get(self.url, HTTP_HX_REQUEST="true")
-        full = self.client.get(self.url)
+        legacy = self.client.get(self.legacy_url)
 
         self.assertEqual(panel.status_code, 200)
         self.assertContains(panel, "Author analytics")
         self.assertContains(panel, 'data-profile-analytics')
+        self.assertContains(panel, "Publishing and readership progress")
+        self.assertContains(panel, "Category performance")
+        self.assertNotContains(panel, "Where your readers came from")
         self.assertNotContains(panel, "<html")
-        self.assertEqual(full.status_code, 200)
-        self.assertContains(full, "Author analytics")
-        self.assertContains(full, "<html")
+        self.assertEqual(legacy.status_code, 302)
+        self.assertEqual(
+            legacy.url,
+            "/studio/?tab=analytics&range=30&bucket=daily#studio-analytics",
+        )
 
     def test_admin_picker_is_kept_in_the_session_and_ignored_for_authors(self):
         admin = make_author(

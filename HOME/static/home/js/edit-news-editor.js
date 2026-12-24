@@ -932,12 +932,37 @@
     setPublishPending(true);
     fetch(form.dataset.endpoint, {
       method: "POST",
-      headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json",
+      },
       credentials: "same-origin",
       body: new FormData(form),
     })
       .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
+        return response.text().then(function (text) {
+          var contentType = response.headers.get("Content-Type") || "";
+          var payload = null;
+          var isJson = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+          if (isJson) {
+            try {
+              payload = JSON.parse(text);
+              isJson = !!payload && typeof payload === "object" && !Array.isArray(payload);
+            } catch (e) {
+              isJson = false;
+            }
+          }
+          if (!isJson) {
+            payload = { detail: "The server returned an invalid response. Please try again." };
+          }
+          return {
+            ok: response.ok && isJson,
+            status: response.status,
+            text: isJson ? text : JSON.stringify(payload),
+            payload: payload,
+          };
+        });
       })
       .then(function (result) {
         setPublishPending(false);
@@ -949,8 +974,7 @@
           if (/already/i.test(detail)) categorySelect.focus();
           return;
         }
-        var payload = {};
-        try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) { /* ignore */ }
+        var payload = result.payload;
         if (payload.changed === false) {
           /* nothing was different, the server saved nothing, stay on the editor */
           toast(payload.detail || "No changes to save.");

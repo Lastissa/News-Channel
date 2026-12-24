@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block adsense %}{% endblock %}
+{% block show_Wrap %}{% endblock show_Wrap %}
+{% block title %}Author Studio | {{ project_name }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="author-studio">
+  <header class="studio-header">
+    <div>
+      <h1>Welcome back, {{ display_name }}</h1>
+      <p class="studio-intro">Write, manage, and understand how your stories reach readers.</p>
+    </div>
+    <div class="studio-actions" aria-label="Author actions">
+      <a class="studio-action studio-action-primary" href="{% url 'home:add_news' %}">Write a story</a>
+      <a class="studio-action" href="{% url 'home:author_handbook' %}">Author handbook</a>
+    </div>
+  </header>
+
+  <nav class="studio-tabs" id="studio-tabs" role="tablist" aria-label="Studio sections">
+    <a id="studio-overview-tab" class="studio-tab{% if active_tab == 'overview' %} is-active{% endif %}"
+       href="{% url 'home:author_studio' %}?tab=overview#studio-overview"
+       role="tab" aria-controls="studio-overview"
+       aria-selected="{% if active_tab == 'overview' %}true{% else %}false{% endif %}"
+       data-studio-tab="overview">Overview</a>
+    <a id="studio-analytics-tab" class="studio-tab{% if active_tab == 'analytics' %} is-active{% endif %}"
+       href="{{ analytics_page_url }}" role="tab" aria-controls="studio-analytics"
+       aria-selected="{% if active_tab == 'analytics' %}true{% else %}false{% endif %}"
+       data-studio-tab="analytics"
+       {% if not analytics_loaded %}hx-get="{{ analytics_url }}" hx-trigger="click once"
+       hx-target="#studio-analytics-panel" hx-swap="innerHTML"
+       hx-indicator="#studio-analytics-skeleton" hx-push-url="false"{% endif %}>Analytics</a>
+  </nav>
+
+  <section id="studio-overview" class="studio-tab-panel" role="tabpanel"
+           aria-labelledby="studio-overview-tab" data-studio-panel="overview"
+           {% if active_tab != 'overview' %}hidden{% endif %}>
+    <section class="studio-stats" aria-label="Publishing overview">
+      <a class="studio-stat" href="{{ published_stories_url }}">
+        <span>Published stories</span>
+        <strong>{{ published_count }}</strong>
+        <small>Manage your stories</small>
+      </a>
+      <a class="studio-stat" href="{{ analytics_page_url }}">
+        <span>All-time story views</span>
+        <strong>{{ total_views }}</strong>
+        <small>See detailed performance</small>
+      </a>
+      <a class="studio-stat" href="{% url 'home:add_news' %}">
+        <span>Saved drafts</span>
+        <strong>{{ draft_count }}</strong>
+        <small>Continue in the story editor</small>
+      </a>
+    </section>
+
+    <div class="studio-panels">
+      <section class="studio-panel" aria-labelledby="studio-recent-stories">
+        <div class="studio-panel-heading">
+          <div>
+            <p class="studio-eyebrow">Published</p>
+            <h2 id="studio-recent-stories">Recent stories</h2>
+          </div>
+          <a href="{{ published_stories_url }}">Manage stories</a>
+        </div>
+      </section>
+
+      <section class="studio-panel" aria-labelledby="studio-saved-drafts">
+        <div class="studio-panel-heading">
+          <div>
+            <p class="studio-eyebrow">In progress</p>
+            <h2 id="studio-saved-drafts">Saved drafts</h2>
+          </div>
+          <a href="{% url 'home:add_news' %}">Open editor</a>
+        </div>
+        {% if recent_drafts %}
+        <ul class="studio-list">
+          {% for draft in recent_drafts %}
+          <li>
+            <span class="studio-draft-title">{{ draft.heading|default:"Untitled draft" }}</span>
+            <span>Slot {{ draft.slot }} · Saved {{ draft.updated_at|timesince }} ago</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="studio-hint">Open Drafts in the story editor to load a saved slot.</p>
+        {% else %}
+        <p class="studio-empty">No saved drafts yet. Start a story and save it to continue later.</p>
+        <a class="studio-empty-action" href="{% url 'home:add_news' %}">Start a draft</a>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+
+  <section id="studio-analytics" class="studio-tab-panel studio-analytics-panel"
+           role="tabpanel" aria-labelledby="studio-analytics-tab"
+           data-studio-panel="analytics" {% if active_tab != 'analytics' %}hidden{% endif %}>
+    <div class="studio-analytics-frame">
+      <div id="studio-analytics-skeleton" class="studio-analytics-skeleton htmx-indicator"
+           role="status" aria-live="polite">
+        <span class="studio-sr-only">Loading author analytics</span>
+        <div class="studio-skeleton-content" aria-hidden="true">
+          <div class="studio-skeleton-header">
+            <div class="studio-skeleton-title">
+              <i class="studio-skeleton-eyebrow"></i>
+              <i class="studio-skeleton-heading"></i>
+              <i class="studio-skeleton-subheading"></i>
+            </div>
+            <div class="studio-skeleton-actions">
+              <i class="studio-skeleton-author-picker"></i>
+              <i class="studio-skeleton-back-link"></i>
+            </div>
+          </div>
+          <div class="studio-skeleton-filters">
+            {% for skeleton_item in "12345" %}<i></i>{% endfor %}
+          </div>
+          <div class="studio-skeleton-kpis">
+            {% for skeleton_item in "123456" %}
+            <div class="studio-skeleton-kpi"><i></i><i></i></div>
+            {% endfor %}
+          </div>
+          <section class="studio-skeleton-section">
+            <i class="studio-skeleton-section-title"></i>
+            <div class="studio-skeleton-ranks">
+              {% for skeleton_item in "1234" %}
+              <div><i></i><i></i><i></i></div>
+              {% endfor %}
+            </div>
+          </section>
+          <section class="studio-skeleton-section">
+            <i class="studio-skeleton-section-title"></i>
+            <i class="studio-skeleton-description"></i>
+            <div class="studio-skeleton-chart">
+              <div class="studio-skeleton-chart-plot">
+                <i></i><i></i><i></i><i></i>
+                <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+                  <polyline points="0,145 80,110 160,132 240,62 320,95 400,45 480,82 600,24"></polyline>
+                </svg>
+              </div>
+              <i class="studio-skeleton-chart-axis"></i>
+              <div class="studio-skeleton-chart-legend"><i></i><i></i></div>
+              <i class="studio-skeleton-chart-data"></i>
+            </div>
+          </section>
+          <section class="studio-skeleton-section">
+            <i class="studio-skeleton-section-title"></i>
+            {% for skeleton_item in "123" %}
+            <div class="studio-skeleton-category">
+              <i></i><i></i><i></i>
+            </div>
+            {% endfor %}
+          </section>
+        </div>
+      </div>
+      <p id="studio-analytics-error" class="studio-analytics-error" role="alert" hidden>
+        Analytics could not be loaded.
+        <button type="button" class="studio-analytics-retry"
+                hx-get="{{ analytics_url }}" hx-target="#studio-analytics-panel"
+                hx-swap="innerHTML" hx-indicator="#studio-analytics-skeleton"
+                hx-push-url="false">Try again</button>
+      </p>
+      <div id="studio-analytics-panel" class="studio-analytics-content"
+           aria-live="polite" aria-busy="false">
+        {% if analytics_loaded %}{% include "HOME/partials/profile_analytics_panel.html" %}{% endif %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/css/profile-analytics.css' %}?v=20261227-01">
+<link rel="stylesheet" href="{% static 'home/css/author-studio.css' %}?v=20261227-02">
+{% endblock %}
+
+{% block extra_scripts %}
+{{ block.super }}
+<script src="{% static 'home/js/htmx.min.js' %}?v=20261106-1" defer></script>
+<script src="{% static 'home/js/profile-analytics.js' %}?v=20261227-01" defer></script>
+<script src="{% static 'home/js/author-studio.js' %}?v=20261227-01" defer></script>
+{% endblock %}

@@ -244,7 +244,14 @@
       setProgress(form, file.size, file.size, true);
       if (submit) { submit.disabled = false; submit.textContent = "Upload"; }
       if (cancel) cancel.hidden = true;
-      if (xhr.status >= 200 && xhr.status < 400) {
+      var expectedUrl = new URL(form.getAttribute("data-endpoint"), window.location.href);
+      var responseUrl = xhr.responseURL ? new URL(xhr.responseURL, window.location.href) : expectedUrl;
+      var contentType = xhr.getResponseHeader("Content-Type") || "";
+      var validFragment = /text\/html\b/i.test(contentType) &&
+        xhr.responseText.indexOf("data-storage-root") !== -1;
+      var notRedirected = responseUrl.origin === expectedUrl.origin &&
+        responseUrl.pathname === expectedUrl.pathname;
+      if (xhr.status >= 200 && xhr.status < 300 && validFragment && notRedirected) {
         clearPreview(form);
         toast("File uploaded.");
         refreshWorkspace();

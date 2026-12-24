@@ -17,8 +17,8 @@ from django.core.exceptions import BadRequest, ValidationError
 from django.core.paginator import Paginator, EmptyPage, Page
 from django.core.validators import URLValidator, validate_email
 from django.db import IntegrityError, transaction
-from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
-from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, Sum, When
+from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
@@ -34,6 +34,7 @@ from HOME.author_analytics import (
     author_name,
     author_pool,
     build_author_analytics,
+    normalize_bucket as normalize_author_bucket,
     normalize_range as normalize_author_range,
 )
 from HOME.models import Bookmark, CategorySubscription
@@ -100,7 +101,7 @@ from SERVICE_INTERNAL.permissions import admin_only, staff_only
 from SERVICE_INTERNAL.sessions import drop_sessions_for, drop_single_session, describe_device, live_sessions_for
 from SERVICE_INTERNAL.story_validation import first_error_message, forbidden_phrase_error, validate_story
 from SERVICE_INTERNAL.traffic import tag_internal_url
-from STAFF.models import GENDER_CHOICES, AuthorFollow, FollowRelationship, StaffProfile
+from STAFF.models import GENDER_CHOICES, AuthorFollow, FollowRelationship, StaffProfile, StoryDraft
 from STAFF.view_counters import record_personalized_visit
 
 logger = logging.getLogger(__name__)
@@ -1963,7 +1964,17 @@ class EditNewsView(View):
     """
 
     def dispatch(self, request, *args, **kwargs):
+        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        if not request.user.is_authenticated:
+            if is_ajax:
+                return JsonResponse({"detail": "Sign in to edit a story."}, status=401)
+            return redirect("home:profile")
         if not staff_only(request.user):
+            if is_ajax:
+                return JsonResponse(
+                    {"detail": "Staff access is required to edit a story."},
+                    status=403,
+                )
             return redirect("home:profile")
         return super().dispatch(request, *args, **kwargs)
 
@@ -3909,62 +3920,163 @@ class ProfilePublishedDeleteView(View):
         return JsonResponse({"detail": "Story deleted.", "id": blog_id}, status=200)
 
 
+def _author_analytics_context(request, analytics_url):
+    """Build analytics scoped to the signed-in author or an admin's selection."""
+    is_admin = admin_only(request.user)
+    target = request.user
+    choices = []
+    session_author_key = "profile_analytics_author"
+
+    if is_admin:
+        pool = author_pool()
+        allowed_ids = {str(row.pk) for row in pool}
+        requested = (request.GET.get("author") or "").strip()
+        if requested in allowed_ids:
+            request.session[session_author_key] = int(requested)
+        selected = request.session.get(session_author_key)
+        if selected:
+            candidate = Auth.objects.filter(
+                pk=selected, is_active=True, deleted_at__isnull=True
+            ).first()
+            if candidate and str(candidate.pk) in allowed_ids:
+                target = candidate
+            else:
+                request.session.pop(session_author_key, None)
+        choices = [{"id": row.pk, "name": author_name(row)} for row in pool]
+    else:
+        request.session.pop(session_author_key, None)
+
+    range_key = normalize_author_range(request.GET.get("range"))
+    bucket_key = normalize_author_bucket(request.GET.get("bucket"))
+    context = build_author_analytics(target, range_key, bucket_key)
+    context.update(
+        {
+            "is_admin_user": is_admin,
+            "author_choices": choices,
+            "selected_author_id": target.pk,
+            "analytics_url": analytics_url,
+            "studio_url": reverse("home:author_studio"),
+        }
+    )
+    return context
+
+
+def _studio_analytics_page_url(request):
+    params = {
+        "tab": "analytics",
+        "range": normalize_author_range(request.GET.get("range")),
+        "bucket": normalize_author_bucket(request.GET.get("bucket")),
+    }
+    return (
+        f"{reverse('home:author_studio')}?{urlencode(params)}"
+        "#studio-analytics"
+    )
+
+
+class StudioAnalyticsView(View):
+    """Return only the analytics panel used inside Author Studio."""
+
+    def get(self, request):
+        is_htmx = request.headers.get("HX-Request", "").lower() == "true"
+        if not request.user.is_authenticated:
+            if is_htmx:
+                return HttpResponse("Sign in to view author analytics.", status=401)
+            messages.info(request, "Sign in to open Author Studio.")
+            return redirect(
+                reverse("auth:login")
+                + "?"
+                + urlencode({"to": request.get_full_path()})
+            )
+        if not staff_only(request.user):
+            return HttpResponseForbidden("Staff access is required to view author analytics.")
+        if not is_htmx:
+            return redirect(_studio_analytics_page_url(request))
+
+        context = _author_analytics_context(
+            request, reverse("home:studio_analytics")
+        )
+        return render(request, "HOME/partials/profile_analytics_panel.html", context)
+
+
 class ProfileAnalyticsView(View):
-    """The author's own analytics tab inside the profile.
-
-    HTMX swaps the whole profile content area with this view's partial, so the
-    toolbar and jump links stay put and the page never jumps. An admin may use
-    the picker in the panel to see exactly what another author sees; that
-    choice is kept in the session, never in the URL.
-    """
-
-    SESSION_AUTHOR_KEY = "profile_analytics_author"
+    """Compatibility route that now sends readers to analytics in Author Studio."""
 
     def get(self, request):
         if not request.user.is_authenticated:
-            messages.info(request, "sign in to open your profile.")
-            return redirect(reverse("auth:login") + "?" + urlencode({"to": request.get_full_path()}))
-
-        is_admin = admin_only(request.user)
-        target = request.user
-        choices = []
-
-        if is_admin:
-            pool = author_pool()
-            allowed_ids = {str(row.pk) for row in pool}
-            requested = (request.GET.get("author") or "").strip()
-            if requested in allowed_ids:
-                request.session[self.SESSION_AUTHOR_KEY] = int(requested)
-            selected = request.session.get(self.SESSION_AUTHOR_KEY)
-            if selected:
-                candidate = Auth.objects.filter(
-                    pk=selected, is_active=True, deleted_at__isnull=True
-                ).first()
-                if candidate and str(candidate.pk) in allowed_ids:
-                    target = candidate
-                else:
-                    request.session.pop(self.SESSION_AUTHOR_KEY, None)
-            choices = [
-                {"id": row.pk, "name": author_name(row)} for row in pool
-            ]
-        else:
-            request.session.pop(self.SESSION_AUTHOR_KEY, None)
-
-        range_key = normalize_author_range(request.GET.get("range"))
-        context = build_author_analytics(target, range_key)
-        context.update(
-            {
-                "is_admin_user": is_admin,
-                "author_choices": choices,
-                "selected_author_id": target.pk,
-                "analytics_url": reverse("home:profile_analytics"),
-                "profile_url": f"{reverse('home:profile')}?view=profile",
-            }
-        )
-
+            messages.info(request, "Sign in to open Author Studio.")
+            return redirect(
+                reverse("auth:login")
+                + "?"
+                + urlencode({"to": request.get_full_path()})
+            )
+        if not staff_only(request.user):
+            return HttpResponseForbidden("Staff access is required to view author analytics.")
         if request.headers.get("HX-Request", "").lower() == "true":
-            return render(request, "HOME/partials/profile_analytics_panel.html", context)
-        return render(request, "HOME/profile_analytics.html", context)
+            return StudioAnalyticsView().get(request)
+        return redirect(_studio_analytics_page_url(request))
+
+
+class AuthorStudioView(View):
+    """A staff-only overview of the signed-in author's publishing activity."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            messages.info(request, "Sign in to open Author Studio.")
+            return redirect(
+                reverse("auth:login")
+                + "?"
+                + urlencode({"to": request.get_full_path()})
+            )
+        if not staff_only(request.user):
+            return HttpResponseForbidden("Staff access is required to open Author Studio.")
+
+        published = Blog.objects.filter(author=request.user)
+        summary = published.aggregate(
+            published_count=Count("pk"),
+            total_views=Sum("views"),
+        )
+        drafts = StoryDraft.objects.filter(author=request.user).order_by("-updated_at")
+        active_tab = "analytics" if request.GET.get("tab") == "analytics" else "overview"
+
+        profile_name = (
+            StaffProfile.objects.filter(auth=request.user)
+            .values_list("full_name", flat=True)
+            .first()
+            or ""
+        ).strip()
+        display_name = profile_name or (request.user.email or "").split("@", 1)[0] or "Author"
+
+        context = {
+            "display_name": display_name,
+            "active_tab": active_tab,
+            "analytics_loaded": active_tab == "analytics",
+            "published_count": summary["published_count"] or 0,
+            "total_views": summary["total_views"] or 0,
+            "draft_count": drafts.count(),
+            "recent_drafts": drafts.only(
+                "slot", "heading", "category", "updated_at"
+            )[:3],
+            "published_stories_url": (
+                f"{reverse('home:profile')}?view=profile#publish-stories"
+            ),
+            "analytics_url": reverse("home:studio_analytics"),
+            "analytics_page_url": (
+                f"{reverse('home:author_studio')}?tab=analytics#studio-analytics"
+            ),
+        }
+        if active_tab == "analytics":
+            context.update(
+                _author_analytics_context(
+                    request,
+                    reverse("home:studio_analytics"),
+                )
+            )
+
+        return render(
+            request,
+            "HOME/author_studio.html",
+            context,
+        )
 
 
 class ProfileView(View):
@@ -3975,16 +4087,12 @@ class ProfileView(View):
             messages.info(request, "sign in to open your profile.")
             return redirect(reverse("auth:login") + "?" + urlencode({"to": request.get_full_path()}))
 
-        #   Advertisers land on their analytics by default. A reader account
-        #   that owns an advert reference gets the same treatment, because the
-        #   reference -- not the sign-up tag -- is what proves the advert is
-        #   theirs. The regular reader profile is still one query flag away.
+        #   Advertiser analytics are available from an explicit dashboard link.
+        #   Keep /profile/ a stable account destination for redirects and readers.
         is_advertiser = bool(getattr(request.user, "is_advertiser", False))
         has_advert_references = AdvertReference.objects.filter(
             user=request.user
         ).exists()
-        if (is_advertiser or has_advert_references) and request.GET.get("view") != "profile":
-            return redirect(reverse("home:advertise_dashboard"))
 
         profile = StaffProfile.objects.filter(auth=request.user).first()
         bookmark_qs = Bookmark.objects.filter(user=request.user).select_related("blog").order_by("-created_at")
@@ -4796,9 +4904,6 @@ class MostViewedView(View):
         return JsonResponse({"results": results}, status=200)
 
 from django.utils.timesince import timesince
-
-from STAFF.models import StoryDraft
-
 
 #   ADD NEWS DRAFTS (server side).
 #

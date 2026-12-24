@@ -62,7 +62,7 @@ def _append(key, event):
         cache.delete(APPEND_LOCK_KEY)
 
 
-def buffer_story_view(blog_id, user_id, source, occurred_at=None):
+def buffer_story_view(blog_id, user_id, occurred_at=None):
     """Queue one story view. ``occurred_at`` keeps the original read time."""
     return _append(
         STORY_VIEW_KEY,
@@ -70,7 +70,6 @@ def buffer_story_view(blog_id, user_id, source, occurred_at=None):
             "id": uuid.uuid4().hex,
             "blog_id": blog_id,
             "user_id": user_id,
-            "source": source or "direct",
             "occurred_at": (occurred_at or timezone.now()).timestamp(),
         },
     )
@@ -241,7 +240,6 @@ def flush_pending_events():
                     story_view = StoryView.objects.create(
                         blog_id=row.get("blog_id"),
                         user_id=row.get("user_id") or None,
-                        source=(row.get("source") or "direct")[:32],
                     )
                     #   created_at is auto_now_add, so the original visit time
                     #   is put back with a targeted update after the insert.

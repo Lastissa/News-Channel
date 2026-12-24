@@ -19,6 +19,37 @@
     }
   }
 
+  function readJsonResponse(response) {
+    return response.text().then(function (text) {
+      var contentType = response.headers.get("Content-Type") || "";
+      var payload;
+      var valid = false;
+      var detail = response.redirected
+        ? "The request was redirected instead of returning data. Refresh and try again."
+        : "The server returned an invalid response. Please try again.";
+
+      if (!/(?:^|\/|\+)json\b/i.test(contentType) || response.redirected) {
+        payload = { detail: detail };
+      } else {
+        try {
+          payload = JSON.parse(text);
+          valid = !!payload && typeof payload === "object" && !Array.isArray(payload);
+        } catch (e) {
+          payload = null;
+        }
+      }
+
+      if (!valid) payload = { detail: detail };
+      return {
+        ok: response.ok && valid,
+        status: response.status,
+        text: valid ? text : JSON.stringify(payload),
+        data: payload,
+        payload: payload,
+      };
+    });
+  }
+
   /* Shared by the staff-record and profile blocks further down: write one line
      of inline feedback, and post a url-encoded form with the CSRF token. */
   function say(node, message, isError) {
@@ -38,15 +69,14 @@
       headers: {
         "X-CSRFToken": getCookie("csrftoken"),
         "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json",
         "Content-Type": "application/x-www-form-urlencoded",
       },
       credentials: "same-origin",
       body: body.toString(),
     }).then(function (response) {
-      return response.json().catch(function () {
-        return {};
-      }).then(function (data) {
-        return { ok: response.ok, data: data };
+      return readJsonResponse(response).then(function (result) {
+        return { ok: result.ok, data: result.data };
       });
     });
   }
@@ -256,14 +286,13 @@
       body: new FormData(form),
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) {
-          return {
-            ok: response.ok,
-            status: response.status,
-            detail: extractDetail(text, "We could not send your report. Please try again."),
-          };
-        });
+      .then(readJsonResponse)
+      .then(function (result) {
+        result.detail = extractDetail(
+          result.text,
+          "We could not send your report. Please try again."
+        );
+        return result;
       })
       .then(function (result) {
         if (!result.ok) {
@@ -318,13 +347,11 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, text: text, status: response.status}; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         btn.dataset.pending = "false";
         btn.classList.remove("is-pending");
-        if (result.status > 299) {
+        if (!result.ok) {
           setBookmarkVisual(btn, wasSaved);
           if (countNode) countNode.textContent = String(oldCount);
           if (result.status === 401) {
@@ -339,8 +366,7 @@
           return;
         }
         // only get here on success
-        var payload = {};
-        try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) {}
+        var payload = result.payload;
         if (countNode) {
           if (typeof payload.bookmark_count === "number") {
             countNode.textContent = String(payload.bookmark_count);
@@ -666,9 +692,7 @@
         credentials: "same-origin",
         body: body,
       })
-        .then(function (response) {
-          return response.text().then(function (text) { return { ok: response.ok, text: text }; });
-        })
+        .then(readJsonResponse)
         .then(function (result) {
           submitBtn.disabled = false;
           if (result.ok) {
@@ -724,11 +748,7 @@
       credentials: "same-origin",
       body: JSON.stringify({ enabled: next }),
     })
-      .then(function (response) {
-        return response.json().then(function (payload) {
-          return { ok: response.ok, payload: payload, status: response.status };
-        });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         toggle.dataset.pending = "false";
         toggle.classList.remove("is-pending");
@@ -954,12 +974,9 @@
         credentials: "same-origin",
         body: formData,
       })
-        .then(function (response) {
-          return response.text().then(function (text) { return { ok: response.ok, text: text }; });
-        })
+        .then(readJsonResponse)
         .then(function (result) {
-          var payload = {};
-          try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) { /* non JSON body, fall back below */ }
+          var payload = result.payload;
 
           setPending(false);
           if (!result.ok) {
@@ -1266,9 +1283,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         if (!result.ok) {
           button.dataset.pending = "false";
@@ -1318,9 +1333,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         if (!result.ok) {
           button.dataset.pending = "false";
@@ -1407,9 +1420,7 @@
         credentials: "same-origin",
         body: new FormData(staffForm),
       })
-        .then(function (response) {
-          return response.text().then(function (text) { return { ok: response.ok, text: text, status: response.status }; });
-        })
+        .then(readJsonResponse)
         .then(function (result) {
           staffSaveBtn.dataset.pending = "false";
           staffSaveBtn.disabled = false;
@@ -1421,8 +1432,7 @@
             return;
           }
 
-          var payload = {};
-          try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) {}
+          var payload = result.payload;
 
           if (fullNameInput && typeof payload.full_name === "string") {
             fullNameInput.value = payload.full_name;
@@ -1648,9 +1658,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         button.dataset.pending = "false";
         setStoryLikePending(false);
@@ -1659,8 +1667,7 @@
           toast(extractDetail(result.text, "Could not update your like."), "error");
           return;
         }
-        var payload = {};
-        try { payload = result.text ? JSON.parse(result.text) : {}; } catch (e) { payload = {}; }
+        var payload = result.payload;
         var liked = typeof payload.liked === "boolean" ? payload.liked : button.dataset.liked !== "true";
         var likes = typeof payload.likes === "number" ? payload.likes : Number((document.querySelector("[data-story-like-count]") || {}).textContent) || 0;
         setStoryLikeVisual(liked, likes);
@@ -1719,9 +1726,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         setFollowPending(false);
 
@@ -1736,8 +1741,7 @@
           return;
         }
 
-        var payload = {};
-        try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) {}
+        var payload = result.payload;
         var following = typeof payload.following === "boolean" ? payload.following : next;
         syncFollowButtons(following);
         if (typeof payload.follower_count === "number") {
@@ -1816,9 +1820,7 @@
       credentials: "same-origin",
       body: formData,
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1831,7 +1833,7 @@
           return;
         }
 
-        var payload = JSON.parse(result.text || "{}");
+        var payload = result.payload;
         var list = document.querySelector("[data-comment-list]");
         if (!list) return;
         var emptyNode = list.querySelector("[data-empty-comment-state]");
@@ -1878,9 +1880,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         button.dataset.pending = "false";
         button.disabled = false;
@@ -1889,8 +1889,7 @@
           toast(extractDetail(result.text, "Could not update your like."), "error");
           return;
         }
-        var payload = {};
-        try { payload = JSON.parse(result.text || "{}"); } catch (e) { payload = {}; }
+        var payload = result.payload;
         var likes = typeof payload.likes === "number" ? payload.likes : oldValue;
         var liked = typeof payload.liked === "boolean" ? payload.liked : button.dataset.liked !== "true";
         button.dataset.liked = liked ? "true" : "false";
@@ -1921,9 +1920,7 @@
       headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
       credentials: "same-origin",
     })
-      .then(function (response) {
-        return response.text().then(function (text) { return { ok: response.ok, status: response.status, text: text }; });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         if (!result.ok) {
           toast(extractDetail(result.text, "Could not delete the comment."), "error");
@@ -2313,11 +2310,7 @@
         action: tag.dataset.catAction,
       }),
     })
-      .then(function (response) {
-        return response.text().then(function (text) {
-          return { ok: response.ok, text: text };
-        });
-      })
+      .then(readJsonResponse)
       .then(function (result) {
         if (!result.ok) {
           tag.dataset.pending = "false";
@@ -2326,8 +2319,7 @@
           return;
         }
 
-        var payload = {};
-        try { payload = JSON.parse(result.text) || {}; } catch (e) { payload = {}; }
+        var payload = result.payload;
 
         return fetch(prefsUrl, {
           headers: { "X-Requested-With": "XMLHttpRequest" },
@@ -2384,16 +2376,10 @@
         credentials: "same-origin",
         body: new FormData(createForm),
       })
-        .then(function (response) {
-          return response.json().catch(function () {
-            return {};
-          }).then(function (data) {
-            return { ok: response.ok, data: data };
-          });
-        })
+        .then(readJsonResponse)
         .then(function (result) {
-          if (result.ok && result.data.redirect_to) {
-            window.location.href = result.data.redirect_to;
+          if (result.ok && result.payload.redirect_to) {
+            window.location.href = result.payload.redirect_to;
             return;
           }
           if (submitBtn) {
@@ -2401,7 +2387,7 @@
             submitBtn.disabled = false;
             submitBtn.classList.remove("is-pending");
           }
-          say(createFeedback, result.data.detail || (result.ok ? "Staff account created." : "Could not create the staff account."), !result.ok);
+          say(createFeedback, result.payload.detail || (result.ok ? "Staff account created." : "Could not create the staff account."), !result.ok);
         })
         .catch(function () {
           if (submitBtn) {
@@ -2527,9 +2513,7 @@
           credentials: "same-origin",
           body: body,
         })
-          .then(function (response) {
-            return response.text().then(function (text) { return { ok: response.ok, text: text }; });
-          })
+          .then(readJsonResponse)
           .then(function (result) {
             submitBtn.disabled = false;
             if (result.ok) {

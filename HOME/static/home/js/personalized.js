@@ -346,19 +346,42 @@
       credentials: "same-origin",
       headers: {
         "X-CSRFToken": (document.cookie.match(/(^|;)\s*csrftoken\s*=\s*([^;]+)/) || [])[2] || "",
-        "X-Requested-With": "XMLHttpRequest"
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json"
       }
     })
       .then(function (response) {
         return response.text().then(function (text) {
-          return { ok: response.ok, status: response.status, text: text };
+          var contentType = response.headers.get("Content-Type") || "";
+          var payload = null;
+          var valid = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+          if (valid) {
+            try {
+              payload = JSON.parse(text);
+              valid = !!payload && typeof payload === "object" && !Array.isArray(payload);
+            } catch (e) {
+              valid = false;
+            }
+          }
+          if (!valid) {
+            payload = {
+              detail: response.redirected
+                ? "Redirected. Refresh Page"
+                : "Invalid Server Response"
+            };
+          }
+          return {
+            ok: response.ok && valid,
+            status: response.status,
+            text: valid ? text : JSON.stringify(payload),
+            payload: payload
+          };
         });
       })
       .then(function (result) {
         button.dataset.pending = "false";
         button.classList.remove("is-pending");
-        var payload = {};
-        try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) {}
+        var payload = result.payload;
 
         if (!result.ok) {
           if (label) label.textContent = previousLabel;
@@ -370,7 +393,12 @@
           return;
         }
 
-        var isFollowing = typeof payload.following === "boolean" ? payload.following : !following;
+        if (typeof payload.following !== "boolean") {
+          if (label) label.textContent = previousLabel;
+          showToast("The server response did not confirm the follow status. Refresh and try again.", "error");
+          return;
+        }
+        var isFollowing = payload.following;
         paint(isFollowing);
         showToast(payload.detail || (isFollowing ? "Followed." : "Unfollowed."));
       })

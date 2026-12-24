@@ -50,11 +50,40 @@
   function postForm(endpoint, formData) {
     return fetch(endpoint, {
       method: "POST",
-      headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json",
+      },
       credentials: "same-origin",
       body: formData,
     }).then(function (response) {
-      return response.text().then(function (text) { return { ok: response.ok, text: text }; });
+      return response.text().then(function (text) {
+        var contentType = response.headers.get("Content-Type") || "";
+        var valid = false;
+        if (!response.redirected && /(?:^|\/|\+)json\b/i.test(contentType)) {
+          try {
+            var payload = JSON.parse(text);
+            valid = !!payload && typeof payload === "object" && !Array.isArray(payload);
+          } catch (e) {}
+        }
+        if (!valid) {
+          return {
+            ok: false,
+            text: JSON.stringify({
+              detail: response.redirected
+                ? "The request was redirected instead of returning data. Refresh and try again."
+                : "The server returned an invalid response. Please try again.",
+            }),
+          };
+        }
+        return { ok: response.ok, text: text };
+      });
+    }).catch(function () {
+      return {
+        ok: false,
+        text: JSON.stringify({ detail: "Connection issue. Please try again." }),
+      };
     });
   }
 

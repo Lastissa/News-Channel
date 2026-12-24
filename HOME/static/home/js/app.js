@@ -206,16 +206,24 @@
         method: "POST",
         headers: {
           "X-CSRFToken": document.cookie.match(/(^|;)\s*csrftoken\s*=\s*([^;]+)/)?.pop() || "",
-          "X-Requested-With": "XMLHttpRequest"
+          "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json"
         },
         body: new FormData(form),
         credentials: "same-origin"
       })
         .then(function (response) {
-          if (!response.ok) {
+          var contentType = response.headers.get("Content-Type") || "";
+          if (!response.ok || response.redirected || !/(?:^|\/|\+)json\b/i.test(contentType)) {
             throw new Error("Logout failed");
           }
-          return response.json().catch(function () { return { detail: "success" }; });
+          return response.json().then(function (payload) {
+            if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+                typeof payload.detail !== "string") {
+              throw new Error("Logout returned an invalid response");
+            }
+            return payload;
+          });
         })
         .then(function () {
           window.location.reload();
@@ -225,6 +233,61 @@
         });
     });
   });
+})();
+
+/* Keep the visible content anchored when an HTMX fragment changes height.
+   Capture at the document so this covers async swaps across the whole site;
+   page-to-page navigation keeps its normal browser behavior. */
+(function () {
+  "use strict";
+
+  var swaps = new WeakMap();
+
+  function currentScroll() {
+    return {
+      x: window.pageXOffset || 0,
+      y: window.pageYOffset || 0
+    };
+  }
+
+  function restoreScroll(position) {
+    var documentElement = document.documentElement;
+    var previousBehavior = documentElement.style.scrollBehavior;
+    documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(position.x, Math.max(0, position.y));
+    documentElement.style.scrollBehavior = previousBehavior;
+  }
+
+  document.addEventListener("htmx:beforeSwap", function (event) {
+    var target = event.detail && event.detail.target;
+    if (!target || !target.getBoundingClientRect) return;
+    var rect = target.getBoundingClientRect();
+    var computed = window.getComputedStyle(target);
+    swaps.set(target, {
+      scroll: currentScroll(),
+      top: rect.top,
+      fixed: computed.position === "fixed" || computed.position === "sticky",
+      id: target.id
+    });
+  }, true);
+
+  document.addEventListener("htmx:afterSwap", function (event) {
+    var target = event.detail && event.detail.target;
+    if (!target) return;
+    var position = swaps.get(target);
+    if (!position) return;
+    swaps.delete(target);
+
+    var anchor = target;
+    if (!anchor.isConnected && position.id) {
+      anchor = document.getElementById(position.id);
+    }
+    if (anchor && anchor.isConnected && !position.fixed) {
+      var delta = anchor.getBoundingClientRect().top - position.top;
+      position.scroll.y = currentScroll().y + delta;
+    }
+    restoreScroll(position.scroll);
+  }, true);
 })();
 
 /* Advert analytics charts.

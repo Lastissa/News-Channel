@@ -9,6 +9,7 @@ from django.views import View
 from django.utils import timezone
 
 from HOME.views import BingIndexNowView, YandexIndexNow, FavicoView, ManifestView, RobotsTxtView, LlmsTxtView, RssFeedView, AtomFeedView, UnsubscribeView
+from BLOG.views import RootStorySlugFallbackView
 from SERVICE_INTERNAL.abstract import error_logger, get_client_ip, info_logger, is_bot_request, is_rate_limited
 from SERVICE_INTERNAL.abureport_service.payment import msg_body, send_personal_notification
 from SERVICE_INTERNAL.sessions import describe_device
@@ -195,4 +196,5 @@ urlpatterns = [
     path('ads/', include("Partner.urls")),
     
     path('', include("HOME.urls")),
+    path('<slug:blog_slug>/', RootStorySlugFallbackView.as_view(), name='root_story_slug_fallback'),
 ]

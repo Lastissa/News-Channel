@@ -154,27 +154,52 @@
 
         fetch(form.action, {
           method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
           credentials: 'same-origin',
           body: new FormData(form),
           signal: controller ? controller.signal : undefined,
         })
           .then(function (response) {
             window.clearTimeout(requestTimeout);
-            return response.text().then(function (text) { return { ok: response.ok, text: text }; });
+            return response.text().then(function (text) {
+              var contentType = response.headers.get('Content-Type') || '';
+              var payload = null;
+              var isJson = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+              var valid = isJson;
+              if (valid) {
+                try {
+                  payload = JSON.parse(text);
+                  valid = !!payload && typeof payload === 'object' && !Array.isArray(payload);
+                } catch (e) {
+                  valid = false;
+                }
+              }
+              if (valid && response.ok &&
+                  (typeof payload.redirect_to !== 'string' || !payload.redirect_to)) valid = false;
+              return {
+                ok: response.ok && valid,
+                valid: valid,
+                isJson: isJson,
+                status: response.status,
+                payload: payload
+              };
+            });
           })
           .then(function (result) {
-            var payload = null;
-            try { payload = JSON.parse(result.text || '{}') || {}; } catch (e) { /* non JSON body */ }
-            /*  A body that is not JSON is the CSRF failure page: the rendered
-                token no longer matches the csrf cookie because a login or
-                logout in another tab rotated it. Reloading mints a fresh
-                page and token pair, which the user used to do by hand. */
-            if (payload === null) {
-              window.location.reload();
-              armRedirectWatchdog();
+            if (!result.valid) {
+              if (!result.isJson && (result.status === 403 || result.status === 419)) {
+                window.location.reload();
+                armRedirectWatchdog();
+                return;
+              }
+              setSubmitBusy(false);
+              bottomtoast('The server returned an invalid response. Refresh the page and try again.', 'error');
               return;
             }
+            var payload = result.payload;
             var toastDuration = payload && payload.toast_duration_ms;
             bottomtoast(
               payload.detail || (result.ok ? 'Signed in. Redirecting...' : 'Could not sign in.'),
@@ -186,7 +211,7 @@
               setSubmitBusy(false);
               return;
             }
-            window.setTimeout(function () { window.location.assign(payload.redirect_to || '/'); }, 900);
+            window.setTimeout(function () { window.location.assign(payload.redirect_to); }, 900);
             armRedirectWatchdog();
           })
           .catch(function () {

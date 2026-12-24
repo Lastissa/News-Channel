@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F, Prefetch
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -1281,21 +1281,33 @@ def _suggested_stories():
     return latest_stories_for_404()
 
 
+def _story_with_slug_prefix(blog_slug):
+    prefix = slugify(blog_slug)
+    if not prefix:
+        return None
+    return (
+        Blog.objects.filter(slug__startswith=prefix)
+        .order_by("-date_created", "-pk")
+        .first()
+    )
+
+
+class RootStorySlugFallbackView(View):
+    def get(self, request, blog_slug):
+        matching_story = _story_with_slug_prefix(blog_slug)
+        if matching_story:
+            return redirect("blog:story_detail", blog_slug=matching_story.slug)
+        raise Http404
+
+
 class StoryDetailView(View):
     def get(self, request, blog_slug):
         #   THE BLOG RAISE ERRROR IF THERE IS NO BLOG
         blog = cache_or_run(f"blog-{blog_slug}", lambda: Blog.objects.filter(slug=blog_slug).select_related("author__staffprofile").first(), timeout=100)
         if blog is None:
-            prefix = slugify(blog_slug)
-            if prefix:
-                matching_story = (
-                    Blog.objects.filter(slug__startswith=prefix)
-                    .select_related("author__staffprofile")
-                    .order_by("-date_created", "-pk")
-                    .first()
-                )
-                if matching_story:
-                    return redirect("blog:story_detail", blog_slug=matching_story.slug)
+            matching_story = _story_with_slug_prefix(blog_slug)
+            if matching_story:
+                return redirect("blog:story_detail", blog_slug=matching_story.slug)
             return render(
                 request,"blog/story_404.html",{"blog_id": blog_slug, "decoy_content": STORY_404_CONTENT, "suggested_stories": _suggested_stories()},status=404,)
             
@@ -1394,15 +1406,9 @@ class StoryDetailView(View):
                 #   reads the database plus the still-pending cache rows, so
                 #   the numbers agree even before the flush runs.
                 from SERVICE_INTERNAL.analytics_buffer import buffer_story_view
-                from SERVICE_INTERNAL.traffic import classify_request_source
-
-                source = classify_request_source(
-                    request, getattr(author_profile, "full_name", "") or ""
-                )
                 buffer_story_view(
                     blog_id=blog.pk,
                     user_id=request.user.pk if request.user.is_authenticated else None,
-                    source=source,
                 )
 
                 alert_interval = getattr(settings, "STORY_VIEWS_ALERT_INTERVAL", 10)

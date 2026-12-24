@@ -1,54 +1,40 @@
-"""Author-facing analytics, scoped to one author and one time range.
-
-Everything shown here is real data from the existing models plus the events
-still waiting in the analytics cache. Nothing from the admin's global analytics
-is leaked: every queryset is filtered to the selected author before it is
-counted, ranked or rendered.
-"""
+"""Author-facing publishing and readership analytics."""
 
 from __future__ import annotations
 
 import math
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 
-from django.db.models import Count, Max
-from django.urls import reverse
+from django.db.models import Count
+from django.db.models.functions import TruncDate, TruncWeek
 from django.utils import timezone
 
+from AUTHENTICATION.models import Auth
 from BLOG.models import Blog, BlogLike, Comment, StoryView
 from HOME.models import Bookmark, ReadingHistory
 from SERVICE_INTERNAL.analytics_buffer import pending_story_views
-from SERVICE_INTERNAL.permissions import staff_only
-from SERVICE_INTERNAL.traffic import (
-    SOURCE_GOOGLE_NAME,
-    SOURCE_GOOGLE_NAME_ABUREPORT,
-    SOURCE_ORDER,
-    SOURCE_OTHER,
-    source_label,
-    tag_internal_url,
-)
 from STAFF.models import StaffProfile
 
 RANGE_DAYS = {"7": 7, "30": 30, "90": 90}
 DEFAULT_RANGE = "30"
+BUCKETS = {"daily", "weekly"}
+RANGE_OPTIONS = (("7", "7 days"), ("30", "30 days"), ("90", "90 days"))
+BUCKET_OPTIONS = (("daily", "Daily"), ("weekly", "Weekly"))
 
 
 def normalize_range(value):
     return value if value in RANGE_DAYS else DEFAULT_RANGE
 
 
-def _source_key(value):
-    """Keep the breakdown totals honest: an unknown or retired key is Other."""
-    key = (value or "").strip().lower()
-    return key if key in SOURCE_ORDER else SOURCE_OTHER
+def normalize_bucket(value):
+    return value if value in BUCKETS else "daily"
 
 
 def author_pool():
-    """Active authors with a staff profile, newest story as a tie-breaker."""
-    from AUTHENTICATION.models import Auth
+    """Active staff authors who can appear in author rankings."""
     from django.db.models import Q
 
-    authors = (
+    return list(
         Auth.objects.filter(
             is_active=True,
             deleted_at__isnull=True,
@@ -58,7 +44,6 @@ def author_pool():
         .select_related("staffprofile")
         .distinct()
     )
-    return list(authors)
 
 
 def author_name(auth):
@@ -71,114 +56,188 @@ def author_name(auth):
     return local or "Author"
 
 
-def _pending_by_blog(cutoff_timestamp, blog_ids):
-    rows = {}
+def _pending_in_range(cutoff_timestamp, end_timestamp):
     for row in pending_story_views():
-        blog_id = row.get("blog_id")
-        if blog_id not in blog_ids:
+        if not isinstance(row, dict):
             continue
         try:
+            blog_id = int(row.get("blog_id"))
             occurred_at = float(row.get("occurred_at") or 0)
         except (TypeError, ValueError):
             continue
-        if occurred_at < cutoff_timestamp:
-            continue
-        rows.setdefault(blog_id, []).append(row)
-    return rows
+        if cutoff_timestamp <= occurred_at <= end_timestamp:
+            yield blog_id, occurred_at
 
 
-def _newest_sort_value(newest):
-    return newest.timestamp() if newest else 0
+def _bucket_start(value, bucket_key):
+    if isinstance(value, datetime):
+        moment = timezone.localtime(value) if timezone.is_aware(value) else value
+        day = moment.date()
+    elif isinstance(value, date):
+        day = value
+    else:
+        return None
+    if bucket_key == "weekly":
+        day -= timedelta(days=day.weekday())
+    return day
 
 
-def build_author_analytics(target, range_key=DEFAULT_RANGE):
-    """Return the full context payload for one author's analytics panel."""
+def _bucket_dates(start, end, bucket_key):
+    if bucket_key == "weekly":
+        start -= timedelta(days=start.weekday())
+        end -= timedelta(days=end.weekday())
+        step = timedelta(days=7)
+    else:
+        step = timedelta(days=1)
+    count = (end - start).days // step.days + 1
+    return [start + step * index for index in range(count)]
+
+
+def _grouped_buckets(queryset, field, bucket_key):
+    truncation = TruncWeek if bucket_key == "weekly" else TruncDate
+    rows = (
+        queryset.order_by()
+        .annotate(
+            bucket=truncation(field, tzinfo=timezone.get_current_timezone())
+        )
+        .values("bucket")
+        .annotate(total=Count("pk"))
+    )
+    return {
+        _bucket_start(row["bucket"], bucket_key): row["total"]
+        for row in rows
+        if row["bucket"] is not None
+    }
+
+
+def build_author_analytics(target, range_key=DEFAULT_RANGE, bucket_key="daily"):
+    """Build one author's range-filtered rankings, category performance and trends."""
     range_key = normalize_range(range_key)
-    days = RANGE_DAYS[range_key]
-    cutoff = timezone.now() - timedelta(days=days)
+    bucket_key = normalize_bucket(bucket_key)
+    now = timezone.now()
+    today = timezone.localdate(now)
+    chart_start = today - timedelta(days=RANGE_DAYS[range_key] - 1)
+    cutoff = timezone.make_aware(
+        datetime.combine(chart_start, datetime.min.time()),
+        timezone.get_current_timezone(),
+    )
+    cutoff_timestamp = cutoff.timestamp()
+    end_timestamp = now.timestamp()
     name = author_name(target)
 
     pool = author_pool()
     pool_ids = [row.pk for row in pool]
-    stories = list(
-        Blog.objects.filter(author_id__in=pool_ids)
-        .values_list("id", "author_id", "date_created")
-    )
-    blog_author = {story_id: author_id for story_id, author_id, _created in stories}
-    newest_by_author = {}
-    for _story_id, author_id, created in stories:
-        if created and (_newest_sort_value(created) > _newest_sort_value(newest_by_author.get(author_id))):
-            newest_by_author[author_id] = created
+    category_metrics = {}
 
-    pending = _pending_by_blog(cutoff.timestamp(), set(blog_author))
+    def category_entry(category, author_id):
+        by_author = category_metrics.setdefault(category or "Uncategorized", {})
+        return by_author.setdefault(author_id, {"stories": 0, "views": 0})
 
-    story_counts = dict(
-        Blog.objects.filter(author_id__in=pool_ids, date_created__gte=cutoff)
-        .values("author_id")
-        .annotate(total=Count("id"))
-        .values_list("author_id", "total")
-    )
-    view_counts = dict(
-        StoryView.objects.filter(blog__author_id__in=pool_ids, created_at__gte=cutoff)
-        .values("blog__author_id")
-        .annotate(total=Count("id"))
-        .values_list("blog__author_id", "total")
-    )
-    for blog_id, rows in pending.items():
-        author_id = blog_author.get(blog_id)
-        if author_id is not None:
-            view_counts[author_id] = view_counts.get(author_id, 0) + len(rows)
+    for row in (
+        Blog.objects.filter(
+            author_id__in=pool_ids,
+            date_created__gte=cutoff,
+            date_created__lte=now,
+        )
+        .order_by()
+        .values("author_id", "category")
+        .annotate(total=Count("pk"))
+    ):
+        category_entry(row["category"], row["author_id"])["stories"] = row["total"]
+
+    for row in (
+        StoryView.objects.filter(
+            blog__author_id__in=pool_ids,
+            created_at__gte=cutoff,
+            created_at__lte=now,
+        )
+        .order_by()
+        .values("blog__author_id", "blog__category")
+        .annotate(total=Count("pk"))
+    ):
+        category_entry(row["blog__category"], row["blog__author_id"])["views"] = row["total"]
+
+    pending = list(_pending_in_range(cutoff_timestamp, end_timestamp))
+    pending_blog_ids = {blog_id for blog_id, _occurred_at in pending}
+    blog_owners = {
+        blog_id: (author_id, category or "Uncategorized")
+        for blog_id, author_id, category in Blog.objects.filter(
+            pk__in=pending_blog_ids,
+            author_id__in=pool_ids,
+        ).values_list("pk", "author_id", "category")
+    }
+    for blog_id, occurred_at in pending:
+        owner = blog_owners.get(blog_id)
+        if owner is None:
+            continue
+        author_id, category = owner
+        category_entry(category, author_id)["views"] += 1
 
     read_counts = dict(
-        ReadingHistory.objects.filter(user_id__in=pool_ids, read_at__gte=cutoff)
+        ReadingHistory.objects.filter(
+            user_id__in=pool_ids,
+            read_at__gte=cutoff,
+            read_at__lte=now,
+        )
+        .order_by()
         .values("user_id")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("pk"))
         .values_list("user_id", "total")
     )
 
     stats = {}
-    for auth in pool:
-        stats[auth.pk] = {
-            "stories": story_counts.get(auth.pk, 0),
-            "views": view_counts.get(auth.pk, 0),
-            "reads": read_counts.get(auth.pk, 0),
-            "newest": _newest_sort_value(newest_by_author.get(auth.pk)),
+    for author in pool:
+        author_categories = [
+            values.get(author.pk, {})
+            for values in category_metrics.values()
+        ]
+        stats[author.pk] = {
+            "stories": sum(row.get("stories", 0) for row in author_categories),
+            "views": sum(row.get("views", 0) for row in author_categories),
+            "reads": read_counts.get(author.pk, 0),
         }
 
-    def ranked(key):
+    def ranked(metric):
         ordered = sorted(
             pool,
-            key=lambda row: (
-                -stats[row.pk][key],
-                -stats[row.pk]["views"],
-                -stats[row.pk]["stories"],
-                -stats[row.pk]["newest"],
+            key=lambda author: (
+                -stats[author.pk][metric],
+                -stats[author.pk]["views"],
+                -stats[author.pk]["stories"],
+                author.pk,
             ),
         )
-        return {row.pk: index for index, row in enumerate(ordered, start=1)}, ordered
+        return {author.pk: index for index, author in enumerate(ordered, start=1)}
 
-    story_rank, _story_order = ranked("stories")
-    view_rank, _view_order = ranked("views")
-    read_rank, _read_order = ranked("reads")
-
+    story_rank = ranked("stories")
+    view_rank = ranked("views")
+    read_rank = ranked("reads")
     overall_rows = sorted(
         pool,
-        key=lambda row: (
-            math.floor((story_rank[row.pk] + view_rank[row.pk] + read_rank[row.pk]) / 3 + 0.5),
-            view_rank[row.pk],
-            story_rank[row.pk],
-            -stats[row.pk]["newest"],
+        key=lambda author: (
+            math.floor(
+                (
+                    story_rank[author.pk]
+                    + view_rank[author.pk]
+                    + read_rank[author.pk]
+                )
+                / 3
+                + 0.5
+            ),
+            view_rank[author.pk],
+            story_rank[author.pk],
+            author.pk,
         ),
     )
-    overall_rank = {row.pk: index for index, row in enumerate(overall_rows, start=1)}
+    overall_rank = {
+        author.pk: index for index, author in enumerate(overall_rows, start=1)
+    }
 
     def rank_card(label, positions, metric):
-        position = positions.get(target.pk, len(pool) or 1)
         return {
             "label": label,
-            "position": position,
+            "position": positions.get(target.pk, len(pool) or 1),
             "total": len(pool),
-            "metric": metric,
             "value": stats.get(target.pk, {}).get(metric, 0),
         }
 
@@ -187,115 +246,154 @@ def build_author_analytics(target, range_key=DEFAULT_RANGE):
         rank_card("Views received", view_rank, "views"),
         rank_card("Stories read", read_rank, "reads"),
     ]
-    overall_position = overall_rank.get(target.pk, len(pool) or 1)
     mean_position = (
         story_rank.get(target.pk, len(pool))
         + view_rank.get(target.pk, len(pool))
         + read_rank.get(target.pk, len(pool))
     ) / 3
     overall = {
-        "position": overall_position,
+        "position": overall_rank.get(target.pk, len(pool) or 1),
         "total": len(pool),
-        #   Show the same rounded integer used to order the overall card.
         "average": math.floor(mean_position + 0.5),
     }
 
-    #   Source breakdown for the selected author only: database rows plus the
-    #   pending cache rows, both limited to the selected time range.
-    source_counts = {key: 0 for key in SOURCE_ORDER}
-    db_sources = (
-        StoryView.objects.filter(blog__author=target, created_at__gte=cutoff)
-        .values("source")
-        .annotate(total=Count("id"))
-        .values_list("source", "total")
-    )
-    for source, total in db_sources:
-        key = _source_key(source)
-        source_counts[key] = source_counts.get(key, 0) + total
+    category_rows = []
+    for category, by_author in category_metrics.items():
+        target_metrics = by_author.get(target.pk, {"stories": 0, "views": 0})
+        if not target_metrics["stories"] and not target_metrics["views"]:
+            continue
 
-    target_blog_ids = set(
-        Blog.objects.filter(author=target).values_list("id", flat=True)
-    )
-    for blog_id, rows in pending.items():
-        if blog_id in target_blog_ids:
-            for row in rows:
-                key = _source_key(row.get("source"))
-                source_counts[key] = source_counts.get(key, 0) + 1
+        def category_order(metric):
+            return sorted(
+                pool,
+                key=lambda author: (
+                    -by_author.get(author.pk, {}).get(metric, 0),
+                    -by_author.get(
+                        author.pk,
+                        {"stories": 0, "views": 0},
+                    ).get("views" if metric == "stories" else "stories", 0),
+                    author.pk,
+                ),
+            )
 
-    source_rows = []
-    highest = max(source_counts.values()) or 1
-    for key in SOURCE_ORDER:
-        count = source_counts.get(key, 0)
-        source_rows.append(
+        story_order = category_order("stories")
+        view_order = category_order("views")
+        category_rows.append(
+            {
+                "category": category,
+                "stories": target_metrics["stories"],
+                "story_rank": next(
+                    (index for index, author in enumerate(story_order, 1) if author.pk == target.pk),
+                    len(pool) or 1,
+                ),
+                "views": target_metrics["views"],
+                "view_rank": next(
+                    (index for index, author in enumerate(view_order, 1) if author.pk == target.pk),
+                    len(pool) or 1,
+                ),
+                "rank_total": len(pool),
+            }
+        )
+    category_rows.sort(key=lambda row: (-row["stories"], -row["views"], row["category"]))
+    top_category = (
+        {
+            "name": category_rows[0]["category"],
+            "stories": category_rows[0]["stories"],
+        }
+        if category_rows
+        else None
+    )
+
+    bucket_dates = _bucket_dates(chart_start, today, bucket_key)
+    chart_counts = {
+        "stories": {
+            key: value
+            for key, value in _grouped_buckets(
+                Blog.objects.filter(
+                    author=target,
+                    date_created__gte=cutoff,
+                    date_created__lte=now,
+                ),
+                "date_created",
+                bucket_key,
+            ).items()
+        },
+        "views": _grouped_buckets(
+            StoryView.objects.filter(
+                blog__author=target,
+                created_at__gte=cutoff,
+                created_at__lte=now,
+            ),
+            "created_at",
+            bucket_key,
+        ),
+    }
+    for blog_id, occurred_at in pending:
+        owner = blog_owners.get(blog_id)
+        if owner is None or owner[0] != target.pk:
+            continue
+        moment = datetime.fromtimestamp(occurred_at, tz=dt_timezone.utc)
+        bucket = _bucket_start(moment, bucket_key)
+        if bucket is not None:
+            chart_counts["views"][bucket] = chart_counts["views"].get(bucket, 0) + 1
+
+    trend = {
+        "labels": [f"{day:%b} {day.day}" for day in bucket_dates],
+        "series": [
             {
                 "key": key,
-                "label": source_label(key, name),
-                "count": count,
-                "width": round(count / highest * 100),
+                "label": label,
+                "values": [chart_counts[key].get(day, 0) for day in bucket_dates],
             }
-        )
-
-    google_rows = [
-        row for row in source_rows if row["key"] in (SOURCE_GOOGLE_NAME, SOURCE_GOOGLE_NAME_ABUREPORT)
+            for key, label in (
+                ("views", "Views"),
+                ("stories", "Stories published"),
+            )
+        ],
+    }
+    trend_rows = [
+        {
+            "label": label,
+            "views": chart_counts["views"].get(day, 0),
+            "stories": chart_counts["stories"].get(day, 0),
+        }
+        for label, day in zip(trend["labels"], bucket_dates)
     ]
-
-    target_stories = list(
-        Blog.objects.filter(author=target, date_created__gte=cutoff)
-        .order_by("-date_created", "-pk")
-        .values("id", "heading", "slug", "date_created", "views", "likes")
-    )
-    story_ids = [row["id"] for row in target_stories]
-    views_by_story = dict(
-        StoryView.objects.filter(blog_id__in=story_ids, created_at__gte=cutoff)
-        .values("blog_id")
-        .annotate(total=Count("id"))
-        .values_list("blog_id", "total")
-    )
-    likes_by_story = dict(
-        BlogLike.objects.filter(blog_id__in=story_ids, created_at__gte=cutoff)
-        .values("blog_id")
-        .annotate(total=Count("id"))
-        .values_list("blog_id", "total")
-    )
-    comments_by_story = dict(
-        Comment.objects.filter(blog_id__in=story_ids, date_created__gte=cutoff)
-        .values("blog_id")
-        .annotate(total=Count("id"))
-        .values_list("blog_id", "total")
-    )
-    story_table = []
-    for row in target_stories:
-        story_table.append(
-            {
-                "id": row["id"],
-                "heading": row["heading"],
-                "slug": row["slug"],
-                "url": tag_internal_url(reverse("blog:story_detail", args=[row["slug"]])),
-                "date": row["date_created"],
-                "views": len(pending.get(row["id"], [])) + views_by_story.get(row["id"], 0),
-                "likes": likes_by_story.get(row["id"], 0),
-                "comments": comments_by_story.get(row["id"], 0),
-            }
-        )
 
     kpis = {
         "stories": stats.get(target.pk, {}).get("stories", 0),
         "views": stats.get(target.pk, {}).get("views", 0),
-        "likes": BlogLike.objects.filter(blog__author=target, created_at__gte=cutoff).count(),
-        "comments": Comment.objects.filter(blog__author=target, date_created__gte=cutoff).count(),
-        "bookmarks": Bookmark.objects.filter(blog__author=target, created_at__gte=cutoff).count(),
+        "likes": BlogLike.objects.filter(
+            blog__author=target,
+            created_at__gte=cutoff,
+            created_at__lte=now,
+        ).count(),
+        "comments": Comment.objects.filter(
+            blog__author=target,
+            date_created__gte=cutoff,
+            date_created__lte=now,
+        ).count(),
+        "bookmarks": Bookmark.objects.filter(
+            blog__author=target,
+            created_at__gte=cutoff,
+            created_at__lte=now,
+        ).count(),
         "reads": stats.get(target.pk, {}).get("reads", 0),
     }
 
     return {
         "range_key": range_key,
+        "range_options": RANGE_OPTIONS,
+        "bucket_key": bucket_key,
+        "bucket_options": BUCKET_OPTIONS,
         "author": target,
         "author_name": name,
         "kpis": kpis,
-        "story_table": story_table,
         "ranks": ranks,
         "overall": overall,
-        "source_rows": source_rows,
-        "google_rows": google_rows,
+        "category_rows": category_rows,
+        "top_category": top_category,
+        "trend": trend,
+        "trend_rows": trend_rows,
         "has_author_profile": StaffProfile.objects.filter(auth=target).exists(),
     }

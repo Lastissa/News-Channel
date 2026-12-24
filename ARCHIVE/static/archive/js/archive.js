@@ -1162,6 +1162,7 @@
     xhr.open("POST", endpoint, true);
     xhr.setRequestHeader("X-CSRFToken", getCookie("csrftoken"));
     xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    xhr.setRequestHeader("Accept", "application/json");
 
     xhr.upload.addEventListener("progress", function (progressEvent) {
       if (progressFill && progressEvent.lengthComputable) {
@@ -1170,21 +1171,37 @@
     });
 
     xhr.addEventListener("load", function () {
-      var payload = {};
-      try { payload = JSON.parse(xhr.responseText || "{}") || {}; } catch (e) { /* non JSON body, fall back below */ }
-      var ok = xhr.status >= 200 && xhr.status < 300;
+      var contentType = xhr.getResponseHeader("Content-Type") || "";
+      var payload = null;
+      var valid = /(?:^|\/|\+)json\b/i.test(contentType);
+      if (valid) {
+        try {
+          payload = JSON.parse(xhr.responseText);
+          valid = !!payload && typeof payload === "object" && !Array.isArray(payload);
+        } catch (e) {
+          valid = false;
+        }
+      }
+      var expectedUrl = new URL(endpoint, window.location.href);
+      var responseUrl = xhr.responseURL ? new URL(xhr.responseURL, window.location.href) : expectedUrl;
+      var redirected = responseUrl.origin !== expectedUrl.origin || responseUrl.pathname !== expectedUrl.pathname;
+      var ok = xhr.status >= 200 && xhr.status < 300 && valid && !redirected && payload.valid === true;
 
       finishSubmit();
 
       if (!ok) {
-        var message = payload.detail || "Could not upload.";
+        var message = payload && payload.detail
+          ? payload.detail
+          : (redirected
+              ? "The request was redirected instead of returning upload data. Refresh and try again."
+              : "The server returned an invalid upload response. Please try again.");
         if (errorNode) { errorNode.textContent = message; errorNode.hidden = false; }
         else toast(message, "error");
         return;
       }
 
       closeModal();
-      toast(payload.detail || "Added to the archive.");
+      toast(payload.detail);
 
       /* Refresh the grid back to page 1 so the new item shows up at the
          top, the same way the rest of the archive pager swaps. */

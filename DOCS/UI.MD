@@ -82,12 +82,22 @@ Template `HOME/templates/HOME/profile.html`, styles `HOME/static/home/css/profil
 - What is sent is the framed square, cut in the browser to a 512 x 512 JPEG, so the file is small and is exactly what the preview showed.
 - Each account owns one avatar asset in Cloudinary (`abureport/avatars/user_<id>`). A new upload overwrites it and never adds another image (see `SERVICE_INTERNAL/images.py`).
 
-### AUTHOR ANALYTICS TAB (`/profile/analytics/`)
-Templates `HOME/templates/HOME/profile.html`, `HOME/templates/HOME/profile_analytics.html` and `HOME/templates/HOME/partials/profile_analytics_panel.html`, styles `HOME/static/home/css/profile-analytics.css`, script `HOME/static/home/js/profile-analytics.js`, data builder `HOME/author_analytics.py`.
-- The green **View analytics** button sits first in the profile jump links. It uses `--brand` for its border and glow, keeps the toolbar and jump links in place, and fetches the panel only on the first open. Later clicks jump to the panel already on the page. Returning to the profile restores the lazy fetch for the next visit.
-- HTMX swaps `#profile-content` when the header says `HX-Request: true`; a direct URL renders a complete page. `hx-push-url` keeps the browser Back button working across the panel, ranges and the profile.
-- The panel shows six KPI tiles, a sortable own-story table, three rank cards, an overall position, a source breakdown and two Google name rows. 7, 30 and 90 days filter all of them. Admin users get an author dropdown whose value is kept only in the session.
-- Source labels come from `SERVICE_INTERNAL/traffic.py`. The screen states that Referer is the primary signal and UTM is the fallback. Every displayed count comes from real engagement rows plus pending cache rows. There is no chart and no invented sample data.
+### AUTHOR ANALYTICS IN STUDIO (`/studio/`)
+Templates `HOME/templates/HOME/author_studio.html` and `HOME/templates/HOME/partials/profile_analytics_panel.html`, styles `HOME/static/home/css/author-studio.css` and `HOME/static/home/css/profile-analytics.css`, scripts `HOME/static/home/js/author-studio.js` and `HOME/static/home/js/profile-analytics.js`, data builder `HOME/author_analytics.py`.
+- Studio has Overview and Analytics tabs. Analytics loads on first open; its content-shaped skeleton previews the header, filters, KPI rows, rankings, chart and category list while preserving the panel's space. HTMX updates only `#studio-analytics-panel`. Range and author filters do not replace the page or change browser history. Direct links server-render the selected tab.
+- `/profile/analytics/` remains a compatibility redirect to the Analytics tab in Studio.
+- The panel shows six KPIs, three author rankings, an overall position, category story/view rankings, the most-used category, and a daily or weekly progress chart. 7, 30 and 90 days filter the activity. Admin users get an author dropdown whose value is kept only in the session.
+- Every displayed count comes from engagement records plus still-pending cached story views. Author analytics do not collect or display traffic sources.
+
+### AUTHOR STUDIO (`/studio/`)
+Template `HOME/templates/HOME/author_studio.html`, styles `HOME/static/home/css/author-studio.css`, script `HOME/static/home/js/author-studio.js`, views `HOME.views.AuthorStudioView` and `HOME.views.StudioAnalyticsView`.
+- A separate staff-only workspace; `/profile/` remains the shared account and reader profile.
+- Shows the signed-in author's published-story count, all-time story views, saved-draft count, a link to manage published stories, and three recently updated drafts. It does not query a per-story list for the dashboard.
+- Every story and draft query is scoped to the signed-in author. The mobile-first overview uses compact metrics and lists; analytics live in the second tab rather than adding another long stack of dashboard cards.
+- The initial dashboard has no editorial review queue. The future editorial workflow can add submissions and review actions here without changing the reader profile.
+
+### PROJECT-WIDE ASYNC VIEWPORT STABILITY
+- Shared `HOME/static/home/js/app.js` anchors the viewport when HTMX swaps in-page content, including tabs, filters, and pagination. Full-page links retain normal browser navigation behavior.
 
 ### EDITOR PREVIEW AND CLEAR CONTROLS (`/add-news/`, `/profile/stories/<id>/edit/`)
 Templates `HOME/templates/HOME/add_news.html` and `HOME/templates/HOME/edit_news.html`; scripts `HOME/static/home/js/add-news-editor.js`, `HOME/static/home/js/edit-news-editor.js` and `HOME/static/home/js/editor-clear-writeup.js`; styles `HOME/static/home/css/add-news.css` and `blog/css/story-detail.css`.

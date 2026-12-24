@@ -155,22 +155,44 @@
         setSubmitBusy(true);
         fetch(form.action, {
           method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
           credentials: 'same-origin',
           body: new FormData(form),
         })
           .then(function (response) {
-            return response.text().then(function (text) { return { ok: response.ok, text: text }; });
+            return response.text().then(function (text) {
+              var contentType = response.headers.get('Content-Type') || '';
+              var payload = null;
+              var valid = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+              if (valid) {
+                try {
+                  payload = JSON.parse(text);
+                  valid = !!payload && typeof payload === 'object' && !Array.isArray(payload);
+                } catch (e) {
+                  valid = false;
+                }
+              }
+              if (valid && response.ok &&
+                  (typeof payload.redirect_to !== 'string' || !payload.redirect_to)) valid = false;
+              return { ok: response.ok && valid, valid: valid, payload: payload };
+            });
           })
           .then(function (result) {
-            var payload = {};
-            try { payload = JSON.parse(result.text || '{}') || {}; } catch (e) { /* non JSON body */ }
+            if (!result.valid) {
+              setSubmitBusy(false);
+              showAuthToast('The server returned an invalid response. Refresh the page and try again.', 'error');
+              return;
+            }
+            var payload = result.payload;
             showAuthToast(payload.detail || (result.ok ? 'Account created.' : 'Could not create the account.'), result.ok ? 'success' : 'error');
             if (!result.ok) {
               setSubmitBusy(false);
               return;
             }
-            window.setTimeout(function () { window.location.assign(payload.redirect_to || '/'); }, 600);
+            window.setTimeout(function () { window.location.assign(payload.redirect_to); }, 600);
           })
           .catch(function () {
             setSubmitBusy(false);

@@ -2403,7 +2403,11 @@
 
       method: "POST",
 
-      headers: { "X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest" },
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json",
+      },
 
       credentials: "same-origin",
 
@@ -2412,26 +2416,34 @@
     })
 
       .then(function (response) {
-
-        var contentType = response.headers.get("Content-Type") || "";
-
         return response.text().then(function (text) {
-
-          return { ok: response.ok, status: response.status, text: text, isJson: contentType.indexOf("application/json") !== -1 };
-
+          var contentType = response.headers.get("Content-Type") || "";
+          var payload = null;
+          var isJson = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+          if (isJson) {
+            try {
+              payload = JSON.parse(text);
+              isJson = !!payload && typeof payload === "object" && !Array.isArray(payload);
+            } catch (e) {
+              isJson = false;
+            }
+          }
+          if (!isJson) {
+            payload = { detail: "The server returned an invalid response. Please refresh and try again." };
+          }
+          return {
+            ok: response.ok && isJson,
+            status: response.status,
+            text: isJson ? text : JSON.stringify(payload),
+            isJson: isJson,
+            redirected: response.redirected,
+            payload: payload,
+          };
         });
-
       })
-
       .then(function (result) {
-
         setPublishPending(false);
-
-        var payload = {};
-
-        try { payload = JSON.parse(result.text || "{}") || {}; } catch (e) { /* ignore */ }
-
-
+        var payload = result.payload;
 
         /* The session can expire while the editor sits open. The server now
 
@@ -2443,7 +2455,11 @@
 
            published story either. */
 
-        if (result.status === 401 || result.status === 403 || result.status === 419 || (result.ok && !result.isJson)) {
+        if (result.redirected || !result.isJson) {
+          toast(extractDetail(result.text, "The server returned an invalid response. Please refresh and try again."), "error");
+          return;
+        }
+        if (result.status === 401 || result.status === 403 || result.status === 419) {
 
           toast(extractDetail(result.text, "Your session has expired. Refresh the page and sign in again to publish."), "error");
 
@@ -3255,13 +3271,37 @@
 
     options = options || {};
 
-    var headers = { "X-Requested-With": "XMLHttpRequest", "X-CSRFToken": csrf() };
+    var headers = {
+      "X-Requested-With": "XMLHttpRequest",
+      "X-CSRFToken": csrf(),
+      "Accept": "application/json",
+    };
 
     return fetch(url, { method: options.method || "GET", headers: headers, body: options.body, credentials: "same-origin" })
 
       .then(function (r) {
 
-        return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, json: j }; });
+        return r.text().then(function (text) {
+          var contentType = r.headers.get("Content-Type") || "";
+          var payload = null;
+          var valid = !r.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+          if (valid) {
+            try {
+              payload = JSON.parse(text);
+              valid = !!payload && typeof payload === "object" && !Array.isArray(payload);
+            } catch (e) {
+              valid = false;
+            }
+          }
+          if (!valid) {
+            payload = {
+              detail: r.redirected
+                ? "The request was redirected instead of returning data. Refresh and try again."
+                : "The server returned an invalid response. Please try again.",
+            };
+          }
+          return { ok: r.ok && valid, json: payload };
+        });
 
       });
 

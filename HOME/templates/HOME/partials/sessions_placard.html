@@ -107,16 +107,37 @@
         credentials: "same-origin",
         headers: {
           "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json",
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
         },
         body: body.toString(),
       })
         .then(function (response) {
-          return response.json().then(function (data) {
-            return { ok: response.ok, data: data || {} };
+          return response.text().then(function (text) {
+            var contentType = response.headers.get("Content-Type") || "";
+            var data = null;
+            var valid = !response.redirected && /(?:^|\/|\+)json\b/i.test(contentType);
+            if (valid) {
+              try {
+                data = JSON.parse(text);
+                valid = !!data && typeof data === "object" &&
+                  !Array.isArray(data) && typeof data.detail === "string";
+              } catch (e) {
+                valid = false;
+              }
+            }
+            return { ok: response.ok && valid, valid: valid, data: data };
           });
         })
         .then(function (result) {
+          if (!result.valid) {
+            btn.disabled = false;
+            if (errorBox) {
+              errorBox.hidden = false;
+              errorBox.textContent = "The server returned an invalid response. Refresh the page and try again.";
+            }
+            return;
+          }
           if (result.ok && result.data.redirect_to) {
             window.location.href = result.data.redirect_to;
             return;
