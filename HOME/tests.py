@@ -361,6 +361,15 @@ class AddNewsValidationTests(QuietTestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(Blog.objects.get(author=self.author).content, content)
 
+    def test_about_and_follow_phrases_do_not_block_publishing(self, _ping):
+        heading = "About us: university announces a new student transport schedule"
+        content = f"{PUBLISHABLE_BODY}\n\nAbout me and follow me for more updates."
+
+        response = self.post_story(heading, content)
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Blog.objects.get(author=self.author).content, content)
+
     def test_add_page_shows_the_table_of_contents_picker_off_by_default(self, _ping):
         response = self.client.get(self.url)
 
@@ -1517,6 +1526,16 @@ class EditNewsViewTests(QuietTestCase):
         self.assertEqual(self.blog.content, "Brand new content.")
         self.assertIsNotNone(self.blog.last_edited)
         self.assertGreater(self.blog.last_updated, before)
+
+    def test_about_and_follow_phrases_do_not_block_editing(self, _ping):
+        content = "About us, about me, and follow me for updates."
+
+        response = self.post(content=content)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["changed"])
+        self.blog.refresh_from_db()
+        self.assertEqual(self.blog.content, content)
 
     def test_a_content_edit_within_five_minutes_is_saved_without_moving_the_clocks(self, _ping):
         #   A typo fixed right after publishing is the story being finished, not

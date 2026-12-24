@@ -99,7 +99,7 @@ from SERVICE_INTERNAL.analytics_buffer import (
 from SERVICE_INTERNAL.indexnow import ping_indexnow
 from SERVICE_INTERNAL.permissions import admin_only, staff_only
 from SERVICE_INTERNAL.sessions import drop_sessions_for, drop_single_session, describe_device, live_sessions_for
-from SERVICE_INTERNAL.story_validation import first_error_message, forbidden_phrase_error, validate_story
+from SERVICE_INTERNAL.story_validation import first_error_message, validate_story
 from SERVICE_INTERNAL.traffic import tag_internal_url
 from STAFF.models import GENDER_CHOICES, AuthorFollow, FollowRelationship, StaffProfile, StoryDraft
 from STAFF.view_counters import record_personalized_visit
@@ -2028,16 +2028,6 @@ class EditNewsView(View):
             return _response({"detail": "The story content cannot be empty."}, status=400)
         if len(image_info) > Blog._meta.get_field("image_info").max_length:
             return _response({"detail": "The image description is limited to 100 characters."}, status=400)
-
-        #   NO "ABOUT US" / "ABOUT ME" / "FOLLOW ME" (same rule Add News enforces).
-        #   Only this one rule runs on an edit, so an older story is never held
-        #   back by the newer length or similarity rules.
-        forbidden = forbidden_phrase_error(blog.heading, content)
-        if forbidden:
-            return _response(
-                {"detail": forbidden["message"], "errors": [forbidden], "warnings": [], "blocked": True},
-                status=400,
-            )
 
         new_image_url = blog.image_1
         new_public_id = blog.image_public_id
