@@ -2,6 +2,7 @@
 {% load static %}
 {% load archive_extras home_extras %}
 
+{% block show_Wrap%} {% endblock show_Wrap %}
 {% block title %}{% if query %}Search: {{ query|truncatechars:50 }} | {{ project_name }}{% else %}Search | {{ project_name }}{% endif %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="index, follow">{% endblock %}
@@ -78,7 +79,7 @@
     <div class="hero-empty" id="search-spotlight">
       <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Discover stories{% endif %}</p>
       <h2 class="hero-headline hero-headline-empty">{% if query %}{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}result{% else %}results{% endif %} found{% else %}Search {{ project_name }}{% endif %}</h2>
-      <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">{% if query %}Use filters above to switch between headline only, full search, and newest/oldest.{% else %}Type a keyword to find the stories that matter to you.{% endif %}</p>
+      <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">{% if query %}Scroll Down To View Searches. Use filters above to switch between headline only, full search(headline + content), and newest/oldest.{% else %}Type a keyword to search for stories.{% endif %}</p>
     </div>
   </section>
 

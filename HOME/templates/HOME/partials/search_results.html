@@ -3,7 +3,7 @@
     {% include "HOME/partials/_story_card.html" with post=post %}
   {% empty %}
     <p class="empty-state">
-      {% if query %}No results match &ldquo;{{ query }}&rdquo; for this filter. Try a different keyword or filter.
+      {% if query %}No results match &ldquo;{{ query }}&rdquo; under selected filter. Try a different keyword or filter.
       {% else %}Type a keyword above to search stories.{% endif %}
     </p>
   {% endfor %}
