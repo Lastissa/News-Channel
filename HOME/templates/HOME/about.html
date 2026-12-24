@@ -34,24 +34,16 @@
 {% static 'home_no_bg.svg' as story_placeholder %}
 <main class="about-page">
   <header class="about-masthead">
-    <p class="about-eyebrow">{{ project_name }}</p>
     <h1 class="about-title">About Us</h1>
   </header>
 
   <div class="about-layout">
     <div class="about-prose">
 
-      <p>
-        Easily access the major news of the day with a strong focus on Nigeria and Africa as we cover lots of genres, some of which includes nigeria education, scholarships, up-to-date university information and more.</p>
-      <p>
-        {{ project_name }} is a general news platform, not limited to one subject. As well as the
-        main stories, we like to highlight positive stories about Nigeria and Africa. We publish
-        throughout the day, and we check information before we publish it and link to the source
-        where we can, so you can verify it yourself.
-      </p>
-      <p>
-        {% if support_email and "@" in support_email %}If you find a mistake, or have a story to share, email <a href="mailto:{{ support_email }}">{{ support_email }}</a> and we will look into it.{% else %}If you find a mistake, or have a story to share, tell us and we will look into it.{% endif %}
-      </p>
+      <p> AbuReport is a Nigerian digital news and information platform founded on 8 September 2026, publish news reports, articles and verified stories to inform, educate and keep readers updated on important developments across Nigeria. </p>
+      <p>{{ project_name }} coverage spans general news, education, university updates, scholarships, competitions, Nigerian history and other important stories. We also highlight positive developments, achievements and stories from Nigeria and Africa.</p>
+      <p>We publish throughout the day, making efforts to verify information before publication and provide links to original sources where available. Readers who identify an error or a story without a source can report it using the report dropdown inside the said article and we will work on it ASAP.</p>
+      <p>{% if support_email and "@" in support_email %}If you find a mistake, or have a story to share, email <a href="mailto:{{ support_email }}">{{ support_email }}</a> and we will look into it.{% else %}If you find a mistake, or have a story to share, tell us and we will look into it.{% endif %}</p>
     </div>
 
     {% if latest_posts %}
