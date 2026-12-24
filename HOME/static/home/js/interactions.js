@@ -2351,7 +2351,6 @@
   /*  ADD STAFF: full page form on its own route, submitted the same AJAX way
       as every other form here so the feedback pattern stays one pattern. */
   var createForm = document.querySelector("[data-staff-create-form]");
-  var createFeedback = document.querySelector("[data-staff-create-feedback]");
 
   if (createForm) {
     createForm.addEventListener("submit", function (event) {
@@ -2365,13 +2364,13 @@
         submitBtn.disabled = true;
         submitBtn.classList.add("is-pending");
       }
-      say(createFeedback, "Creating Account, Please Wait.", false);
 
       fetch(createForm.dataset.endpoint || createForm.action, {
         method: "POST",
         headers: {
           "X-CSRFToken": getCookie("csrftoken"),
           "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json",
         },
         credentials: "same-origin",
         body: new FormData(createForm),
@@ -2387,7 +2386,12 @@
             submitBtn.disabled = false;
             submitBtn.classList.remove("is-pending");
           }
-          say(createFeedback, result.payload.detail || (result.ok ? "Staff account created." : "Could not create the staff account."), !result.ok);
+          if (typeof window.bottomtoast === "function") {
+            window.bottomtoast(
+              result.payload.detail || (result.ok ? "Staff account created." : "Could not create the staff account."),
+              result.ok ? "success" : "error"
+            );
+          }
         })
         .catch(function () {
           if (submitBtn) {
@@ -2395,9 +2399,126 @@
             submitBtn.disabled = false;
             submitBtn.classList.remove("is-pending");
           }
-          say(createFeedback, "Connection issue. The staff account was not created.", true);
+          if (typeof window.bottomtoast === "function") {
+            window.bottomtoast("Connection issue. The staff account was not created.", "error");
+          }
         });
     });
+  }
+
+  var convertCard = document.querySelector("[data-staff-convert-card]");
+  if (convertCard) {
+    var searchForm = convertCard.querySelector("[data-staff-convert-search-form]");
+    var convertForm = convertCard.querySelector("[data-staff-convert-form]");
+    var matchLabel = convertCard.querySelector("[data-staff-convert-match]");
+    var confirmedEmail = convertCard.querySelector("[data-staff-convert-confirmed-email]");
+
+    if (searchForm && convertForm && matchLabel && confirmedEmail) {
+      var searchEmail = searchForm.querySelector('input[name="email"]');
+      if (searchEmail) {
+        searchEmail.addEventListener("input", function () {
+          convertForm.hidden = true;
+          confirmedEmail.value = "";
+        });
+      }
+
+      searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        var searchBtn = searchForm.querySelector("[data-staff-convert-search-btn]");
+        if (searchBtn && searchBtn.dataset.pending === "true") return;
+        if (searchBtn) {
+          searchBtn.dataset.pending = "true";
+          searchBtn.disabled = true;
+          searchBtn.classList.add("is-pending");
+        }
+        convertForm.hidden = true;
+        convertForm.reset();
+
+        fetch(convertCard.dataset.searchEndpoint || searchForm.action, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json",
+          },
+          credentials: "same-origin",
+          body: new FormData(searchForm),
+        })
+          .then(readJsonResponse)
+          .then(function (result) {
+            if (!result.ok) {
+              if (typeof window.bottomtoast === "function") {
+                window.bottomtoast(result.payload.detail || "Could not find that user.", "error");
+              }
+              return;
+            }
+            confirmedEmail.value = result.payload.email;
+            matchLabel.textContent = "Found " + result.payload.email + ". Complete the profile details to convert this account.";
+            convertForm.hidden = false;
+            if (typeof window.bottomtoast === "function") {
+              window.bottomtoast(result.payload.detail || "User found.", "success");
+            }
+          })
+          .catch(function () {
+            if (typeof window.bottomtoast === "function") {
+              window.bottomtoast("Connection issue. The user could not be searched.", "error");
+            }
+          })
+          .then(function () {
+            if (searchBtn) {
+              searchBtn.dataset.pending = "false";
+              searchBtn.disabled = false;
+              searchBtn.classList.remove("is-pending");
+            }
+          });
+      });
+
+      convertForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        var convertBtn = convertForm.querySelector("[data-staff-convert-btn]");
+        if (convertBtn && convertBtn.dataset.pending === "true") return;
+        if (convertBtn) {
+          convertBtn.dataset.pending = "true";
+          convertBtn.disabled = true;
+          convertBtn.classList.add("is-pending");
+        }
+
+        fetch(convertCard.dataset.convertEndpoint || convertForm.action, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json",
+          },
+          credentials: "same-origin",
+          body: new FormData(convertForm),
+        })
+          .then(readJsonResponse)
+          .then(function (result) {
+            if (result.ok && result.payload.redirect_to) {
+              window.location.href = result.payload.redirect_to;
+              return;
+            }
+            if (typeof window.bottomtoast === "function") {
+              window.bottomtoast(result.payload.detail || "Could not convert this user to an author.", "error");
+            }
+          })
+          .catch(function () {
+            if (typeof window.bottomtoast === "function") {
+              window.bottomtoast("Connection issue. The user was not converted.", "error");
+            }
+          })
+          .then(function () {
+            if (convertBtn) {
+              convertBtn.dataset.pending = "false";
+              convertBtn.disabled = false;
+              convertBtn.classList.remove("is-pending");
+            }
+          });
+      });
+    }
   }
   /* ---------- newsletter popup: bottom-sheet, scroll-triggered, dismissible ---------- */
   (function () {

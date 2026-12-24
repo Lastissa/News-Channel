@@ -2,6 +2,8 @@
 {% block adsense %}{% endblock %}
 {% load static %}
 
+
+{% block show_wrap %}{% endblock show_wrap %}
 {% block title %}Add staff | {{ project_name }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block content %}
@@ -23,10 +25,6 @@
         <h3>New staff account</h3>
         <span class="panel-tag">Admin Only.</span>
       </div>
-
-      {% if form_error %}
-      <p class="staff-create-error">{{ form_error }}</p>
-      {% endif %}
 
       {% comment %} Role options come from SERVICE_INTERNAL.config.StaffConfig, which
             reads STAFF.models.STAFF_ROLE. Protected roles (Founder) is never
@@ -90,13 +88,73 @@
       <div class="staff-form-actions staff-field-wide">
         <button type="submit" class="profile-action-btn primary" data-staff-create-btn>Create staff account</button>
       </div>
-      <p class="staff-record-feedback staff-field-wide" data-staff-create-feedback role="status" aria-live="polite"></p>
     </form>
+
+    <section class="profile-card staff-convert-card"
+             data-staff-convert-card
+             data-search-endpoint="{% url 'control:staff_convert_search' %}"
+             data-convert-endpoint="{% url 'control:staff_convert' %}">
+      <div class="panel-header">
+        <h3>Convert user -&gt; Author</h3>
+        <span class="panel-tag">Admin Only.</span>
+      </div>
+
+      <form class="staff-convert-search-form" method="post"
+            action="{% url 'control:staff_convert_search' %}" data-staff-convert-search-form>
+        {% csrf_token %}
+        <div class="staff-field staff-field-wide">
+          <label for="staff-convert-email">Existing user email</label>
+          <div class="staff-convert-search-row">
+            <input id="staff-convert-email" type="email" name="email" maxlength="254"
+                   placeholder="user@example.com" autocomplete="email" required>
+            <button type="submit" class="profile-action-btn" data-staff-convert-search-btn>Search user</button>
+          </div>
+        </div>
+      </form>
+
+      <form class="staff-convert-form" method="post" action="{% url 'control:staff_convert' %}"
+            data-staff-convert-form hidden>
+        {% csrf_token %}
+        <p class="staff-convert-match staff-field-wide" data-staff-convert-match></p>
+        <input type="hidden" name="email" data-staff-convert-confirmed-email>
+
+        <div class="staff-field staff-field-wide">
+          <label for="staff-convert-full-name">Full name</label>
+          <input id="staff-convert-full-name" type="text" name="full_name" maxlength="100" required>
+        </div>
+
+        <div class="staff-field">
+          <label for="staff-convert-gender">Gender</label>
+          <select id="staff-convert-gender" name="gender" required>
+            <option value="">Select gender</option>
+            {% for value, label in gender_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="staff-field">
+          <label for="staff-convert-role">Role</label>
+          <select id="staff-convert-role" name="role" required>
+            <option value="">Select role</option>
+            {% for value, label in role_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="staff-form-actions staff-field-wide">
+          <button type="submit" class="profile-action-btn primary" data-staff-convert-btn>
+            Convert user -&gt; Author
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'home/css/profile.css' %}?v=20261107-1">
+<link rel="stylesheet" href="{% static 'home/css/profile.css' %}?v=20261224-staff-convert">
 {% endblock %}

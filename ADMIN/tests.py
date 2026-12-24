@@ -3090,6 +3090,140 @@ class PanelSiteSettingsUpdateTests(TestCase):
 
 
 @override_settings(CACHES=ISOLATED_CACHE)
+class StaffUserConversionTests(TestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.addCleanup(cache.clear)
+        patcher = mock.patch("ADMIN.views.is_rate_limited", return_value=(0, False))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch("AUTHENTICATION.signals._try_send_login_email")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        self.admin = Auth.objects.create_admin(email="staff-conversion-admin@example.com")
+        self.user = Auth.objects.create_user(
+            email="existing-user@example.com",
+            password="ExistingPassword123!",
+        )
+        self.client.force_login(self.admin)
+
+    def search_user(self, email):
+        return self.client.post(
+            reverse("control:staff_convert_search"),
+            {"email": email},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+    def convert_user(self, email=None, **fields):
+        values = {
+            "email": email or self.user.email,
+            "full_name": "Existing User",
+            "gender": "F",
+            "role": "JOURNALIST",
+        }
+        values.update(fields)
+        return self.client.post(
+            reverse("control:staff_convert"),
+            values,
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+    def test_search_for_missing_user_returns_the_requested_toast_message(self):
+        response = self.search_user("missing-user@example.com")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "user does not exist")
+        self.assertFalse(StaffProfile.objects.exists())
+
+    def test_search_only_finds_user_and_conversion_preserves_the_existing_account(self):
+        search = self.search_user(self.user.email)
+
+        self.assertEqual(search.status_code, 200)
+        self.assertEqual(search.json()["email"], self.user.email)
+        self.assertFalse(StaffProfile.objects.filter(auth=self.user).exists())
+
+        response = self.convert_user()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.json()["redirect_to"],
+            reverse("control:staff_detail", args=[self.user.pk]),
+        )
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_staff)
+        self.assertFalse(self.user.is_admin)
+        self.assertFalse(self.user.is_superuser)
+        self.assertTrue(self.user.check_password("ExistingPassword123!"))
+        profile = StaffProfile.objects.get(auth=self.user)
+        self.assertEqual(profile.full_name, "Existing User")
+        self.assertEqual(profile.gender, "F")
+        self.assertEqual(profile.role, "JOURNALIST")
+
+        detail = self.client.get(response.json()["redirect_to"])
+        self.assertContains(detail, "User converted to author.")
+
+    def test_hibernated_user_must_be_restored_before_conversion(self):
+        Auth.everyone.filter(pk=self.user.pk).update(deleted_at=timezone.now())
+
+        response = self.search_user(self.user.email)
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Restore this hibernated account", response.json()["detail"])
+
+    def test_non_admin_cannot_search_or_convert_a_user(self):
+        self.client.force_login(self.user)
+
+        search = self.search_user(self.user.email)
+        conversion = self.convert_user()
+
+        self.assertEqual(search.status_code, 403)
+        self.assertEqual(conversion.status_code, 403)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_staff)
+        self.assertFalse(StaffProfile.objects.filter(auth=self.user).exists())
+
+    def test_create_staff_validation_errors_are_flushed_as_page_toasts(self):
+        response = self.client.post(
+            reverse("control:staff_create"),
+            {
+                "email": self.user.email,
+                "password": "Str0ngPass1!",
+                "full_name": "Existing User",
+                "gender": "F",
+                "role": "JOURNALIST",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "That email already has an account.")
+        self.assertNotContains(response, "staff-create-error")
+        self.assertContains(response, "Convert user -&gt; Author")
+        self.assertContains(response, 'data-staff-convert-search-form')
+        self.assertContains(response, 'data-staff-convert-form hidden')
+
+    def test_create_staff_success_notice_is_flushed_as_a_page_toast(self):
+        with mock.patch("ADMIN.views._try_send_staff_welcome_email"), mock.patch(
+            "ADMIN.views._try_send_staff_created_batch_email"
+        ):
+            response = self.client.post(
+                reverse("control:staff_create"),
+                {
+                    "email": "new-staff-toast@example.com",
+                    "password": "Str0ngPass1!",
+                    "full_name": "New Staff",
+                    "gender": "F",
+                    "role": "JOURNALIST",
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+        detail = self.client.get(response["Location"])
+        self.assertContains(detail, "Staff account created.")
+
+
+@override_settings(CACHES=ISOLATED_CACHE)
 class PanelAdvertLeadTests(TestCase):
     """The public partner form saves an AdvertLead, and PANEL must show it to
     the ads team instead of leaving it only in the Django admin."""

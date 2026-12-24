@@ -831,13 +831,14 @@ class StaffCreateView(View):
         return self._render(request)
 
     def post(self, request):
-        remaining_seconds, limited = is_rate_limited(request, 30, 20)
-        if limited:
-            return self._fail(request, f"Permission Denied, Wait {remaining_seconds} seconds")
         if not admin_only(request.user):
             if request.headers.get("X-Requested-With") == "XMLHttpRequest":
                 return JsonResponse({"detail": "Admin access is required."}, status=403)
             return admin_page_redirect(request)
+
+        remaining_seconds, limited = is_rate_limited(request, 30, 20)
+        if limited:
+            return self._fail(request, f"Permission Denied, Wait {remaining_seconds} seconds")
 
         email = (request.POST.get("email") or "").strip()
         password = (request.POST.get("password") or "").strip()
@@ -850,7 +851,7 @@ class StaffCreateView(View):
         error = None
         if not email or "@" not in email:
             error = "Enter a valid email address."
-        elif Auth.objects.filter(email__iexact=email).exists():
+        elif Auth.everyone.filter(email__iexact=email).exists():
             error = "That email already has an account."
         elif not password or len(password) < 6:
             error = "The password must be at least 6 characters long."
@@ -881,6 +882,7 @@ class StaffCreateView(View):
         role_label = dict(StaffConfig.role_choices()).get(role, role)
         _try_send_staff_created_batch_email(account, full_name, role_label, request.user.email)
         info_logger(msg=f"STAFF CREATED: {account.email} (grant_admin={grant_admin}, ads_staff={grant_ads}) by {request.user.email}")
+        messages.success(request, "Staff account created.")
 
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse(
@@ -892,14 +894,13 @@ class StaffCreateView(View):
             )
         return redirect("control:staff_detail", account.pk)
 
-    def _render(self, request, error=None, form_data=None):
+    def _render(self, request, form_data=None):
         return render(
             request,
             "ADMIN/staff_create.html",
             {
                 "role_choices": StaffConfig.role_choices(),
                 "gender_choices": StaffConfig.gender_choices(),
-                "form_error": error,
                 "form_data": form_data or {},
             },
         )
@@ -907,9 +908,9 @@ class StaffCreateView(View):
     def _fail(self, request, error):
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse({"detail": error}, status=400)
+        messages.error(request, error)
         return self._render(
             request,
-            error=error,
             form_data={
                 "email": request.POST.get("email", ""),
                 "full_name": request.POST.get("full_name", ""),
@@ -918,6 +919,122 @@ class StaffCreateView(View):
                 "is_admin": request.POST.get("is_admin") == "on",
                 "is_ads_staff": request.POST.get("is_ads_staff") == "on",
             },
+        )
+
+
+def _staff_conversion_error(account):
+    if account is None:
+        return "user does not exist", 404
+    if account.deleted_at:
+        return "Restore this hibernated account before converting it to an author.", 409
+    if not account.is_active:
+        return "This account is inactive. Activate it before converting it to an author.", 409
+    if StaffProfile.objects.filter(auth=account).exists():
+        return "This user already has an author profile.", 409
+    if account.is_staff:
+        return "This account already has staff access.", 409
+    return None
+
+
+class StaffConvertSearchView(View):
+    """Admin-only lookup for a live, regular account that can become an author."""
+
+    def post(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        remaining_seconds, limited = is_rate_limited(request, 30, 20)
+        if limited:
+            return JsonResponse(
+                {"detail": f"Too many requests. Try again in {remaining_seconds} seconds."},
+                status=429,
+            )
+
+        email = (request.POST.get("email") or "").strip()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({"detail": "Enter a valid email address."}, status=400)
+
+        account = Auth.everyone.filter(email__iexact=email).first()
+        error = _staff_conversion_error(account)
+        if error:
+            return JsonResponse({"detail": error[0]}, status=error[1])
+
+        return JsonResponse(
+            {
+                "detail": "User found. Complete the profile details to convert them to an author.",
+                "email": account.email,
+            },
+            status=200,
+        )
+
+
+class StaffConvertView(View):
+    """Attach an author profile to an existing regular account without replacing it."""
+
+    def post(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        remaining_seconds, limited = is_rate_limited(request, 30, 20)
+        if limited:
+            return JsonResponse(
+                {"detail": f"Too many requests. Try again in {remaining_seconds} seconds."},
+                status=429,
+            )
+
+        email = (request.POST.get("email") or "").strip()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({"detail": "Enter a valid email address."}, status=400)
+
+        full_name = (request.POST.get("full_name") or "").strip()
+        gender = (request.POST.get("gender") or "").strip()
+        role = (request.POST.get("role") or "").strip()
+
+        if not full_name:
+            return JsonResponse({"detail": "The full name cannot be empty."}, status=400)
+        if len(full_name) > 100:
+            return JsonResponse({"detail": "The full name is limited to 100 characters."}, status=400)
+        if gender not in {value for value, _ in GENDER_CHOICES}:
+            return JsonResponse({"detail": "Select a valid gender option."}, status=400)
+        if role not in {value for value, _ in StaffConfig.role_choices()}:
+            return JsonResponse({"detail": "Select a valid role."}, status=400)
+
+        try:
+            with transaction.atomic():
+                account = Auth.everyone.select_for_update().filter(email__iexact=email).first()
+                error = _staff_conversion_error(account)
+                if error:
+                    return JsonResponse({"detail": error[0]}, status=error[1])
+
+                account.is_staff = True
+                account.save(update_fields=["is_staff"])
+                StaffProfile.objects.create(
+                    auth=account,
+                    gender=gender,
+                    full_name=full_name,
+                    role=role,
+                )
+        except IntegrityError:
+            return JsonResponse(
+                {"detail": "This account already has an author profile."},
+                status=409,
+            )
+
+        role_label = dict(StaffConfig.role_choices()).get(role, role)
+        info_logger(
+            msg=f"STAFF CONVERTED: {account.email} to {role_label} by {request.user.email}"
+        )
+        messages.success(request, "User converted to author.")
+        return JsonResponse(
+            {
+                "detail": "User converted to author.",
+                "redirect_to": reverse("control:staff_detail", args=[account.pk]),
+            },
+            status=201,
         )
 
 

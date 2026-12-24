@@ -2188,7 +2188,7 @@ class AuthorHandbookView(View):
     def dispatch(self, request, *args, **kwargs):
         if not staff_only(request.user):
             messages.error(request, "Sorry, The author handbook is for AUTHOR ONLY.")
-            return redirect("home:home")
+            return redirect("auth:login")
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
