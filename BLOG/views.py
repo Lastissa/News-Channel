@@ -1286,6 +1286,16 @@ class StoryDetailView(View):
         #   THE BLOG RAISE ERRROR IF THERE IS NO BLOG
         blog = cache_or_run(f"blog-{blog_slug}", lambda: Blog.objects.filter(slug=blog_slug).select_related("author__staffprofile").first(), timeout=100)
         if blog is None:
+            prefix = slugify(blog_slug)
+            if prefix:
+                matching_story = (
+                    Blog.objects.filter(slug__startswith=prefix)
+                    .select_related("author__staffprofile")
+                    .order_by("-date_created", "-pk")
+                    .first()
+                )
+                if matching_story:
+                    return redirect("blog:story_detail", blog_slug=matching_story.slug)
             return render(
                 request,"blog/story_404.html",{"blog_id": blog_slug, "decoy_content": STORY_404_CONTENT, "suggested_stories": _suggested_stories()},status=404,)
             

@@ -1118,6 +1118,36 @@ class CategoryRecommendationsTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+class StorySlugFallbackTests(TestCase):
+    def setUp(self):
+        self.author = Auth.objects.create_user(email="story-slug-fallback@example.com")
+
+    def test_unknown_story_slug_redirects_to_a_story_with_that_prefix(self):
+        story = Blog.objects.create(
+            author=self.author,
+            category="GENERAL",
+            heading="Prefix fallback story",
+            content="Story content.",
+        )
+
+        response = self.client.get("/story/prefix/")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blog:story_detail", args=[story.slug]))
+
+    def test_unknown_story_slug_without_a_matching_prefix_remains_not_found(self):
+        Blog.objects.create(
+            author=self.author,
+            category="GENERAL",
+            heading="Unrelated story",
+            content="Story content.",
+        )
+
+        response = self.client.get("/story/no-matching-prefix/")
+
+        self.assertEqual(response.status_code, 404)
+
+
 class StoryDetailRecommendationsMarkupTests(TestCase):
     def test_story_page_renders_the_recommendation_panel_and_script(self):
         author = Auth.objects.create_user(email="story-page@example.com", is_staff=True)
