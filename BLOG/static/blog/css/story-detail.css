@@ -5,7 +5,7 @@
   z-index: 40;
 }
 .story-ticker {
-  background: linear-gradient(var(--brand) , 90%, var(--brand-deep));
+  background: var(--nav-bg);
   overflow: hidden;
   white-space: nowrap;
   padding: 9px 0;
@@ -46,7 +46,7 @@
 .story-ticker-segment {
   display: inline-block;
   padding-right: 56px;
-  color: var(--ink);
+  color: var(--nav-fg);
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.95rem;

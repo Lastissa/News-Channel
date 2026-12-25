@@ -35,8 +35,8 @@
 {% block content %}
 {% static 'home_no_bg.svg' as placeholder %}
 
-<div class="carousel-progress-bar" style="position: relative; height: 3px; background: rgba(250, 15, 15, 0.91); width: 100%; margin-bottom: 4px;">
-  <div class="carousel-progress-fill" style="height: 100%; background: var(--brand); width: 0%; transition: width 0.1s linear;"></div>
+<div class="carousel-progress-bar" aria-hidden="true">
+  <div class="carousel-progress-fill"></div>
 </div>
 
 {% if announcement_items %}
@@ -53,19 +53,16 @@
   <div class="category-hero-band-inner">
     <div class="category-hero-top">
       <div>
-        <p class="category-page-eyebrow">Category</p>
         <h1 class="category-hero-title" id="category-title">{{ category_label }} news</h1>
-        <p class="category-hero-lead">Latest verified report on {{ category_label|lower }} stories from {{project_name}}.</p>
+        <p class="category-hero-lead">Latest reports on {{ category_label|lower }}.</p>
         <div class="category-hero-meta">
           <span class="category-meta-pill"><strong>{{ total_count }}</strong> {% if total_count == 1 %}story{% else %}stories{% endif %}</span>
           {% comment %} <span class="category-meta-pill">Focused on {{ category_label|lower }}</span> {% endcomment %}
-          <a class="category-meta-pill" href="{% url 'home:home' %}">All headlines</a>
         </div>
       </div>
     </div>
 
     <div class="category-nav-wrap" aria-label="Browse categories">
-      <span class="category-nav-label">Explore Other categories</span>
       <nav class="category-nav">
         <a class="category-nav-pill {% if not active_category %}is-active{% endif %}" href="{% url 'home:home' %}">All</a>
         {% for value, label in categories %}

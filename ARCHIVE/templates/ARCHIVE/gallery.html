@@ -12,7 +12,7 @@
 {% block show_Wrap %}{% endblock show_Wrap %}
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'archive/css/archive.css' %}?v=20261115-1">
+<link rel="stylesheet" href="{% static 'archive/css/archive.css' %}?v=20261225-1">
 <script>document.documentElement.classList.add("archive-js");</script>
 {# Structured data so a crawler reads /archive/ as a browsable collection #}
 {# rather than a loose list of links. The sitewide NewsMediaOrganization #}
@@ -37,7 +37,7 @@
     <div class="archive-heading">
       {% comment %} <span class="archive-eyebrow">Public archive</span> {% endcomment %}
       <h1>Archive</h1>
-<p class="archive-subtitle">A shared collection of images and files contributed by {{ project_name }} members. Browse, download, or share resources directly.</p>
+<p class="archive-subtitle">Browse and download images and files shared by {{ project_name }} members.</p>
     </div>
     <div class="archive-header-actions">
       {% if can_upload %}

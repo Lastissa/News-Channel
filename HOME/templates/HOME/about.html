@@ -27,25 +27,25 @@
   </script>
   {% url 'home:home' as breadcrumb_home_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "About us" %}
-  <link rel="stylesheet" href="{% static 'home/css/about.css' %}?v=20261013-6">
+  <link rel="stylesheet" href="{% static 'home/css/about.css' %}?v=20261225-1">
 {% endblock %}
 
 {% block content %}
 {% static 'home_no_bg.svg' as story_placeholder %}
 <main class="about-page">
   <header class="about-masthead">
-    <h1 class="about-title">About Us</h1>
+    <h1 class="about-title">About</h1>
   </header>
 
   <div class="about-layout">
     <div class="about-prose">
 
-      <p> {{project_name}} is a Nigerian digital news and information platform founded on 8 September 2026, publish news reports, articles and verified stories to inform, educate and keep readers updated on important developments across Nigeria. </p>
+      <p>{{ project_name }} is a Nigerian digital news platform founded on 8 September 2026. It publishes verified reports and updates on developments across Nigeria and Africa.</p>
       <span class="brand-word mh " style="background-color: var(--nav-bg);padding:12px;width:99%;margin-bottom:10px;">{{ project_name|slice:":3" }}<b>{{ project_name|slice:"3:" }}</b></span>
 
-      <p>{{ project_name }} coverage spans general news, education, university updates, scholarships, competitions, Nigerian history and other important stories. We also highlight positive developments, achievements and stories from Nigeria and Africa.</p>
-      <p>We publish throughout the day, making efforts to verify information before publication and provide links to original sources where available. Readers who identify an error or a story without a source can report it using the report dropdown inside the said article and we will work on it ASAP.</p>
-      <p>{% if support_email and "@" in support_email %}If you find a mistake, or have a story to share, email <a href="mailto:{{ support_email }}">{{ support_email }}</a> and we will look into it.{% else %}If you find a mistake, or have a story to share, tell us and we will look into it.{% endif %}</p>
+      <p>Coverage includes education, universities, scholarships, examinations, technology, public institutions and general news.</p>
+      <p>Before publication, editors verify information and link to original sources when available. Readers can report errors or missing sources from the story page.</p>
+      <p>{% if support_email and "@" in support_email %}To report a mistake or share a story, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.{% else %}To report a mistake or share a story, use the contact details below.{% endif %}</p>
     </div>
 
     {% if latest_posts %}

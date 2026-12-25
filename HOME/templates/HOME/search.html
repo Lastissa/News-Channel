@@ -26,8 +26,8 @@
 {% block content %}
 {% static 'home_no_bg.svg' as placeholder %}
 
-<div class="carousel-progress-bar" style="position: relative; height: 3px; background: rgba(250, 15, 15, 0.91); width: 100%; margin-bottom: 4px;">
-  <div class="carousel-progress-fill" style="height: 100%; background: var(--brand); width: 0%; transition: width 0.1s linear;"></div>
+<div class="carousel-progress-bar" aria-hidden="true">
+  <div class="carousel-progress-fill"></div>
 </div>
 
 {% if announcement_items %}
@@ -45,13 +45,11 @@
   <div class="category-hero-band-inner">
     <div class="category-hero-top">
       <div>
-        <p class="category-page-eyebrow">Search</p>
         <h1 class="category-hero-title" id="headline">{% if query %}Search results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ project_name }}{% endif %}</h1>
         {% comment %} <p class="category-hero-lead">Find stories by headline or search across full story content. Use the filters to narrow results and sort by newest or oldest.</p> {% endcomment %}
       </div>
     </div>
     <div class="category-nav-wrap" aria-label="Browse categories">
-      <span class="category-nav-label">Explore categories</span>
       <nav class="category-nav">
         <a class="category-nav-pill" href="{% url 'home:home' %}">All</a>
         {% for value, label in categories %}
@@ -77,9 +75,9 @@
 <div class="hero-row">
   <section class="hero" aria-label="Search spotlight">
     <div class="hero-empty" id="search-spotlight">
-      <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Discover stories{% endif %}</p>
+      <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Search stories{% endif %}</p>
       <h2 class="hero-headline hero-headline-empty">{% if query %}{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}result{% else %}results{% endif %} found{% else %}Search {{ project_name }}{% endif %}</h2>
-      <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">{% if query %}Scroll Down To View Searches. Use filters above to switch between headline only, full search(headline + content), and newest/oldest.{% else %}Type a keyword to search for stories.{% endif %}</p>
+      <p class="hero-byline" style="margin-top:10px;">{% if query %}Use the filters above to change the search scope or sort order.{% else %}Enter a keyword to find stories.{% endif %}</p>
     </div>
   </section>
 

@@ -39,8 +39,8 @@
 
 {% block content %}
 {% static 'home_no_bg.svg' as placeholder %}
-<div class="carousel-progress-bar" style="position: relative; height: 3px; background: rgba(250, 15, 15, 0.91); width: 100%; margin-bottom: 4px;">
-  <div class="carousel-progress-fill" style="height: 100%; background: var(--brand); width: 0%; transition: width 0.1s linear;"></div>
+<div class="carousel-progress-bar" aria-hidden="true">
+  <div class="carousel-progress-fill"></div>
 </div>
 {% comment %}
   ANNOUNCEMENTS: rectangular scrolling bar. Every item comes from HomeView
@@ -259,7 +259,7 @@
   {% endif %}
 </section>
 
-{% comment %} {% include "includes/personalized_popup.html" %} {% endcomment %}
+{% include "includes/personalized_popup.html" %}
 
 {% endblock %}
 

@@ -7,7 +7,7 @@
 <h1 id="headline" class="category-hero-title" hx-swap-oob="true">{% if query %}Search results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ project_name }}{% endif %}</h1>
 <div id="search-filter-slot" class="search-filter-sticky" hx-swap-oob="true">{% include "HOME/partials/search_filter.html" %}</div>
 <div class="hero-empty" id="search-spotlight" hx-swap-oob="true">
-  <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Discover stories{% endif %}</p>
+  <p class="hero-label"><span class="dot"></span>{% if query %}Results for {{ query|truncatechars:40 }}{% else %}Search stories{% endif %}</p>
   <h2 class="hero-headline hero-headline-empty">{% if query %}{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}result{% else %}results{% endif %} found{% else %}Search {{ project_name }}{% endif %}</h2>
   <p class="hero-byline" style="margin-top:10px; color: rgba(250,248,243,0.82);">{% if query %}Use filters above to switch between headline only, full search, and newest/oldest.{% else %}Type a keyword to find the stories that matter to you.{% endif %}</p>
 </div>

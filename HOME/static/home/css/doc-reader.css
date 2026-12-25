@@ -16,20 +16,11 @@
   border-bottom: 1px solid var(--line);
 }
 
-.doc-tag {
-  margin: 0 0 14px;
-  color: var(--slate);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .doc-hero h1 {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.9rem);
+  font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.35rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -51,13 +42,27 @@
 }
 
 .doc-btn {
-  color: var(--amber-deep);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: none;
-  text-underline-offset: 3px;
 }
 
-.doc-btn:hover { text-decoration: underline; }
+.doc-btn--primary {
+  border-color: var(--amber-deep);
+  background: var(--amber-deep);
+  color: var(--paper);
+}
+
+.doc-btn--secondary { background: var(--paper); }
+.doc-btn--secondary:hover,
+.doc-btn:hover { background: var(--paper-dim); }
+.doc-btn--primary:hover { filter: brightness(0.95); }
 
 .doc-btn:focus-visible {
   outline: 2px solid var(--amber-deep);
@@ -77,8 +82,6 @@
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .doc-toc-list {
@@ -206,11 +209,9 @@
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   color: var(--slate);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .doc-table td {
@@ -250,10 +251,8 @@
     display: block;
     margin-bottom: 2px;
     color: var(--slate);
-    font-size: 0.68rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
 }
 

@@ -27,14 +27,14 @@
   <script type="application/ld+json">{{ team_schema_json|safe }}</script>
   {% url 'home:home' as breadcrumb_home_url %}
   {% breadcrumb_schema "Home" breadcrumb_home_url "Editorial Team" %}
-  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261220-3">
+  <link rel="stylesheet" href="{% static 'staff/css/editorial_team.css' %}?v=20261225-1">
 {% endblock %}
 
 {% block content %}
 <div class="editorial-page">
   <div class="ef-top">
     <header class="ef-intro">
-      <h1>Meet Our Editorial Team</h1>
+      <h1>Editorial team</h1>
       <p class="ef-count">
         {{ team_size }} journalist{{ team_size|pluralize }},
         {{ team_story_total }} published stor{{ team_story_total|pluralize:"y,ies" }}
@@ -45,7 +45,7 @@
     <section class="ef-hero" aria-label="Author Of The Week">
       {% include "staff/includes/editorial_portrait.html" with portrait=highlight.portrait name=highlight.display_name hue=highlight.hue grad_id=highlight.grad_id loading="eager" href=highlight.portfolio_url %}
       <div class="ef-tx">
-        <span class="ef-tag">Author Of The Week</span>
+        <span class="ef-tag">Author of the week</span>
         <h2>
           {% if highlight.slug %}
           <a href="{% url 'staff:portfolio' highlight.slug %}">{{ highlight.display_name }}</a>
@@ -82,7 +82,7 @@
     <section class="ef-hero ef-hero-empty" aria-label="Author Of The Week">
       {% include "staff/includes/editorial_portrait.html" with portrait=unknown_portrait name="No author selected yet" hue=210 grad_id="ef-portrait-grad-unknown" %}
       <div class="ef-tx">
-        <span class="ef-tag">Author Of The Week</span>
+        <span class="ef-tag">Author of the week</span>
         <h2>Yet to decide</h2>
         <p class="ef-bio">No reporter has published a story this week. The author of the week is decided every Sunday.</p>
       </div>
@@ -108,7 +108,7 @@
           {% for beat in member.speciality %}<li>{{ beat }}</li>{% endfor %}
         </ul>
         {% endif %}
-        <p>{{ member.profile.bio|default:"This author have not setup their bio but we know for sure they covers stories that matter to our readers as thats what Abureportse stands for."|truncatechars:340 }}</p>
+        <p>{{ member.profile.bio|default:"Bio not added."|truncatechars:340 }}</p>
         <ul class="ef-contact" aria-label="Contact {{ member.display_name }}">
           <li>
             <a href="mailto:{{ member.email }}"><img class="ef-contact-icon" src="{% static 'staff/icons/email.svg' %}" alt="" aria-hidden="true">{{ member.email }}</a>

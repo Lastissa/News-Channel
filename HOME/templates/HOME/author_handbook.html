@@ -26,12 +26,11 @@
   </div>
 
   <header class="doc-hero">
-    <p class="doc-tag">Author guide</p>
     <h1>Author handbook</h1>
-    <p class="doc-hero-lead">How publishing works, what we expect from every story, and where AI fits in.</p>
+    <p class="doc-hero-lead">Publishing rules, editor tools and review checks.</p>
     <p class="doc-hero-actions">
-      <a class="doc-btn" href="{% url 'home:add_news' %}">Open editor</a>
-      <a class="doc-btn" href="{% url 'home:profile' %}#publish-stories">My stories</a>
+      <a class="doc-btn doc-btn--primary" href="{% url 'home:add_news' %}">Write a story</a>
+      <a class="doc-btn doc-btn--secondary" href="{% url 'home:profile' %}#publish-stories">Open my stories</a>
       <button type="button" class="doc-mode-toggle" data-doc-toggle aria-pressed="false">Read as slides</button>
     </p>
   </header>
@@ -53,35 +52,35 @@
       <li><a href="#archive">Reusing pictures from the archive</a></li>
       <li><a href="#ai">Using AI</a></li>
       <li><a href="#author-of-the-week">Getting featured: author of the week</a></li>
+      <li><a href="#links">Links and buttons</a></li>
     </ol>
   </nav>
 
   <article class="doc-main">
     <section class="doc-section" id="workflow">
       <h2>The publishing workflow</h2>
-      <p class="doc-lead">Every story should follow the same path as this helps our story reach far wider audience online 
-        & skipping a step is what usually causes rejected articles or a warning while writing articles.</p>
+      <p class="doc-lead">Follow these steps before publishing.</p>
       <ol class="hb-steps">
-        <li><strong>Check what we have already published:</strong> Open <a href="https://abureport.com.ng" target="_blank" rel="noopener noreferrer">abureport.com.ng</a> and read today's news first. If we have not published that story yet, go ahead and write it. If we already have, do not publish it again.</li>
-        <li><strong>Open the editor:</strong> Use the '+ news' button in the navigation visible to Every author. </li>
-        <li><strong>Write a headline that matches the article:</strong> Currently limited to 100 characters and you <strong>CANNOT</strong> change it later so think before choosing an headling though you can delete and recreate it.</li>
-        <li><strong>Add a banner:</strong> Paste an image link, upload a file, or pick one from the archive. Add an image description so the picture is accessible and explained - avoid vague unrelated banner explanation, better still, just leave the place empty if you cannot find related words.</li>
-        <li><strong>Write the story body:</strong> The first paragraph should be a quick overview summary for readers in a hurry <strong>(it should only reveal critical information that will further alure the reader to get in the article and not the full story). Avoid Openings that should just like the headline </strong>Sometimes starting from the middle of the story as the opening is much better. Then add the detail either in plain paragraphs but if each paragraph need grouping use sections with headings (heading is optional though but its advisable as without sectioning & heading, the table of content will not work) . You can also just use paragraphs, but the first one must be a quick preview of the entire story). A story must have at least 300 words of genuine content (though below 300 is allowed but anything under 100 words is blocked).</li>
-        <li><strong>Pick a category:</strong> It decides where the story is listed and which similar stories readers are offered. The list of categories is set by the admins so choose the one that best matches your article{% if support_email and "@" in support_email %} or email <a href="mailto:{{ support_email }}">{{ support_email }}</a> if you have a category in mind that we should add{% endif %}m you can also raise it up in whatsapp the group</li>
-        <li><strong>Choose a table of contents (optional):</strong> Under "Table of contents" in the editor, you can choose Off, Title only, Top sections, or Fully open. If your story has headings (#, ##, ###), a jumpable contents list will appear at the top of the published page to help readers scan quickly.</li>
-        <li><strong>Review before you publish:</strong> The editor runs the checks below and blocks a story that cannot does nt align it its guidelines. If a story can still be published but may reach fewer readers, you get a warning to read and confirm before proceding but that is at your own risk.</li>
-        <li><strong>Publish.</strong> The story goes live immediately and is announced to our readers who suscribed to newsletter or are following you.</li>
+        <li><strong>Check what we have already published:</strong> Open <a href="https://abureport.com.ng" target="_blank" rel="noopener noreferrer">abureport.com.ng</a>. If we have not published that story yet, go ahead and write it. Do not repeat a story we have already published. Clearly identify updates to an older report.</li>
+        <li><strong>Open the editor:</strong> Use <strong>Write a story</strong> in Studio or <strong>+ News</strong> in the navigation.</li>
+        <li><strong>Write a headline:</strong> The headline is limited to 100 characters and cannot be changed after publishing.</li>
+        <li><strong>Add a banner:</strong> Paste an image link, upload a file or choose one from the archive. Add a clear description if you can.</li>
+        <li><strong>Write the story:</strong> Start with a concise overview, then add the details. Use headings for longer sections. A story needs at least 100 words to publish; 300 words is the preferred minimum.</li>
+        <li><strong>Choose a category:</strong> Select the closest match. If the right category is missing{% if support_email and "@" in support_email %}, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %} or ask an admin.</li>
+        <li><strong>Choose a table of contents:</strong> This is optional. If the story uses headings, readers can use the contents to move between sections.</li>
+        <li><strong>Review:</strong> The editor blocks stories that break publishing rules and warns about issues that need confirmation.</li>
+        <li><strong>Publish:</strong> The story goes live immediately and is sent to subscribers and followers.</li>
       </ol>
     </section>
 
     <section class="doc-section" id="drafts-transfer">
       <h2>Saving drafts and transferring stories</h2>
-      <p class="doc-lead">You do not have to finish a story in one sitting, and you can move a story in progress between devices or share it with another author when needed.</p>
+      <p class="doc-lead">Save work between sessions or move it to another device or author.</p>
       <ul class="doc-list">
-        <li><strong>Save a draft:</strong> In the editor, open <strong>Drafts</strong> (Your drafts) to save the story on your screen into an available draft slot. You can keep unfinished stories there and load them back into the editor later.</li>
-        <li><strong>Share/transfer a draft:</strong> In <strong>Your drafts</strong>, use the <strong>Share</strong> button on a saved draft to export it as a JSON file. On supported devices this can use the system share sheet; otherwise the file is downloaded. You can send that file to yourself (for example, phone to laptop) or to another author to continue the same story.</li>
-        <li><strong>Load a transferred draft:</strong> In the editor, use the icon-only <strong>Load news</strong> button right after <strong>Browse archive</strong> to pick a shared draft JSON file. The file’s content is loaded into the current editor. If you already have work on screen, the editor asks before replacing it— <strong>save your current work as a draft first if you still need it.</strong></li>
-        <li><strong>Important Note:</strong> A loaded or saved draft is still a draft. It only counts as published once you publish it from the editor.</li>
+        <li><strong>Save:</strong> Open <strong>Drafts</strong>, choose an available slot, and save the work on screen.</li>
+        <li><strong>Share:</strong> Use <strong>Share</strong> on a saved draft to download or share its JSON file.</li>
+        <li><strong>Load:</strong> Use <strong>Load news</strong> beside <strong>Browse archive</strong> to open a draft file. Save current work first if replacing it.</li>
+        <li>A saved or loaded draft is not published until you publish it in the editor.</li>
       </ul>
     </section>
 
@@ -97,17 +96,16 @@
 
     <section class="doc-section" id="clearing">
       <h2>Clearing or reverting a write-up</h2>
-      <p class="doc-lead">Both editors have a small bin button beside the image actions. It asks twice before it changes anything so a tap cannot wipe a story by accident.</p>
+      <p class="doc-lead">Use the bin button beside the image actions. It asks for confirmation before changing the story.</p>
       <ul class="doc-list">
-        <li><strong>On the add News page:</strong> the first Yes asks you to read the warning to be sure. The second window repeats it agaain displaying <strong> "CALM DOWN AND READ IT PROPERLY" </strong>. The second Yes clears the headline, picture, caption, body, category, contents choice and image quality, removes the uploaded file, and deletes the current work saved in this browser.</li>
-        <li><strong>On the edit News page:</strong> the same two steps revert every editable field and any newly chosen file to the values on the published story.</li>
-        <li><strong>No</strong> at either step, Escape btn, or a click outside the window leaves the editor exactly as it was.</li>
+        <li><strong>Add story:</strong> Confirm twice to clear the headline, picture, caption, body, category and contents choice.</li>
+        <li><strong>Edit story:</strong> Confirm twice to restore the published values in every editable field.</li>
+        <li>Choose <strong>No</strong>, press Escape or close the dialog to keep the current editor unchanged.</li>
       </ul>
     </section>
 
     <section class="doc-section" id="dos-donts">
       <h2>Do's and don'ts</h2>
-      <p class="doc-lead">If you remember nothing else, remember these.</p>
 
       <div class="hb-pair">
         <div class="hb-panel hb-panel--do">
@@ -119,9 +117,9 @@
             <li>Write at least 300 words of real content, and always name your source with a <span class="hb-code">Source:</span> line or a link at the bottom of your story. Anything under 100 words is blocked.</li>
             <li>Open with new information. The first paragraph should not repeat the headline AND the first paragraph should be a quick overview of the entire report.</li>
             <li>Say each fact once, then move on. Repetition affects trust and reach.</li>
-            <li>Use sections with real headings so readers can scan (optional).</li>
-            <li>Give the banner a clear description. It is shown right beneath the picture.</li>
-            <li>Credit the source when a story is based on another outlet's reporting.(Optional)</li>
+            <li>Use headings to make a longer story easier to scan.</li>
+            <li>Give the banner a clear description. It appears beneath the picture.</li>
+            <li>Credit another outlet when the story relies on its reporting.</li>
             <li>Write for people first, then for search engines.</li>
           </ul>
         </div>
@@ -134,7 +132,7 @@
             <li>Do not publish a story that is only a rewrite of a single tweet or Facebook post. Develop it with facts and context.</li>
             <li>Do not file self-promotion or "about us" pieces under a news category.</li>
             <li>Do not start the body with a heading that repeats the headline.</li>
-            <li>Do not bloat the first paragraph , it should be a quick summary not soyinka's novel</li>
+            <li>Keep the first paragraph short and summarize the whole report.</li>
             <li>Do not separate sections with lines of symbols such as <span class="hb-code">------</span> or <span class="hb-code">=====</span>. Use a blank line or a real heading.</li>
             <li>Do not leave empty headings such as a lone <span class="hb-code">#</span>.</li>
             <li>Do not pass off an AI generated image as a real news photograph unless there is a real cause for it.</li>
@@ -257,9 +255,10 @@
     </section>
 
     <section class="doc-section" id="editing">
+      <h2>Editing a published story</h2>
       <p class="doc-lead">You can edit your own stories from your profile. Some edits carry more weight than others.</p>
       <ul class="doc-list">
-        <li><strong>The headline is locked.</strong> Changing it after publishing would break the story's link, so it is not editable. Get it right the first time or delete the entire story and then rewrite. read <a href="#deleting">impact of delect</a></li>
+        <li><strong>The headline is locked.</strong> Changing it would break the story link. Check it before publishing or <a href="#deleting">delete the story</a> and write it again.</li>
         <li><strong>A category or body change is a real update.</strong> It refreshes the "last updated" notice readers see and the date search engines are told about.</li>
         <li><strong>A fix within 5 minutes of publishing is not an update.</strong> If you edit the body or category in that window, the change is saved but the "last updated" date does not move. This is useful if you make a mistake you need to quickly fix.</li>
         <li><strong>A picture or caption change is cosmetic.</strong> It updates the banner on the page but leaves the "last updated" date exactly where it was.</li>
@@ -335,7 +334,7 @@
       </ol>
 
       <div class="doc-callout">
-        <p><strong>The bottom line:</strong> if the story contains a claim you cannot defend in a correction, do not publish it. A writer who is slower but accurate and authentic is worth more than a fast one whose unreviewed AI stories lose visibility.</p>
+        <p><strong>Do not publish</strong> a claim you cannot defend or verify.</p>
       </div>
 
       <div class="hb-panel hb-panel--do">
@@ -364,7 +363,7 @@
       </div>
     </section>
 
-    <p class="doc-foot">Questions about a rule? Ask the admin before you publish, not after.</p>
+    <p class="doc-foot">Ask an admin before publishing if you are unsure about a rule.</p>
   </article>
 </main>
 {% endblock %}
