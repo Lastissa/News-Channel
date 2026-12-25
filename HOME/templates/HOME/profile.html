@@ -422,7 +422,7 @@
         <section class="profile-card profile-panel" id="publish-stories">
           <div class="panel-header">
             <h3>Published stories</h3>
-            <span class="panel-tag" id="published-count-tag">{{ stories_page_obj.paginator.count }} total</span>
+            <span class="panel-tag" id="published-count-tag">Loading</span>
           </div>
           <div class="profile-search">
             <label for="published-search">Search published stories</label>
@@ -430,8 +430,9 @@
                    hx-get="{% url 'home:profile_published' %}" hx-trigger="input changed delay:300ms, search"
                    hx-target="#profile-published-list" hx-swap="innerHTML" hx-sync="this:replace" hx-indicator="#profile-published-list">
           </div>
-          <div id="profile-published-list" class="profile-bookmark-shell" data-published-endpoint="{% url 'home:profile_published' %}" aria-live="polite">
-            {% include "HOME/partials/profile_published_list.html" %}
+          <div id="profile-published-list" class="profile-bookmark-shell" data-published-endpoint="{% url 'home:profile_published' %}" aria-live="polite"
+               hx-get="{% url 'home:profile_published' %}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+            <p class="empty-copy">Loading published stories...</p>
           </div>
         </section>
       {% endif %}
@@ -447,8 +448,9 @@
                  hx-get="{% url 'home:profile_bookmarks' %}" hx-trigger="input changed delay:300ms, search"
                  hx-target="#profile-bookmarks-list" hx-swap="innerHTML" hx-sync="this:replace" hx-indicator="#profile-bookmarks-list">
         </div>
-        <div id="profile-bookmarks-list" class="profile-bookmark-shell" aria-live="polite">
-          {% include "HOME/partials/profile_bookmarks_list.html" %}
+        <div id="profile-bookmarks-list" class="profile-bookmark-shell" data-bookmark-endpoint="{% url 'home:profile_bookmarks' %}" aria-live="polite"
+             hx-get="{% url 'home:profile_bookmarks' %}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+          <p class="empty-copy">Loading bookmarks...</p>
         </div>
       </section>
 
@@ -462,15 +464,16 @@
                  hx-get="{% url 'home:profile_history' %}" hx-trigger="input changed delay:300ms, search"
                  hx-target="#profile-history-list" hx-swap="innerHTML" hx-sync="this:replace" hx-indicator="#profile-history-list">
         </div>
-        <div id="profile-history-list" class="profile-bookmark-shell" aria-live="polite">
-          {% include "HOME/partials/profile_history_list.html" %}
+        <div id="profile-history-list" class="profile-bookmark-shell" data-history-endpoint="{% url 'home:profile_history' %}" aria-live="polite"
+             hx-get="{% url 'home:profile_history' %}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+          <p class="empty-copy">Loading reading history...</p>
         </div>
       </section>
 
       <section class="profile-card profile-panel" id="following">
         <div class="panel-header">
           <h3>Following</h3>
-          <span class="panel-tag" id="following-count-tag">{{ following_page_obj.paginator.count }} total</span>
+          <span class="panel-tag" id="following-count-tag">Loading</span>
         </div>
         <p>Authors you follow. You will receive updates when they publish.</p>
         <div class="profile-search">
@@ -479,8 +482,9 @@
                  hx-get="{% url 'home:profile_following' %}" hx-trigger="input changed delay:300ms, search"
                  hx-target="#profile-following-list" hx-swap="innerHTML" hx-sync="this:replace" hx-indicator="#profile-following-list">
         </div>
-        <div id="profile-following-list" class="profile-bookmark-shell" data-following-endpoint="{% url 'home:profile_following' %}" aria-live="polite">
-          {% include "HOME/partials/profile_following_list.html" %}
+        <div id="profile-following-list" class="profile-bookmark-shell" data-following-endpoint="{% url 'home:profile_following' %}" aria-live="polite"
+             hx-get="{% url 'home:profile_following' %}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+          <p class="empty-copy">Loading followed authors...</p>
         </div>
       </section>
 
@@ -491,8 +495,9 @@
           <span class="panel-tag" id="followers-count-tag">{{ followers_page_obj.paginator.count }} total</span>
         </div>
         <p>These accounts follow you.</p>
-        <div id="profile-followers-list" class="profile-bookmark-shell" aria-live="polite">
-          {% include "HOME/partials/profile_followers_list.html" %}
+        <div id="profile-followers-list" class="profile-bookmark-shell" data-followers-endpoint="{% url 'home:profile_followers' %}" aria-live="polite"
+             hx-get="{% url 'home:profile_followers' %}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+          <p class="empty-copy">Loading followers...</p>
         </div>
       </section>
       {% endif %}

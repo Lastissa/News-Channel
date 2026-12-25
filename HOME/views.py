@@ -4085,44 +4085,12 @@ class ProfileView(View):
         ).exists()
 
         profile = StaffProfile.objects.filter(auth=request.user).first()
-        bookmark_qs = Bookmark.objects.filter(user=request.user).select_related("blog").order_by("-created_at")
-        bookmark_page_number = _resolve_page_number(request.GET.get("page"), default=1)
-        bookmark_paginator = Paginator(bookmark_qs, 5)
-        if bookmark_page_number > bookmark_paginator.num_pages and bookmark_paginator.num_pages:
-            raise Http404("Page not found.")
-        bookmark_page = bookmark_paginator.get_page(bookmark_page_number)
-
-        recent_bookmarks = bookmark_page.object_list
-        reading_history_qs = Blog.objects.filter(non_anonymous_viewer=request.user).order_by("-date_created")
-        history_page_number = _resolve_page_number(request.GET.get("history_page"), default=1)
-        history_paginator = Paginator(reading_history_qs, 5)
-        if history_page_number > history_paginator.num_pages and history_paginator.num_pages:
-            raise Http404("Page not found.")
-        history_page = history_paginator.get_page(history_page_number)
-
         comments_qs = Comment.objects.filter(author=request.user).select_related("blog").order_by("-id")
         comments_page_number = _resolve_page_number(request.GET.get("comments_page"), default=1)
         comments_paginator = Paginator(comments_qs, 5)
         if comments_page_number > comments_paginator.num_pages and comments_paginator.num_pages:
             raise Http404("Page not found.")
         comments_page = comments_paginator.get_page(comments_page_number)
-
-        published_qs = Blog.objects.filter(author=request.user).order_by("-date_created")
-        stories_page_number = _resolve_page_number(request.GET.get("stories_page"), default=1)
-        stories_paginator = Paginator(published_qs, 5)
-        if stories_page_number > stories_paginator.num_pages and stories_paginator.num_pages:
-            raise Http404("Page not found.")
-        stories_page = stories_paginator.get_page(stories_page_number)
-
-        following_page, following_paginator, following_items = _following_page(
-            request.user, "", _resolve_page_number(request.GET.get("following_page"), default=1)
-        )
-        followers_page = followers_paginator = None
-        followers_items = []
-        if staff_only(request.user):
-            followers_page, followers_paginator, followers_items = _followers_page(
-                request.user, _resolve_page_number(request.GET.get("followers_page"), default=1)
-            )
 
         #   ADMIN AUTHORITY PANEL: the staff directory, mass email, active
         #   sessions, site socials, speciality search and analytics all moved
@@ -4161,25 +4129,9 @@ class ProfileView(View):
         context = {
             "profile": profile,
             "user": request.user,
-            "recent_bookmarks": recent_bookmarks,
-            "bookmark_page_obj": bookmark_page,
-            "bookmark_page_range": list(bookmark_paginator.get_elided_page_range(bookmark_page.number, on_each_side=1, on_ends=1)),
-            "reading_history": history_page.object_list,
-            "history_page_obj": history_page,
-            "history_page_range": list(history_paginator.get_elided_page_range(history_page.number, on_each_side=1, on_ends=1)),
             "recent_comments": comments_page.object_list,
             "comments_page_obj": comments_page,
             "comments_page_range": list(comments_paginator.get_elided_page_range(comments_page.number, on_each_side=1, on_ends=1)),
-            "published_stories": stories_page.object_list,
-            "stories_page_obj": stories_page,
-            "stories_page_range": list(stories_paginator.get_elided_page_range(stories_page.number, on_each_side=1, on_ends=1)),
-
-            "following_items": following_items,
-            "following_page_obj": following_page,
-            "following_page_range": list(following_paginator.get_elided_page_range(following_page.number, on_each_side=1, on_ends=1)),
-            "followers_items": followers_items,
-            "followers_page_obj": followers_page,
-            "followers_page_range": list(followers_paginator.get_elided_page_range(followers_page.number, on_each_side=1, on_ends=1)) if followers_paginator else [],
 
             "deleted_accounts": _deleted_accounts_for(request.user),
             "account_action_logs": (account_action_logs_for(request.user) if is_admin else []),
