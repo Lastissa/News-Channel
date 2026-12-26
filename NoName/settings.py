@@ -179,6 +179,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     '_.middleware.SecurityHeadersMiddleware',
     '_.middleware.AdsSubdomainMiddleware',
     '_.middleware.MaintenanceModeMiddleware',
