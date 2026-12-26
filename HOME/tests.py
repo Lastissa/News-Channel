@@ -2747,6 +2747,30 @@ class AboutPageTests(TestCase):
         self.assertNotContains(response, 'id="splash-critical"')
 
 
+class ServicesPageTests(TestCase):
+    def test_services_url_renders_blank_base_page_and_nav_link(self):
+        response = self.client.get(reverse("home:services"))
+
+        self.assertEqual(reverse("home:services"), "/services/")
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(response.content.decode(), r'<main id="main-content">\s*</main>')
+        self.assertContains(
+            response,
+            f'href="{reverse("home:services")}" class="is-current" aria-current="page">Services</a>',
+        )
+        self.assertContains(response, '<meta name="robots" content="index, follow">')
+        self.assertContains(response, 'application/ld+json')
+
+    def test_services_page_is_discoverable_to_crawlers_and_answer_engines(self):
+        sitemap = self.client.get("/pages-sitemap.xml")
+        llms = self.client.get("/llms.txt")
+
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertContains(sitemap, reverse("home:services"))
+        self.assertEqual(llms.status_code, 200)
+        self.assertContains(llms, reverse("home:services"))
+
+
 class LlmsTxtTests(QuietTestCase):
     """/llms.txt: the AI-facing description of the site
     (HOME/views.LlmsTxtView)."""

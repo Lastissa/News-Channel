@@ -197,6 +197,7 @@ class PagesSitemapView(View):
         urls = [
             {"loc": f"{domain}/", "lastmod": today.isoformat(), "changefreq": "hourly", "priority": "1.0"},
             {"loc": f"{domain}{reverse('home:about')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.5"},
+            {"loc": f"{domain}{reverse('home:services')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.6"},
             {"loc": f"{domain}{reverse('editorial_team')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.5"},
             {"loc": f"{domain}{reverse('home:privacy_policy')}", "lastmod": today.isoformat(), "changefreq": "yearly", "priority": "0.3"},
             {"loc": promote_public_url(), "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.5"},

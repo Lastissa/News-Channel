@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block adsense %}{% endblock %}
+{% block title %}Educational Services | {{ project_name }}{% endblock %}
+{% block meta_description %}{{ project_name }} is preparing educational services including JAMB e-PINs, WAEC and NECO result tokens, past questions and education consultancy. Availability and pricing will be confirmed before launch.{% endblock %}
+{% block meta_robots %}<meta name="robots" content="index, follow">{% endblock %}
+{% block og_type %}website{% endblock %}
+{% block og_title %}Educational Services | {{ project_name }}{% endblock %}
+{% block og_description %}Planned educational services from {{ project_name }} include examination tokens, past questions and education consultancy. Availability and pricing will be confirmed before launch.{% endblock %}
+{% block twitter_title %}Educational Services | {{ project_name }}{% endblock %}
+{% block twitter_description %}Planned JAMB, WAEC and NECO exam products, past questions and education consultancy from {{ project_name }}. Availability and pricing will be confirmed before launch.{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Educational Services | {{ project_name|escapejs }}",
+    "description": "{{ project_name|escapejs }} is preparing educational services including JAMB e-PINs, WAEC and NECO result tokens, past questions and education consultancy. Availability and pricing will be confirmed before launch.",
+    "url": "{{ site_domain }}{% url 'home:services' %}",
+    "isPartOf": {"@id": "{{ schema_website_id }}"},
+    "about": {
+      "@type": "Thing",
+      "name": "Educational services",
+      "description": "Planned examination products, past questions and education consultancy."
+    }
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="coming-soon">Coming Soon</div>
+{% endblock %}

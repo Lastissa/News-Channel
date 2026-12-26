@@ -32,6 +32,7 @@ all links is prototype as their views will be put in place soon, lastly there sh
 |---|---|
 HOME|HOME|
 EDITORIAL TEAM|EDITORIAL TEAM|
+SERVICES|SERVICES|
 NEWS CATEGORY with a dropdown of its own for all categories |NEWS CATEGORY with a dropdown of its own for all categors|
 Scholarship|Scholarship|
 Bookmarks| Signup|
@@ -110,6 +111,11 @@ JSON endpoint `blog:story_ads`, script `BLOG/static/blog/js/story-ads.js`, pool 
 - The popup is built with DOM nodes and textContent only. An advert with a real `AdvertReference` receives `view_url` and `click_url` pointing at the existing public tracking endpoints.
 - The view pixel is fired only after the popup has been appended to the page. A `t` query value stops the browser reusing a cached GIF.
 - A click uses the tracked `click_url` when it exists. Adverts without a reference keep their old landing or external link and are not counted in the database.
+
+### EDUCATIONAL SERVICES PLACEHOLDER (`/services/`)
+Template `HOME/templates/HOME/services.html`, view `HOME.views.ServicesView`.
+- The page extends the shared base template and intentionally has no page-specific body content. Its metadata describes planned services and does not imply that products are available yet.
+- The route appears in the primary navigation, public pages sitemap and `/llms.txt`.
 
 ### PICTURE FOCUS VIEW (story page and `/profile/`)
 Script `HOME/static/home/js/image-viewer.js`, styles `HOME/static/home/css/image-viewer.css`.

@@ -336,6 +336,7 @@ class LlmsTxtView(View):
             f"- [Archive]({domain}/archive/): every published story plus the image and file gallery.",
             f"- [Editorial team]({domain}/editorial/): who reports for {name} and how we work.",
             f"- [About us]({domain}{reverse('home:about')}): what we cover and how we report it.",
+            f"- [Educational services]({domain}{reverse('home:services')}): planned JAMB e-PINs, WAEC and NECO result tokens, past questions and education consultancy; availability and pricing will be confirmed before launch.",
             f"- [Privacy policy]({domain}{reverse('home:privacy_policy')})",
             f"- [Advertise and partner with us]({promote_public_url()})",
             f"- [Author handbook]({domain}{reverse('home:author_handbook')}): the writing and formatting guide for our reporters.",
@@ -2241,6 +2242,13 @@ class AboutView(View):
 
     def get(self, request):
         return render(request, "HOME/about.html", {"latest_posts": latest_stories_for_404(3)})
+
+
+class ServicesView(View):
+    """Indexable placeholder for the planned educational services section."""
+
+    def get(self, request):
+        return render(request, "HOME/services.html")
 
 
 class PrivacyPolicyView(View):
