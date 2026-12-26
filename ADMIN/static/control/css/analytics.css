@@ -1,17 +1,6 @@
-/* ANALYTICS page (ADMIN.views.AnalyticsView + its htmx fragment charts).
-   Shares the PANEL look: same icons (<svg class="ic">), same theme variables
-   from base.css. The charts themselves are plain SVG drawn by analytics.js. */
-
-/* The analytics column uses the full desktop width rather than a narrow
-   centred strip, so wide screens carry information instead of blank margin. */
 .analytics-shell {
   width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 18px 40px;
 }
-
-/* ---------- Sticky command bar ---------- */
-/* One premium header: the page identity, the live "new today" figure, and the
-   chamber rail, all inside the same sticky plate. The rail used to float below
-   the bar, which read as a second, competing header. */
 .analytics-topbar {
   display: flex; flex-direction: column; gap: 10px;
   margin: 0 -18px 16px; padding: 12px 18px 0;
@@ -23,8 +12,6 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
 }
 .analytics-heading { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-/* A quiet eyebrow above the loud title. It names the supersection, not the
-   page, so it is deliberately small and muted rather than a second heading. */
 .analytics-eyebrow {
   margin: 0; font-size: 0.66rem; font-weight: 800;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate);
@@ -38,17 +25,10 @@
   transition: color .2s var(--panel-ease, ease), border-color .2s ease, background-color .2s ease;
 }
 .analytics-back:hover { color: var(--ink); border-color: var(--paginator-hover-border); }
-/* The page title is the loudest text on the page: bigger, heavier and ink. */
 .analytics-title {
   margin: 0; font-size: 1.35rem; font-weight: 800;
   letter-spacing: -0.015em; color: var(--ink);
 }
-
-/* ---------- Chamber rail ---------- */
-/* All five lytics chambers sit on every lytics page as one segmented rail,
-   flush inside the command bar. The current chamber is the filled cell and
-   carries aria-current; the rest are quiet and lift on hover. A squared
-   segmented control, matching the KPI range picker, not a pill. */
 .analytics-chambers {
   display: flex; align-items: stretch; gap: 0;
   margin: 0 -18px; padding: 0 18px;
@@ -67,14 +47,8 @@
 }
 .analytics-chamber .ic { width: 16px; height: 16px; }
 .analytics-chamber:hover { color: var(--ink); background: var(--paginator-bg); }
-/* The current chamber reads as a solid accent underline plus ink text: the
-   label is the signal in both themes, never colour alone. */
 .analytics-chamber.is-current { color: var(--an-accent); border-bottom-color: var(--an-accent); }
 html[data-theme="dark"] .analytics-chamber.is-current { color: var(--ink); border-bottom-color: var(--brand); }
-
-/* ---------- Per-chart height control ---------- */
-/* A compact percent field, pinned to the right of the card header. It sizes
-   THAT chart (see analytics.js), not every chart. */
 .analytics-card-header .analytics-height { margin-left: auto; }
 .analytics-height {
   display: inline-flex; align-items: center; gap: 6px;
@@ -107,12 +81,6 @@ html[data-theme="dark"] .analytics-height-number { background-color: var(--paper
   background: transparent; border: 1px solid var(--line); border-radius: var(--radius-s);
 }
 .analytics-height-reset:hover { color: var(--ink); border-color: var(--slate); }
-
-/* A chart the admin has scaled draws at that share of its natural height: the
-   SVG's own viewBox (set by analytics.js) carries the size, so nothing here
-   needs a fixed pixel box. */
-
-/* ---------- "How this works" info button ---------- */
 .analytics-info {
   display: inline-flex; align-items: center; gap: 7px;
   min-height: 44px; min-width: 44px;
@@ -129,12 +97,6 @@ html[data-theme="dark"] .analytics-height-number { background-color: var(--paper
 .analytics-info:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--brand) 22%, transparent); border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .analytics-info:active { transform: translateY(0) scale(.96); }
 .analytics-info:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
-
-/* ---------- Top-bar badge: "N new users today" ---------- */
-/* Right-aligned in the top bar and fetched on its own, so it can refresh
-   without redrawing the overview card. Reads as a soft card rather than a
-   tinted pill, so it holds its own in both themes and does not clash with the
-   sticky bar behind it. */
 .analytics-new-today-slot { margin-left: auto; }
 .analytics-new-today {
   display: inline-flex; align-items: baseline; gap: 7px;
@@ -152,14 +114,8 @@ html[data-theme="dark"] .analytics-new-today { background: var(--paper-dim); }
   color: var(--slate); background: var(--paginator-bg);
   border-color: var(--line); box-shadow: none;
 }
-
-/* ---------- Quick overview ---------- */
-/* One dominant figure (the current member total) carries the section; the
-   supporting tiles are deliberately smaller, so the eye lands on the headline
-   number first. This is a hierarchy, not three equal placards. */
 .analytics-overview-body { padding: 2px 0 8px; }
 .analytics-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-
 .analytics-overview-hero {
   display: flex; flex-direction: column; justify-content: center; gap: 4px;
   padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
@@ -182,7 +138,6 @@ html[data-theme="dark"] .analytics-overview-hero {
   color: var(--ink); font-variant-numeric: tabular-nums;
 }
 .analytics-overview-hero-caption { margin: 0; font-size: 0.84rem; color: var(--slate); }
-
 .analytics-overview-tiles {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
@@ -205,28 +160,15 @@ html[data-theme="dark"] .analytics-tile { background: var(--paper-dim); }
 .analytics-tile-note { color: var(--slate); }
 html[data-theme="dark"] .analytics-tile-value.is-up { color: #4CC38A; }
 html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
-
 @media (min-width: 820px) {
   .analytics-overview { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.95fr); align-items: stretch; }
 }
-
-/* ---------- Placeholder pages (staff / partner lytics) ---------- */
 .analytics-placeholder {
   max-width: 520px; margin: 28px auto; padding: 40px 20px; text-align: center;
   color: var(--slate); font-size: 1rem;
   border: 1px dashed var(--line); border-radius: var(--radius-m);
 }
-
-/* ---------- Grid + cards ---------- */
-/* minmax(0, 1fr): a plain single `auto` column grows to the widest child's
-   max-content, which let the six-column Members table push the whole page
-   sideways instead of scrolling inside its own box. */
 .analytics-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-
-/* Sections are flush: no outer margin and no corner rounding (the border and
-   background stay), and each one is split from the next by a plain <hr>.
-   Padding is deliberately tight: on a data page every spare pixel should hold
-   a number, not air. */
 .analytics-card {
   background: var(--paper); border: 1px solid var(--line);
   border-radius: 0; box-shadow: none;
@@ -243,17 +185,12 @@ html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
   width: 34px; height: 34px; border-radius: var(--radius-s);
   background: var(--paginator-bg); color: var(--brand-deep); flex: 0 0 auto;
 }
-/* Section headings are a clear step above body text: larger, heavier, ink.
-   The heading is also a fold handle, exactly like the panel page: tapping the
-   name opens the section, and the chevron button is the same action. */
 .analytics-card-header h2 {
   margin: 0; min-width: 0; flex: 1 1 auto;
   font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; color: var(--ink);
   cursor: pointer;
 }
 .analytics-card-header h2:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-/* Collapse: animates height without measuring it (grid rows 1fr -> 0fr). */
 .analytics-collapse {
   display: grid; grid-template-rows: 1fr; margin-top: 10px;
   transition: grid-template-rows .35s var(--panel-ease, ease), margin-top .35s var(--panel-ease, ease);
@@ -275,7 +212,6 @@ html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
 .analytics-author-likes-panel.is-collapsed > .analytics-collapse > .analytics-collapse-inner {
   visibility: hidden; transition: visibility 0s linear .35s;
 }
-
 .analytics-collapse-btn {
   width: 34px; height: 34px; padding: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -292,11 +228,6 @@ html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
 }
 .analytics-collapse-btn .ic { transition: transform .3s var(--panel-ease, ease); }
 .is-collapsed .analytics-collapse-btn .ic { transform: rotate(180deg); }
-
-/* A folded section keeps the title as its only row, with even air above and
-   below, and no orphan rule under an author header. Controls that only make
-   sense once the section is open are put away with it, so the closed page is
-   genuinely a compact index rather than a wall of steppers. */
 .analytics-card.is-collapsed { padding-bottom: 14px; }
 .analytics-card.is-collapsed > .analytics-card-header .analytics-height,
 .analytics-author-compare-panel.is-collapsed .analytics-panel-note,
@@ -305,27 +236,17 @@ html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
 .analytics-author-detail-panel.is-collapsed > .analytics-author-panel-head,
 .analytics-author-compare-panel.is-collapsed > .analytics-author-panel-head,
 .analytics-author-likes-panel.is-collapsed > .analytics-author-panel-head { border-bottom: 0; }
-
 @media (prefers-reduced-motion: reduce) {
   .analytics-collapse, .analytics-collapse-btn .ic { transition: none; }
 }
-
-/* ---------- Controls ---------- */
-/* A full-width row under the card title. It wraps a whole control at a time
-   (never mid-field), so selects and the series legend stay aligned. */
 .analytics-controls {
   display: flex; flex-wrap: wrap; align-items: flex-end;
   gap: 10px 18px; margin: 8px 0 10px;
 }
-
-/* The dropdowns live in their own row so that on a phone only THIS row scrolls
-   sideways, while the series legend (its sibling) keeps wrapping below and
-   stays fully visible. On a wide screen the row is just an inline group. */
 .analytics-filter-row {
   display: flex; flex-wrap: wrap; align-items: flex-end;
   gap: 12px 18px; min-width: 0;
 }
-
 .analytics-select { display: flex; flex-direction: column; gap: 4px; }
 .analytics-select-label {
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
@@ -343,12 +264,7 @@ html[data-theme="dark"] .analytics-tile-value.is-down { color: #FF8876; }
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-/* The closed select and the popup both follow the current theme (paper/line/
-   ink tokens flip with data-theme, like the navbar dropdown) instead of
-   staying white the way an unstyled native control does. */
 html[data-theme="dark"] .analytics-select select { background-color: var(--paper-dim); }
-/* Style the option list itself (best-effort: the popup follows the theme in
-   every browser that lets <option> take a background). */
 .analytics-select select option { background: var(--paper); color: var(--ink); }
 html[data-theme="dark"] .analytics-select select option { background: var(--paper-dim); color: var(--ink); }
 .analytics-select select:hover { border-color: var(--slate); }
@@ -358,7 +274,6 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
   border-color: color-mix(in srgb, var(--brand) 40%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent);
 }
-
 .analytics-series {
   display: flex; flex-wrap: wrap; gap: 10px 16px;
   margin: 0; padding: 0; border: 0; align-items: center;
@@ -366,8 +281,6 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
 .analytics-series-option {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 0.88rem; color: var(--ink); cursor: pointer;
-  /* A legend control, not a badge: squared with a small radius, and tall
-     enough to hit comfortably on a phone. */
   min-height: 44px;
   padding: 5px 12px; border-radius: var(--radius-s);
   border: 1px solid var(--line); background: var(--paginator-bg);
@@ -378,15 +291,8 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
   width: 11px; height: 11px; border-radius: 3px;
   background: var(--series-color, var(--brand-deep)); flex: 0 0 auto;
 }
-/* Dim a series a reader has switched off so the legend reads at a glance. */
 .analytics-series-option:has(input:not(:checked)) { opacity: 0.5; }
-
-/* ---------- Chart body ---------- */
 .analytics-chart-body { padding: 2px 0 10px; min-height: 220px; position: relative; }
-/* On a slow network the moment a control changes this section is marked
-   is-loading: its old contents are hidden behind a pulsing panel and a plain
-   "Loading…" label shows, so the reader is never left guessing whether the
-   numbers in front of them are the ones they just asked for. */
 .analytics-chart-body.is-loading > * { visibility: hidden; }
 .analytics-chart-body.is-loading::before {
   content: "Loading\2026"; position: absolute; inset: 0; z-index: 1;
@@ -403,8 +309,6 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
 .analytics-chart-canvas { width: 100%; }
 .analytics-chart-note { margin: 0 0 10px; font-size: 0.84rem; color: var(--slate); }
 .analytics-chart-note strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-/* The head-to-head note: the three gaps between the two subjects, each in
-   figures, so the comparison can be read without measuring the bars. */
 .analytics-compare-gap {
   display: inline-block;
   margin: 0 3px;
@@ -414,30 +318,20 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
 }
 .analytics-chart-empty { margin: 0; padding: 26px 0; text-align: center; color: var(--slate); }
 .analytics-svg { display: block; width: 100%; height: auto; overflow: visible; }
-
 .analytics-gridline { stroke: var(--line); stroke-width: 1; }
 .analytics-gridline--base { stroke: var(--slate); opacity: 0.6; }
 .analytics-axis-label { fill: var(--slate); font-size: 12px; font-family: inherit; }
 .analytics-axis-label--y { font-variant-numeric: tabular-nums; }
-/* The chart is drawn in real pixels, so the compact frame is the only case
-   that needs a smaller tick (the labels themselves never scale down). */
 .analytics-svg--compact .analytics-axis-label { font-size: 11px; }
-
 .analytics-bar { transition: opacity .15s ease; }
 .analytics-bar:hover { opacity: 0.82; }
 .analytics-bar--pressable { cursor: pointer; opacity: .9; }
 .analytics-bar--pressable:hover, .analytics-bar--pressable:focus { opacity: 1; outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 2px; }
 .analytics-bar-value { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: inherit; }
-
 .analytics-line { stroke-linejoin: round; stroke-linecap: round; }
 .analytics-dot { transition: r .15s ease; cursor: pointer; }
 .analytics-dot:hover { r: 5; }
-/* invisible larger tap target so a dot is easy to press on a phone */
 .analytics-dot-hit { fill: transparent; cursor: pointer; }
-
-/* ---------- Point placard (pressed/tapped dot) ---------- */
-/* Positioned by analytics.js inside .analytics-chart; pointer-events:none so
-   it can never steal the hover from the dot it belongs to. */
 .analytics-chart { position: relative; }
 .analytics-placard {
   position: absolute; z-index: 6; min-width: 130px; max-width: 210px;
@@ -454,8 +348,6 @@ html[data-theme="dark"] .analytics-select select option { background: var(--pape
 .analytics-placard-swatch { width: 9px; height: 9px; border-radius: 2px; flex: 0 0 auto; }
 .analytics-placard-name { color: var(--slate); }
 .analytics-placard-value { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
-/* the step against the previous dot; colour says the direction, so just the
-   number is written: green rose, red fell, muted unchanged */
 .analytics-placard-delta {
   margin-left: 7px; font-weight: 700; font-variant-numeric: tabular-nums;
   font-size: 0.8rem; color: var(--slate);
@@ -467,13 +359,56 @@ html[data-theme="dark"] .analytics-placard-delta.is-up { color: #4CC38A; }
 html[data-theme="dark"] .analytics-placard-delta.is-down { color: #FF8876; }
 html[data-theme="dark"] .analytics-placard { background: var(--paper-dim); }
 @media (prefers-reduced-motion: reduce) { .analytics-placard { transition: none; } }
-
 .analytics-empty { fill: var(--slate); font-size: 14px; font-family: inherit; }
 .analytics-loading { color: var(--slate); font-size: 0.92rem; padding: 18px 0; margin: 0; }
-
+.analytics-viewers-skeleton { display: none; gap: 1px; margin: 10px 0; }
+.analytics-viewers-skeleton.htmx-request { display: grid; }
+.analytics-viewer-skeleton-row {
+  display: grid; grid-template-columns: minmax(90px, 1fr) minmax(120px, 2fr) minmax(80px, 1fr);
+  gap: 12px; align-items: center; padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.analytics-viewer-skeleton-row i {
+  height: 12px; border-radius: 6px; background: var(--line);
+  animation: analytics-viewer-pulse 1.2s ease-in-out infinite alternate;
+}
+.analytics-viewer-skeleton-row i:nth-child(2) { width: 78%; }
+.analytics-viewer-skeleton-row i:nth-child(3) { width: 90%; }
+@keyframes analytics-viewer-pulse { to { opacity: 0.4; } }
+.analytics-viewers-skeleton.htmx-request ~ .analytics-viewer-list,
+.analytics-viewers-skeleton.htmx-request ~ .analytics-viewer-empty,
+.analytics-viewers-skeleton.htmx-request + #analytics-story-viewers-body .analytics-viewer-list { display: none; }
+.analytics-viewer-activity-head,
+.analytics-viewer-pagination {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 16px; margin: 8px 0 12px;
+}
+.analytics-viewer-activity-head p { margin: 0; }
+.analytics-viewer-date-controls,
+.analytics-viewer-pagination > div { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.analytics-viewer-date { min-height: 44px; padding: 8px 10px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); font: inherit; }
+html[data-theme="dark"] .analytics-viewer-date { background: var(--paper-dim); }
+.analytics-viewer-summary { color: var(--slate); font-size: 0.9rem; margin: 8px 0; }
+.analytics-viewer-list { list-style: none; padding: 0; margin: 8px 0; }
+.analytics-viewer-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 12px; padding: 12px 10px; border-bottom: 1px solid var(--line);
+}
+.analytics-viewer-story { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.analytics-viewer-name { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.analytics-viewer-row time,
+.analytics-viewer-pagination > span { color: var(--slate); font-size: 0.85rem; white-space: nowrap; }
+.analytics-viewer-empty { color: var(--slate); padding: 12px 0; margin: 0; }
+.analytics-story-viewers { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.analytics-story-viewers h3 { margin: 0; color: var(--ink); font-size: 1rem; }
+@media (max-width: 600px) {
+  .analytics-viewer-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .analytics-viewer-row time { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .analytics-viewer-skeleton-row i { animation: none; }
+}
 html[data-theme="dark"] .analytics-card { background: var(--paper-dim); }
-
-/* Week stories dialog + toast */
 .analytics-week-dialog { position: fixed; inset: 0; z-index: 1000; }
 .analytics-week-dialog[hidden] { display: none; }
 .analytics-week-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.45); }
@@ -484,9 +419,6 @@ html[data-theme="dark"] .analytics-card { background: var(--paper-dim); }
   box-shadow: var(--shadow-card); display: flex; flex-direction: column;
 }
 html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); }
-/* Enter motion: the backdrop fades and the card lifts into place, so the week
-   dialog never just pops in. Replays on every open because [hidden] removes
-   the subtree from layout. */
 .analytics-week-dialog:not([hidden]) .analytics-week-backdrop { animation: analyticsFadeIn .18s ease both; }
 .analytics-week-dialog:not([hidden]) .analytics-week-content {
   animation: analyticsWeekPop .24s cubic-bezier(.22, 1, .36, 1) both;
@@ -505,11 +437,6 @@ html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); 
 .analytics-week-close { background: transparent; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 3px 7px; cursor: pointer; color: var(--ink); }
 .analytics-week-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .analytics-week-item { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px 10px; }
-
-/* The dialog's inner data: a summary header, then one card per story. Every
-   class the fragment actually emits is styled here -- the old block targeted
-   .analytics-week-row/.analytics-week-heading, which the template no longer
-   uses, so the title read as body copy and the <ol> kept its browser indent. */
 .analytics-week-summary { margin: 0; }
 .analytics-week-range {
   margin: 0; font-size: 0.72rem; font-weight: 800;
@@ -524,9 +451,6 @@ html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); 
 .analytics-week-dates { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; margin-left: 8px; }
 .analytics-week-updated { color: var(--slate); }
 .analytics-week-empty { margin: 0; color: var(--slate); }
-
-/* The author control is a button, not body text: give it button chrome so it
-   is obviously pressable -- and legible -- in both themes. */
 .analytics-week-author {
   margin: 0 2px; padding: 1px 8px; border-radius: var(--radius-s);
   border: 1px solid var(--paginator-border); background: var(--paginator-bg);
@@ -543,8 +467,6 @@ html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); 
 }
 .analytics-week-footer { padding: 8px 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
 .analytics-week-btn { padding: 6px 11px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--paginator-bg); cursor: pointer; color: var(--ink); }
-
-/* Skimmer shown in the dialog body while the week's stories are fetched. */
 .analytics-week-skimmer { display: grid; gap: 8px; }
 .analytics-week-skel-item {
   border: 1px solid var(--line); border-radius: var(--radius-s);
@@ -556,7 +478,6 @@ html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); 
 }
 .analytics-week-skel-bar.is-short { width: min(35%, 160px); height: 8px; }
 @media (prefers-reduced-motion: reduce) { .analytics-week-skel-bar { animation: none; } }
-
 .analytics-week-error { margin: 0; color: var(--slate); text-align: center; padding: 8px 0; }
 .analytics-week-retry {
   margin-left: 6px; padding: 4px 10px; border-radius: var(--radius-s);
@@ -570,10 +491,6 @@ html[data-theme="dark"] .analytics-week-content { background: var(--paper-dim); 
   font-size: 0.9rem; z-index: 1001; box-shadow: 0 10px 30px rgba(2,6,23,0.25);
 }
 .analytics-toast[hidden] { display: none; }
-
-/* ---------- Members table (fragment from analytics_members.html) ---------- */
-/* The filter row reuses .analytics-controls; the search and date boxes match a
-   select, and follow the theme the same way. */
 .analytics-select input[type="search"],
 .analytics-select input[type="date"] {
   min-height: 44px;
@@ -595,8 +512,6 @@ html[data-theme="dark"] .analytics-select input[type="date"] { background: var(-
   border-color: color-mix(in srgb, var(--brand) 40%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent);
 }
-
-/* The "Apply" button beside a pair of date boxes; a plain themed button. */
 .analytics-apply {
   min-height: 44px;
   padding: 8px 14px; font-size: 0.88rem; font-weight: 600; font-family: inherit;
@@ -606,17 +521,11 @@ html[data-theme="dark"] .analytics-select input[type="date"] { background: var(-
 }
 .analytics-apply:hover { border-color: var(--paginator-hover-border); }
 .analytics-date-hint { flex: 1 1 100%; margin: 0; font-size: 0.72rem; color: var(--slate); }
-
-/* The moved "Stories published" tile sits above its chart with a little air. */
 .analytics-stories-tiles { margin-bottom: 14px; }
-
-/* ---------- Story picker (Story performance card) ---------- */
 .analytics-story-picker { flex: 1 1 320px; }
 .analytics-story-chosen { font-size: 0.82rem; color: var(--slate); align-self: center; }
 .analytics-story-chosen strong { color: var(--ink); }
 .analytics-story-results { flex: 1 1 100%; }
-/* Each match is a real, pressable button -- bordered, filled and given a
-   trailing chevron -- so it never reads as a plain ink heading. */
 .analytics-story-result-list {
   list-style: none; margin: 0; padding: 2px; display: grid; gap: 8px;
   max-height: 264px; overflow: auto;
@@ -642,7 +551,6 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
   outline-offset: 2px;
   border-color: color-mix(in srgb, var(--brand) 45%, transparent);
 }
-/* trailing chevron: a wordless "press me" affordance */
 .analytics-story-result::after {
   content: ""; position: absolute; right: 14px; top: 50%;
   width: 8px; height: 8px; margin-top: -5px;
@@ -654,12 +562,10 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
 .analytics-story-result-title { font-weight: 700; font-size: 0.92rem; }
 .analytics-story-result-meta { font-size: 0.76rem; color: var(--slate); }
 .analytics-story-no-results { margin: 0; font-size: 0.86rem; color: var(--slate); }
-
 .analytics-members { padding: 2px 0 10px; }
 .analytics-members-summary { margin: 0 0 12px; color: var(--slate); font-size: 0.9rem; }
 .analytics-members-summary strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .analytics-members-sep { padding: 0 3px; }
-
 .analytics-members-scroll {
   overflow-x: auto;
   max-width: 100%;
@@ -679,7 +585,6 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
 }
 .analytics-members-table tbody tr:last-child td { border-bottom: 0; }
 .analytics-members-table tbody tr:hover { background: var(--paginator-bg); }
-
 .analytics-member-id { display: inline-flex; align-items: center; gap: 10px; }
 .analytics-member-avatar {
   display: inline-flex; align-items: center; justify-content: center;
@@ -691,7 +596,6 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
 .analytics-member-main { display: flex; flex-direction: column; min-width: 0; }
 .analytics-member-email { font-weight: 600; color: var(--ink); }
 .analytics-member-sub { font-size: 0.76rem; color: var(--slate); white-space: nowrap; }
-
 .analytics-badge {
   display: inline-flex; align-items: center; white-space: nowrap;
   padding: 3px 10px; border-radius: var(--radius-s);
@@ -704,18 +608,14 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
   border-color: color-mix(in srgb, var(--success) 42%, transparent);
 }
 .analytics-badge.is-off { color: var(--slate); background: var(--paginator-bg); }
-
 .analytics-member-cats { max-width: 230px; }
 .analytics-chip {
-  /* The chamber's label shape: clipped corners rather than a pill, matching
-     .an-tag. Horizontal padding covers the 7px slant so no text is clipped. */
   display: inline-block; margin: 2px 4px 2px 0; padding: 2px 12px;
   border-radius: 0; clip-path: var(--an-clip-tag);
   font-size: 0.72rem; color: var(--ink);
   background: var(--paginator-bg);
 }
 .analytics-chip--muted { color: var(--slate); font-style: italic; }
-
 .analytics-member-when { white-space: nowrap; }
 .analytics-muted { color: var(--slate); }
 .analytics-recent-dot {
@@ -723,14 +623,7 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
   border-radius: 50%; background: var(--success); vertical-align: middle;
 }
 .analytics-members-empty { color: var(--slate); text-align: center; padding: 20px 12px; }
-
-/* The pager itself is the shared .story-pagination (base.css): centred,
-   numbered page buttons. Only a little breathing room is needed here. */
 .analytics-members-pagination { margin-top: 16px; }
-
-/* ---------- Members loading (analytics_members.js) ---------- */
-/* While a filter/pager request is in flight the body is swapped for this
-   shimmer, and its height is locked, so the page below never jumps. */
 .analytics-member-skeleton { display: grid; gap: 10px; padding: 4px 0 8px; }
 .analytics-member-skeleton-row { display: flex; align-items: center; gap: 12px; pointer-events: none; }
 .analytics-member-skeleton-avatar,
@@ -744,10 +637,7 @@ html[data-theme="dark"] .analytics-story-result { background: var(--paper-dim); 
 .analytics-member-skeleton-bar.is-short { width: min(28%, 160px); height: 8px; }
 .analytics-member-skeleton-chip { width: 68px; height: 22px; border-radius: 0; clip-path: var(--an-clip-tag); flex: 0 0 auto; }
 .analytics-member-skeleton-lines + .analytics-member-skeleton-chip { margin-left: auto; }
-/* Typing in the email box only dims the rows; it never flashes a skeleton. */
 .analytics-members.is-searching { opacity: .55; transition: opacity .18s ease; }
-
-/* ---------- Reading & editorial (fragment from analytics_reading.html) ---------- */
 .analytics-reading-range {
   margin: 2px 0 12px; font-size: 0.78rem; font-weight: 700;
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate);
@@ -772,7 +662,6 @@ html[data-theme="dark"] .analytics-reading-block { background: var(--paper-dim);
   margin-left: 8px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em;
   text-transform: uppercase; color: var(--slate); white-space: nowrap;
 }
-
 .analytics-reading-scroll { overflow-x: auto; }
 .analytics-reading-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .analytics-reading-table th {
@@ -789,7 +678,6 @@ html[data-theme="dark"] .analytics-reading-block { background: var(--paper-dim);
   color: var(--ink); font-weight: 600; text-decoration: none;
 }
 .analytics-reading-story:hover { text-decoration: underline; }
-
 .analytics-reading-cats { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
 .analytics-reading-cat-row {
   display: grid; grid-template-columns: minmax(56px, auto) 1fr auto;
@@ -807,21 +695,15 @@ html[data-theme="dark"] .analytics-reading-block { background: var(--paper-dim);
 }
 .analytics-reading-cat-num { grid-area: num; font-size: 0.82rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .analytics-reading-cat-sub { grid-area: sub; font-size: 0.72rem; color: var(--slate); }
-
 .analytics-reading-cold { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .analytics-reading-cold-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 0; font-size: 0.84rem; }
 .analytics-reading-cold-date { margin-left: auto; font-size: 0.72rem; color: var(--slate); white-space: nowrap; }
-/* The view count is the whole point of the new cold rule, so it reads as a
-   small squared counter between the category tag and the date. */
 .analytics-reading-cold-views {
   margin-left: 8px; padding: 1px 7px; font-size: 0.7rem; font-weight: 700;
   font-variant-numeric: tabular-nums; color: var(--an-accent);
   background: var(--an-accent-wash); border-radius: var(--an-radius-sq);
   white-space: nowrap;
 }
-
-/* The cold block carries its own control (the age gate), so it gets a header
-   row: the heading on the left, the "cooled since" date on the right. */
 .analytics-reading-cold-head {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px;
@@ -843,16 +725,11 @@ html[data-theme="dark"] .analytics-reading-cooled input[type="date"] { backgroun
 .analytics-reading-cooled input[type="date"]:focus-visible {
   outline: 2px solid var(--an-focus); outline-offset: 2px;
 }
-
-/* Daily story activity: the day label and its picker sit on one line, and the
-   roster scrolls vertically once a busy day runs past the card. */
 .analytics-daily-head {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 8px 12px; margin-bottom: 6px;
 }
 .analytics-daily-head .analytics-reading-range { margin: 0; }
-/* Day-by-day card nav (personalized visits, portfolio views): previous, date
-   box, next, and a Today shortcut on one wrapping row. */
 .analytics-daynav { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .analytics-daynav-btn { min-width: 44px; padding: 8px 12px; font-size: 1.05rem; line-height: 1; }
 .analytics-daynav-btn[disabled] { opacity: .4; cursor: not-allowed; }
@@ -864,7 +741,6 @@ html[data-theme="dark"] .analytics-reading-cooled input[type="date"] { backgroun
   position: sticky; top: 0; z-index: 1; background: var(--paper);
 }
 html[data-theme="dark"] .analytics-daily-scroll thead th { background: var(--paper-dim); }
-
 @media (max-width: 640px) {
   .analytics-shell { padding: 0 12px 44px; }
   .analytics-topbar { gap: 10px; }
@@ -872,10 +748,6 @@ html[data-theme="dark"] .analytics-daily-scroll thead th { background: var(--pap
   .analytics-new-today-slot { margin-left: 0; }
   .analytics-card { padding: 14px 13px 6px; }
   .analytics-card-header { align-items: flex-start; }
-
-  /* Only the dropdown row scrolls sideways instead of stacking, so a whole
-     dropdown is visible at a time and a swipe reveals the rest. The series
-     legend is a sibling and wraps underneath, always in view. */
   .analytics-controls { width: 100%; gap: 10px 12px; }
   .analytics-filter-row {
     flex-wrap: wrap;
@@ -885,26 +757,17 @@ html[data-theme="dark"] .analytics-daily-scroll thead th { background: var(--pap
   }
   .analytics-select { flex: 0 0 auto; }
   .analytics-select select { width: auto; }
-
   .analytics-series { flex: 1 1 100%; gap: 8px 10px; }
   .analytics-series-option { font-size: 0.82rem; padding: 5px 9px; }
-
   .analytics-members-table { font-size: 0.84rem; }
   .analytics-members-table th,
   .analytics-members-table td { padding: 9px 9px; }
   .analytics-member-cats { max-width: 150px; }
   .analytics-member-sub { white-space: normal; }
-
   .analytics-info { padding: 6px 9px; }
   .analytics-info span { display: none; }
   .analytics-guide-card { padding: 10px 12px; }
 }
-
-/* ---------- "How this works" guide ---------- */
-/* A plain bottom card: the page stays visible and each step scrolls its
-   section into view and outlines it. No spring motion, no pulsing, no dot row
-   (a dot per section pushed the card wider than a phone). The step counter in
-   the kicker says where the reader is. */
 .analytics-guide {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 960;
   display: flex; justify-content: center;
@@ -948,8 +811,6 @@ html[data-theme="dark"] .analytics-guide-card { background: var(--paper-dim); bo
 .analytics-guide-nav:hover { border-color: var(--paginator-hover-border); }
 .analytics-guide-nav:disabled { opacity: .4; cursor: default; }
 .analytics-guide-nav--primary { color: #04121a; background: var(--brand-deep); border-color: var(--brand-deep); }
-
-/* The section a step is describing: a plain outline, no animation. */
 [data-guide-title].is-guided {
   outline: 2px solid color-mix(in srgb, var(--brand) 65%, transparent);
   outline-offset: 3px;
@@ -958,13 +819,8 @@ html[data-theme="dark"] .analytics-guide-card { background: var(--paper-dim); bo
 html[data-theme="dark"] [data-guide-title].is-guided {
   outline-color: color-mix(in srgb, var(--brand-deep) 65%, transparent);
 }
-
-/* ---------- Story KPI strip (fragment from analytics_story_kpis.html) ---------- */
-/* Reserves room for the four tiles so the card never jumps while the totals
-   arrive over htmx. */
 .analytics-kpis-body { min-height: 172px; }
 .analytics-kpis { padding: 2px 0 10px; }
-
 .analytics-kpi-controls {
   display: flex; flex-wrap: wrap; align-items: flex-end;
   gap: 10px 14px; margin: 0 0 12px;
@@ -972,8 +828,6 @@ html[data-theme="dark"] [data-guide-title].is-guided {
 .analytics-kpi-dates {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px;
 }
-
-/* A squared segmented control: one outline, flush cells, no pill. */
 .analytics-segmented {
   display: inline-flex; margin: 0; padding: 0;
   border: 1px solid var(--an-line); border-radius: var(--an-radius-sq);
@@ -991,12 +845,10 @@ html[data-theme="dark"] [data-guide-title].is-guided {
 .analytics-seg:hover { color: var(--an-ink); background: var(--an-surface-sunken); }
 .analytics-seg.is-active { color: var(--an-on-accent); background: var(--an-accent-fill); }
 .analytics-seg:focus-visible { outline: 2px solid var(--an-focus); outline-offset: -2px; }
-
 .analytics-kpis-range {
   margin: 0 0 10px; font-size: var(--an-text-xs); font-weight: 700;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--an-muted);
 }
-
 .analytics-kpis-list {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -1020,9 +872,6 @@ html[data-theme="dark"] [data-guide-title].is-guided {
   margin: 0; display: flex; align-items: center; flex-wrap: wrap;
   gap: 6px 8px; font-size: var(--an-text-xs); color: var(--an-muted);
 }
-
-/* Delta chip: a signed number plus a direction triangle, so the meaning is
-   never carried by colour alone. */
 .analytics-delta {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 1px 8px; border-radius: var(--an-radius-sq);
@@ -1039,9 +888,7 @@ html[data-theme="dark"] [data-guide-title].is-guided {
 .analytics-delta.is-down::before { border-top: 5px solid currentColor; }
 .analytics-delta.is-flat { color: var(--an-muted); background: var(--an-surface-sunken); }
 .analytics-delta.is-flat::before { width: 8px; height: 2px; border: 0; background: currentColor; }
-
 .analytics-kpis-empty { margin: 12px 0 0; font-size: 0.86rem; color: var(--an-muted); }
-
 @media (max-width: 640px) {
   .analytics-kpi-controls { gap: 10px; }
   .analytics-segmented { width: 100%; }
@@ -1052,12 +899,6 @@ html[data-theme="dark"] [data-guide-title].is-guided {
 @media (prefers-reduced-motion: reduce) {
   .analytics-seg { transition: none; }
 }
-
-/* ---------- ApexCharts chrome (renderer: analytics_apex.js) ---------- */
-/* Apex ships its own stylesheet. These rules re-point it at the newsroom ink
-   and line tokens and strip the bits of its default skin we do not want (the
-   drop-shadowed tooltip, the legend box). Nothing here sets layout: the chart
-   height still comes from the per-chart control, never from CSS. */
 .analytics-chart-canvas .apexcharts-canvas { font-family: inherit !important; }
 .analytics-chart-canvas .apexcharts-tooltip {
   border: 1px solid var(--line) !important;
@@ -1072,16 +913,8 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
 .analytics-chart-canvas .apexcharts-xaxistooltip,
 .analytics-chart-canvas .apexcharts-yaxistooltip { display: none !important; }
 .analytics-chart-canvas .apexcharts-gridline { stroke: var(--line); }
-
-/* Our own tooltip body, built by analytics_apex.js so it carries the same
-   swatch/name/value/step rows the hand-drawn placard used. */
 .analytics-apex-tip { display: flex; flex-direction: column; gap: 3px; padding: 2px; }
 .analytics-apex-tip .analytics-placard-row { font-size: 0.75rem; }
-
-/* ---------- Placeholder chambers (staff / author / partner) ---------- */
-/* The unbuilt chambers now use the same card chrome as a real lytics section,
-   so a placeholder reads as "this panel exists, it is just empty" rather than
-   as an unstyled paragraph stranded on the page. */
 .analytics-placeholder-card {
   display: flex; align-items: center; justify-content: center;
   min-height: 260px; padding: 40px 24px;
@@ -1091,23 +924,12 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
   max-width: 460px; text-align: center;
   color: var(--slate); font-size: var(--an-text-m);
 }
-
-/* ---------- Authors (fragments from analytics_authors.html et al) ---------- */
-/* The people-facing chamber, laid out as a master and a detail side by side
-   rather than as a stack of tall cards: the author list is the master on the
-   left, the opened author is the detail on the right. Everything reads in the
-   same paper-and-ink grammar as the other chambers -- same avatars, chips and
-   pager -- but the page itself is built to be scanned, not scrolled. */
-
-/* --- The window strip: presets, a free "since" date, and the headline row -- */
 .analytics-author-window { margin-bottom: var(--an-gap-m); }
 .analytics-author-window-body { min-width: 0; }
-
 .analytics-author-summary {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--an-gap-s) var(--an-gap-l);
   padding: var(--an-pad-card);
   border: 1px solid var(--an-line);
-  /* border-left: 3px solid var(--an-accent); */
   border-radius: var(--an-radius-m);
   background: var(--an-surface);
   box-shadow: var(--an-shadow-1);
@@ -1121,7 +943,6 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
   text-transform: uppercase; color: var(--an-muted);
 }
 .analytics-author-window-ago { font-weight: 500; font-size: var(--an-text-s); color: var(--an-accent); }
-
 .analytics-author-figures {
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--an-gap-s) var(--an-gap-l);
@@ -1133,13 +954,10 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
 }
 .analytics-author-figure-label { font-size: var(--an-text-xs); color: var(--an-muted); }
 .analytics-author-figure .analytics-delta { margin-top: 2px; }
-
-/* --- The split: master list on the left, detail on the right -------------- */
 .analytics-author-split {
   display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: var(--an-gap-l); align-items: start;
 }
-
 .analytics-author-master,
 .analytics-author-detail-panel,
 .analytics-author-compare-panel,
@@ -1153,7 +971,6 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
 .analytics-author-master { position: sticky; top: 16px; }
 .analytics-author-compare-panel,
 .analytics-author-likes-panel { margin-top: var(--an-gap-l); }
-
 .analytics-author-panel-head {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
   padding: var(--an-gap-s) var(--an-pad-card);
@@ -1167,8 +984,6 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
 .analytics-panel-note {
   margin: 0 0 0 auto; font-size: var(--an-text-xs); color: var(--an-muted);
 }
-
-/* The range and the free "since" date, pushed to the right of the head. */
 .analytics-author-range {
   margin: 0 0 0 auto; padding: 0; border: 0; background: none;
   display: inline-flex; align-items: flex-end; gap: 10px;
@@ -1184,25 +999,20 @@ html[data-theme="dark"] .analytics-chart-canvas .apexcharts-tooltip {
 }
 .analytics-since input[type="date"]:hover { border-color: var(--slate); }
 html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--paper-dim); }
-
 .analytics-visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-
-/* --- The master list: one compact, pressable row per author ---------------- */
 .analytics-list-summary {
   margin: 0; padding: 12px var(--an-pad-card) 0;
   color: var(--an-muted); font-size: var(--an-text-s);
 }
 .analytics-list-summary strong { color: var(--an-ink); font-variant-numeric: tabular-nums; }
-
 .analytics-author-list {
   list-style: none; margin: 0; padding: 8px;
   display: grid; gap: 4px;
 }
 .analytics-author-item { min-width: 0; }
-
 .analytics-author-card {
   width: 100%; display: grid; align-items: center; gap: 12px;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -1213,12 +1023,10 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 }
 .analytics-author-card:hover { background: var(--paginator-bg); border-color: var(--line); }
 .analytics-author-card:focus-visible { outline: 2px solid var(--an-focus); outline-offset: 2px; }
-
 .analytics-author-item.is-selected .analytics-author-card {
   background: color-mix(in srgb, var(--brand) 10%, transparent);
   border-color: color-mix(in srgb, var(--brand) 34%, transparent);
 }
-
 .analytics-author-rank {
   min-width: 22px; font-size: var(--an-text-xs); font-weight: 700;
   color: var(--an-muted); font-variant-numeric: tabular-nums; text-align: right;
@@ -1230,7 +1038,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 }
 .analytics-author-item.is-selected .analytics-author-card-name { color: var(--brand-deep); }
 .analytics-author-card-meta { font-size: var(--an-text-xs); color: var(--an-muted); }
-
 .analytics-author-card-share {
   display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
   min-width: 84px;
@@ -1246,17 +1053,11 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 .analytics-authors-share-num {
   font-size: var(--an-text-xs); color: var(--an-muted); font-variant-numeric: tabular-nums;
 }
-
-/* --- The detail panel: one author, read at a glance ----------------------- */
 .analytics-author-detail { padding: var(--an-pad-card); }
 .analytics-author-detail-hint {
   margin: 0; padding: 26px 6px; max-width: 40ch;
   color: var(--an-muted); font-size: var(--an-text-m); line-height: 1.5;
 }
-
-/* The shimmer that stands in while one author's detail is fetched. Shaped
-   like the real panel -- profile, figures, two blocks -- so the panel keeps
-   its size and the wait reads as loading rather than a dimmed sentence. */
 .analytics-author-skel { display: grid; gap: 14px; }
 .analytics-author-skel-profile { display: flex; align-items: center; gap: 14px; }
 .analytics-author-skel-avatar { width: 54px; height: 54px; border-radius: 50%; flex: 0 0 auto; }
@@ -1275,13 +1076,11 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 .analytics-author-skel-stat { height: 40px; border-radius: var(--an-radius); }
 .analytics-author-skel-block { display: block; height: 96px; border-radius: var(--an-radius-m); }
 .analytics-author-skel-block.is-short { height: 72px; }
-
 .analytics-author-profile { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .analytics-author-profile-id { min-width: 0; flex: 1 1 auto; }
 .analytics-author-profile-name { margin: 0 0 2px; font-size: var(--an-text-l); font-weight: 700; color: var(--an-ink); }
 .analytics-author-profile-meta { margin: 0; font-size: var(--an-text-xs); color: var(--an-muted); }
 .analytics-author-profile-sub { margin: 4px 0 0; font-size: var(--an-text-xs); color: var(--an-muted); }
-
 .analytics-author-stats {
   list-style: none; margin: 0 0 10px; padding: 12px 0;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
@@ -1294,7 +1093,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 }
 .analytics-author-stat-label { font-size: var(--an-text-xs); color: var(--an-muted); }
 .analytics-author-window-note { margin: 0 0 16px; font-size: var(--an-text-xs); color: var(--an-muted); }
-
 .analytics-author-block { margin-top: 18px; min-width: 0; }
 .analytics-author-block-title {
   margin: 0 0 10px; display: flex; align-items: center; gap: 8px;
@@ -1305,7 +1103,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   background: var(--an-accent-wash); color: var(--an-accent);
 }
 .analytics-author-scroll { overflow-x: auto; }
-
 .analytics-author-likers { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .analytics-author-liker {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
@@ -1318,8 +1115,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   grid-column: 2; font-size: var(--an-text-xs); color: var(--brand-deep);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-
-/* --- Compare authors: a football-style head-to-head board ----------------- */
 .analytics-author-compare { padding: var(--an-pad-card); }
 .analytics-compare-form { display: grid; gap: 10px; margin-bottom: 16px; }
 .analytics-compare-window-row,
@@ -1345,7 +1140,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 }
 .analytics-compare-body { min-width: 0; }
 .analytics-compare-hint { margin: 0; }
-
 .analytics-compare { display: grid; gap: 14px; }
 .analytics-compare-board {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1418,8 +1212,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 .analytics-compare-label {
   text-align: center; font-size: var(--an-text-xs); color: var(--an-muted);
 }
-
-/* The Compare button sits at the end of the author profile row. */
 .analytics-compare-start {
   margin-left: auto; flex: 0 0 auto;
   min-height: 36px; padding: 6px 12px;
@@ -1430,8 +1222,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
               background var(--an-dur-micro) var(--an-ease-out);
 }
 .analytics-compare-start:hover { border-color: var(--paginator-hover-border); }
-
-/* --- Shared compact table grammar (stories, likes) ------------------------ */
 .analytics-authors-scroll { overflow-x: auto; }
 .analytics-authors-table { width: 100%; border-collapse: collapse; font-size: var(--an-text-s); }
 .analytics-authors-table th {
@@ -1450,8 +1240,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   margin: 0; padding: 26px var(--an-pad-card); text-align: center;
   color: var(--an-muted); font-size: var(--an-text-s);
 }
-
-/* The inline author press, used in the likes table. */
 .analytics-author-open {
   border: 0; background: none; padding: 0; margin: 0;
   font: inherit; color: inherit; text-align: left; cursor: pointer;
@@ -1469,7 +1257,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   border-color: var(--paginator-hover-border);
   background: color-mix(in srgb, var(--brand) 14%, transparent);
 }
-
 .analytics-author-likes-scroll { overflow-x: auto; }
 .analytics-likes-table { width: 100%; border-collapse: collapse; font-size: var(--an-text-s); }
 .analytics-likes-table th {
@@ -1483,21 +1270,14 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 }
 .analytics-likes-table tbody tr:last-child td { border-bottom: 0; }
 .analytics-likes-table tbody tr:hover { background: var(--paginator-bg); }
-
-/* Pager, shared by every paged list on the page. */
 .analytics-list-pagination { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 12px 6px 4px; }
 .analytics-list-pagination-status { font-size: var(--an-text-xs); color: var(--an-muted); }
-
-/* Avatar size steps. The Members table uses the default 34px; the detail head
-   wants a little more presence, an inline like row a little less. */
 .analytics-member-avatar--sm { width: 28px; height: 28px; font-size: 0.78rem; }
 .analytics-member-avatar--lg { width: 46px; height: 46px; font-size: 1.05rem; }
-
 @media (max-width: 980px) {
   .analytics-author-split { grid-template-columns: minmax(0, 1fr); }
   .analytics-author-master { position: static; }
 }
-
 @media (max-width: 760px) {
   .analytics-author-range { margin-left: 0; width: 100%; }
   .analytics-author-figures { gap: 10px 18px; }
@@ -1522,12 +1302,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   .analytics-compare-pickers .analytics-apply { flex: 1 1 100%; }
   .analytics-compare-vs { padding-bottom: 10px; }
 }
-
-
-
-/* Keep horizontal scrolling inside the data surface, never on the whole page.
-   The table headers remain visible on phones instead of collapsing every
-   cell into a cramped label/value stack. */
 .analytics-shell,
 .analytics-grid,
 .analytics-card,
@@ -1536,7 +1310,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 .lytics-layout,
 .analytics-content,
 .analytic-content { min-width: 0; }
-
 .analytics-members-scroll,
 .analytics-reading-scroll,
 .analytics-author-scroll,
@@ -1558,7 +1331,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   scrollbar-width: thin;
   scrollbar-color: var(--slate) transparent;
 }
-
 .analytics-members-table { min-width: 760px; }
 .analytics-reading-table,
 .analytics-authors-table,
@@ -1573,7 +1345,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
 .analytics-table,
 .analytic-table,
 .lytics-table { width: 100%; white-space: normal; }
-
 .analytics-table-wrap::-webkit-scrollbar,
 .analytics-members-scroll::-webkit-scrollbar,
 .analytics-reading-scroll::-webkit-scrollbar,
@@ -1589,7 +1360,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   background: rgba(15, 27, 40, 0.25);
   border-radius: 4px;
 }
-
 @media (max-width: 719px) {
   .analytics-card { padding: 12px 12px 6px; }
   .analytics-card-header { flex-wrap: wrap; gap: 8px; }
@@ -1608,8 +1378,6 @@ html[data-theme="dark"] .analytics-since input[type="date"] { background: var(--
   }
   .analytics-chamber { flex: 0 0 auto; }
 }
-
-/* ---------- Author lytics: standing and reach (rank, rhythm, readership, reader response) ---------- */
 .analytics-insights {
   --ai-c1: #0b6e8a; --ai-c2: #22d3ee; --ai-c3: #0e1b2c; --ai-c4: #5b6b7c; --ai-c5: #9fe9f6; --ai-other: #c3cdd8;
 }
@@ -1626,11 +1394,9 @@ html[data-theme="dark"] .analytics-insights {
 .analytics-insight-big { margin: 0; font-size: var(--an-text-xl, 1.8rem); font-weight: 800; line-height: 1.1; color: var(--an-ink); }
 .analytics-insight-note { margin: 6px 0 0; font-size: var(--an-text-xs); color: var(--an-muted); }
 .analytics-insight-top a { color: var(--an-accent); text-decoration: underline; text-underline-offset: 3px; }
-
 .analytics-rank-bars { display: flex; align-items: flex-end; gap: 3px; height: 40px; margin-top: 10px; }
 .analytics-rank-bar { flex: 1 1 0; max-width: 18px; min-height: 3px; background: var(--an-line-strong); }
 .analytics-rank-bar.is-me { background: var(--an-accent); box-shadow: inset 0 0 0 1px var(--an-focus); }
-
 .analytics-rhythm { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .analytics-rhythm-col { display: flex; flex-direction: column; min-width: 0; }
 .analytics-rhythm-plot {
@@ -1654,7 +1420,6 @@ html[data-theme="dark"] .analytics-insights {
 }
 .analytics-rhythm-label small { font-size: 0.62rem; font-weight: 600; color: var(--an-ink); }
 .analytics-rhythm-col.is-current .analytics-rhythm-label { color: var(--an-ink); box-shadow: 0 2px 0 var(--an-accent); }
-
 .analytics-donut-wrap { display: grid; gap: 12px; justify-items: center; }
 .analytics-donut { width: min(170px, 60%); }
 .analytics-donut svg { display: block; width: 100%; height: auto; }
@@ -1673,7 +1438,6 @@ html[data-theme="dark"] .analytics-insights {
 .analytics-legend-value { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .analytics-legend-value strong { font-size: var(--an-text-s); color: var(--an-ink); }
 .analytics-legend-value small, .analytics-response-nums small { font-size: 0.7rem; color: var(--an-muted); }
-
 .analytics-response { display: grid; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
 .analytics-response li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy nums" "track track"; align-items: center; gap: 5px 12px; }
 .analytics-response-copy { grid-area: copy; display: flex; flex-direction: column; min-width: 0; }

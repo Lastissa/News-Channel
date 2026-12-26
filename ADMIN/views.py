@@ -153,7 +153,9 @@ from ADMIN.analytics import (
     stories_per_week,
     story_kpis,
     story_performance,
+    story_performance_viewers,
     story_search,
+    story_viewer_activity,
     trends,
     week_stories,
     week_window,
@@ -1412,10 +1414,92 @@ class AnalyticsStoryPerformanceView(View):
         else:
             series_keys = set(DEFAULT_STORY_PERFORMANCE_SERIES)
 
+        chart = story_performance(
+            blog_id, bucket, selected_range, series_keys, start_iso, end_iso
+        )
+        context = {"chart": chart}
+        if chart["story"]:
+            viewer_page = story_performance_viewers(
+                blog_id,
+                bucket,
+                selected_range,
+                start_iso,
+                end_iso,
+                request.GET.get("page", 1),
+            )
+            context["viewer_page"] = viewer_page
+            context["viewer_url"] = reverse("control:analytics_story_viewers")
+            context["viewer_query"] = urlencode(
+                {
+                    "story": blog_id,
+                    "bucket": bucket,
+                    "range": selected_range,
+                    "start": start_iso,
+                    "end": end_iso,
+                }
+            )
         return render(
-            request,
-            "ADMIN/partials/analytics_story_performance.html",
-            {"chart": story_performance(blog_id, bucket, selected_range, series_keys, start_iso, end_iso)},
+            request, "ADMIN/partials/analytics_story_performance.html", context
+        )
+
+
+class AnalyticsStoryViewersView(View):
+    """htmx fragment: signed-in opens of the selected story."""
+
+    def get(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        blog_id = request.GET.get("story", "").strip()
+        bucket = (request.GET.get("bucket") or DEFAULT_TREND_BUCKET).strip()
+        selected_range = (request.GET.get("range") or DEFAULT_TREND_RANGE).strip()
+        start_iso = (request.GET.get("start") or "").strip()
+        end_iso = (request.GET.get("end") or "").strip()
+        viewer_page = story_performance_viewers(
+            int(blog_id) if blog_id.isdigit() else None,
+            bucket,
+            selected_range,
+            start_iso,
+            end_iso,
+            request.GET.get("page", 1),
+        )
+        context = {"viewer_page": viewer_page}
+        context.update(
+            {
+                "viewer_url": reverse("control:analytics_story_viewers"),
+                "viewer_query": urlencode(
+                    {
+                        "story": blog_id,
+                        "bucket": bucket,
+                        "range": selected_range,
+                        "start": start_iso,
+                        "end": end_iso,
+                    }
+                ),
+            }
+        )
+        return render(
+            request, "ADMIN/partials/analytics_story_viewers.html", context
+        )
+
+
+class AnalyticsStoryViewerActivityView(View):
+    """htmx fragment: signed-in story views recorded on one local day."""
+
+    def get(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        context = story_viewer_activity(
+            request.GET.get("day"), request.GET.get("page", 1)
+        )
+        context["viewer_url"] = reverse("control:analytics_story_viewer_activity")
+        context["previous_day"] = context["day"] - timedelta(days=1)
+        context["next_day"] = min(
+            context["day"] + timedelta(days=1), context["today"]
+        )
+        return render(
+            request, "ADMIN/partials/analytics_story_viewer_activity.html", context
         )
 
 

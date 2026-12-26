@@ -1,15 +1,5 @@
-/* Add news editor: heavy chrome pulled in by the light loader script.
-   The base layout skeleton lives inline in the template; this file adds the
-   full polish and is cacheable across visits. Motion uses transform and
-   opacity only and is switched off by the prefers-reduced-motion rule in
-   base.css. Buttons keep the small --radius-s corner, labels are
-   parallelograms (AGENT.MD). */
-
 :root { --editor-ease: cubic-bezier(0.22, 1, 0.36, 1); }
-
 html.editor-modal-open { overflow: hidden; }
-
-/* ---------- panes ---------- */
 .editor-pane-header {
   flex-shrink: 0;
   display: flex;
@@ -24,43 +14,31 @@ html.editor-modal-open { overflow: hidden; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-
 .editor-form-scroll,
 .editor-preview-scroll {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
   overscroll-behavior: contain;
-  /* No smooth scrolling and no scroll anchoring inside the editor: the
-     preview is re-rendered as the author types, and either of these would
-     make the pane appear to scroll to the top on its own. */
   scroll-behavior: auto;
   overflow-anchor: none;
 }
-
 .editor-form-scroll { padding: 16px; }
 .editor-preview-scroll { background: var(--nav-bg); padding: 10px; }
-
 .editor-form { display: flex; flex-direction: column; gap: 18px; }
-
 .second-tab { background-color: var(--paper); padding: 0; width: 100%; margin: 0; }
-
 @keyframes editorPaneIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 .editor-preview-pane,
 .editor-form-pane { animation: editorPaneIn 0.3s var(--editor-ease) both; }
-
-/* ---------- toolbar ---------- */
 .editor-status > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor-draft-status.is-error { color: var(--danger); }
 .editor-draft-status:empty { display: none; }
-
 .editor-loading-note { animation: editor-note-pulse 1.4s ease-in-out infinite; }
 @keyframes editor-note-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .editor-shell.is-ready .editor-loading-note { display: none; }
-
 .editor-btn,
 .editor-publish-btn,
 .editor-tab,
@@ -71,17 +49,14 @@ html.editor-modal-open { overflow: hidden; }
 .editor-modal-btn {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
 }
-
 .editor-btn:hover,
 .editor-btn:focus-visible { border-color: var(--amber-alt); background: var(--paper-dim); }
 .editor-btn[hidden] { display: none; }
 .editor-btn.is-off { background: var(--surface); color: var(--ink-soft); }
-
 .editor-publish-btn:hover:not(:disabled),
 .editor-publish-btn:focus-visible:not(:disabled) { background: var(--amber-alt-deep); border-color: var(--amber-alt-deep); }
 .editor-publish-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .editor-publish-btn.is-pending { opacity: 0.6; pointer-events: none; }
-
 .editor-btn-icon {
   display: inline-flex;
   align-items: center;
@@ -92,7 +67,6 @@ html.editor-modal-open { overflow: hidden; }
   line-height: 1;
 }
 .editor-btn-icon svg { display: block; }
-
 .draft-slot-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .draft-slot-actions-secondary {
   display: inline-flex;
@@ -132,17 +106,10 @@ html.editor-modal-open { overflow: hidden; }
 .draft-icon-btn--share:focus-visible {
   background: var(--paper-dim);
 }
-
 .editor-btn:focus-visible,
 .editor-publish-btn:focus-visible,
 .editor-tab:focus-visible { outline: 2px solid var(--amber-alt-deep); outline-offset: 2px; }
-
-/* ---------- fields ---------- */
 .editor-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-
-/* Table of contents picker. The author chooses Off or one of three collapse
-   levels; this only changes how the contents list looks, never the story's
-   last published time (the note under the select says so). */
 .editor-toc {
   border: 1px solid var(--line);
   background: var(--input-fill);
@@ -150,24 +117,16 @@ html.editor-modal-open { overflow: hidden; }
   gap: 8px;
   border-radius: 0;
 }
-
 .editor-toc select {
   background: var(--surface);
   font-weight: 600;
 }
-
 .editor-toc-note {
   color: var(--ink-soft);
   font-size: 0.82rem;
   line-height: 1.4;
 }
-
 .editor-toc-note strong { color: var(--ink); }
-
-/* Five minute grace note. Both editors show it above the workspace so the
-   author knows up front that a fix made within 5 minutes of publishing is
-   saved but does not move the story's last modified time. The skeleton copy in
-   add_news.html / edit_news.html matches this rule for the pre-load paint. */
 .editor-grace-note {
   margin: 0 0 14px;
   padding: 9px 13px;
@@ -178,9 +137,7 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.82rem;
   line-height: 1.45;
 }
-
 .editor-grace-note strong { color: var(--ink); }
-
 .editor-field label {
   font-size: 0.74rem;
   font-weight: 700;
@@ -188,9 +145,7 @@ html.editor-modal-open { overflow: hidden; }
   text-transform: uppercase;
   color: var(--ink);
 }
-
 .editor-field label small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
-
 .editor-field input,
 .editor-field select,
 .editor-field textarea {
@@ -204,9 +159,7 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.94rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
-
 .editor-field textarea { resize: vertical; min-height: 320px; line-height: 1.6; font-family: var(--font-body); }
-
 .editor-field input:focus,
 .editor-field select:focus,
 .editor-field textarea:focus {
@@ -215,12 +168,9 @@ html.editor-modal-open { overflow: hidden; }
   background: var(--surface);
   box-shadow: 0 0 0 3px rgba(15, 113, 15, 0.14);
 }
-
 .editor-field input.is-error { border-color: var(--danger); }
 .editor-field input:disabled { background: var(--paper-dim, var(--input-fill)); color: var(--ink); cursor: not-allowed; }
-
 .editor-image-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
 .editor-upload-btn {
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
@@ -233,10 +183,8 @@ html.editor-modal-open { overflow: hidden; }
   padding: 6px 11px;
   cursor: pointer;
 }
-
 .editor-upload-btn:hover,
 .editor-upload-btn:focus-visible { border-color: var(--amber-alt-deep); color: var(--amber-alt-deep); }
-
 .editor-image-filename {
   color: var(--ink-soft);
   font-size: 0.78rem;
@@ -246,27 +194,19 @@ html.editor-modal-open { overflow: hidden; }
   white-space: nowrap;
   max-width: 220px;
 }
-
 .editor-image-clear-btn { color: var(--danger); }
 .editor-image-clear-btn:hover,
 .editor-image-clear-btn:focus-visible { border-color: var(--danger); color: var(--danger); }
-
 .editor-image-actions [hidden],
 .editor-field[hidden] { display: none; }
-
 .editor-field[data-editor-image-quality-field]:not([hidden]) { animation: editorPaneIn 0.28s var(--editor-ease) both; }
-
-/* ---------- preview ---------- */
 .editor-preview-frame {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   padding: 18px 16px;
 }
-
 .editor-preview-empty { color: var(--ink); font-size: 0.9rem; text-align: center; padding: 40px 10px; }
-
-/* ---------- insert bar above the content box ---------- */
 .editor-insert-bar {
   position: sticky;
   top: -1px;
@@ -279,18 +219,9 @@ html.editor-modal-open { overflow: hidden; }
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
-
 .editor-insert-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--slate); }
-
 .editor-insert-group { display: inline-flex; gap: 4px; flex: 0 0 auto; }
 .editor-insert-group + .editor-insert-group { padding-left: 10px; border-left: 1px solid var(--line); }
-
-/* Resting state is a visible chip in BOTH themes. `--surface` used to match
-   the bar behind it, so in light mode a white button sat on a white strip with
-   only a hairline border -- it read as plain text until you hovered. On mobile
-   this strip is a swipeable row of those chips (see the max-width rule near the
-   bottom), which is exactly where a hover-only affordance disappears. The fill,
-   border and shadow give real button shape with no hover at all. */
 .editor-insert-btn {
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   border-radius: var(--radius-s);
@@ -306,12 +237,9 @@ html.editor-modal-open { overflow: hidden; }
   touch-action: manipulation;
   box-shadow: 0 1px 2px rgba(14, 27, 44, 0.14);
 }
-
 .editor-insert-btn:hover { background: var(--input-fill); border-color: var(--ink); }
 .editor-insert-btn:active { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateY(1px); box-shadow: none; }
 .editor-insert-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-
-/* ---------- formatting guide ---------- */
 .format-guide {
   border: 1px solid var(--line);
   border-left: 4px solid var(--amber-alt);
@@ -321,7 +249,6 @@ html.editor-modal-open { overflow: hidden; }
   box-shadow: var(--shadow-raised);
   overflow: hidden;
 }
-
 .fg-head {
   display: flex;
   align-items: center;
@@ -331,14 +258,10 @@ html.editor-modal-open { overflow: hidden; }
   background: var(--nav-bg);
   color: var(--nav-fg);
 }
-
 .fg-head-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-
 .fg-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--nav-fg); }
 .fg-sub { margin: 0; font-size: 0.8rem; line-height: 1.4; color: var(--nav-fg-light); }
-
 .fg-head-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-
 .fg-copy,
 .fg-toggle {
   border: 1px solid rgba(246, 243, 237, 0.4);
@@ -353,40 +276,26 @@ html.editor-modal-open { overflow: hidden; }
   cursor: pointer;
   white-space: nowrap;
 }
-
 .fg-copy:hover,
 .fg-copy:focus-visible { background: rgba(246, 243, 237, 0.14); border-color: var(--nav-fg); outline: none; }
-
-/* the toggle is the one thing that must be seen while the guide is closed */
 .fg-toggle { background: var(--amber-alt); border-color: var(--amber-alt); color: #fff; }
 .fg-toggle:hover,
 .fg-toggle:focus-visible { background: var(--amber-alt-deep); border-color: var(--amber-alt-deep); outline: none; }
-
-/* nothing to copy while the guide is closed */
 .format-guide.is-collapsed .fg-copy { display: none; }
-
-/* collapse: animates height with grid rows, no fixed pixel heights needed */
 .fg-body-wrap {
   display: grid;
   grid-template-rows: 1fr;
   transition: grid-template-rows 0.34s var(--editor-ease);
 }
-
 .fg-body { min-height: 0; overflow: hidden; padding: 0 16px; }
 .fg-body > :first-child { margin-top: 16px; }
 .fg-body > :last-child { margin-bottom: 18px; }
-
 .format-guide.is-collapsed .fg-body-wrap { grid-template-rows: 0fr; }
 .format-guide.is-collapsed .fg-body { visibility: hidden; transition: visibility 0s 0.34s; }
-
 .fg-intro { margin: 0 0 16px; font-size: 0.88rem; line-height: 1.55; color: var(--ink-soft); }
-
 .fg-block h3 { margin: 0 0 10px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .fg-block h3 span { font-weight: 400; font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--ink); margin-left: 6px; }
-
 .fg-block + .fg-block { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-
-/* the five review checks get their own highlighted panel */
 .fg-block.fg-block-key {
   margin-top: 0;
   padding: 14px;
@@ -396,9 +305,7 @@ html.editor-modal-open { overflow: hidden; }
   background: var(--paper-dim);
   background: color-mix(in srgb, var(--amber-alt) 7%, var(--surface));
 }
-
 .fg-block-key + .fg-block { margin-top: 16px; }
-
 .fg-rules {
   margin: 0;
   padding: 0;
@@ -410,7 +317,6 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.9rem;
   line-height: 1.55;
 }
-
 .fg-rules li {
   counter-increment: fg-rule;
   display: grid;
@@ -418,7 +324,6 @@ html.editor-modal-open { overflow: hidden; }
   gap: 10px;
   align-items: start;
 }
-
 .fg-rules li::before {
   content: counter(fg-rule);
   display: grid;
@@ -432,11 +337,8 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.72rem;
   font-weight: 700;
 }
-
 .fg-rules-key li::before { background: var(--amber-alt); color: #fff; }
-
 .fg-table { margin: 0; border-top: 1px solid var(--line); }
-
 .fg-row {
   display: grid;
   grid-template-columns: 11rem 1fr;
@@ -446,10 +348,8 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.9rem;
   line-height: 1.5;
 }
-
 .fg-row dt { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .fg-row dd { margin: 0; color: var(--ink); }
-
 .format-guide code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
@@ -457,12 +357,8 @@ html.editor-modal-open { overflow: hidden; }
   border-radius: 3px;
   background: var(--input-fill);
 }
-
 .fg-note { margin: 10px 0 0; font-size: 0.84rem; color: var(--ink); }
-
-/* ---------- dialogs (validation + archive picker) ---------- */
 .editor-modal[hidden] { display: none; }
-
 .editor-modal {
   position: fixed;
   inset: 0;
@@ -472,7 +368,6 @@ html.editor-modal-open { overflow: hidden; }
   justify-content: center;
   padding: 16px;
 }
-
 .editor-modal-backdrop {
   position: absolute;
   inset: 0;
@@ -480,7 +375,6 @@ html.editor-modal-open { overflow: hidden; }
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-
 .editor-modal-card {
   position: relative;
   width: min(540px, 100%);
@@ -495,13 +389,10 @@ html.editor-modal-open { overflow: hidden; }
   transform: translateY(14px) scale(0.985);
   transition: opacity 0.22s ease, transform 0.3s var(--editor-ease);
 }
-
 .editor-modal.is-open .editor-modal-backdrop { opacity: 1; }
 .editor-modal.is-open .editor-modal-card { opacity: 1; transform: none; }
-
 .editor-modal-title { margin: 0 0 4px; font-size: 1.1rem; }
 .editor-modal-intro { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
-
 .editor-modal-list {
   margin: 0 0 16px;
   padding-left: 22px;
@@ -511,12 +402,9 @@ html.editor-modal-open { overflow: hidden; }
   font-size: 0.92rem;
   line-height: 1.55;
 }
-
 .editor-modal-question { margin: 0 0 16px; font-size: 0.95rem; font-weight: 700; }
 .editor-modal-question:empty { display: none; }
-
 .editor-modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-
 .editor-modal-btn {
   border: 1px solid var(--ink);
   border-radius: var(--radius-s);
@@ -529,16 +417,12 @@ html.editor-modal-open { overflow: hidden; }
   padding: 8px 14px;
   cursor: pointer;
 }
-
 .editor-modal-btn:hover { background: var(--input-fill); }
 .editor-modal-btn-primary { background: var(--ink); color: var(--surface); }
 .editor-modal-btn-primary:hover { background: var(--ink); opacity: 0.88; }
 .editor-modal-btn[hidden] { display: none; }
 .editor-modal-btn:focus-visible { outline: 2px solid var(--amber-alt-deep); outline-offset: 2px; }
-
-/* ---------- archive picker ---------- */
 .archive-picker-modal { z-index: 450; }
-
 .archive-picker-card {
   display: flex;
   flex-direction: column;
@@ -548,7 +432,6 @@ html.editor-modal-open { overflow: hidden; }
   padding: 0;
   overflow: hidden;
 }
-
 .archive-picker-header {
   flex-shrink: 0;
   display: flex;
@@ -559,17 +442,13 @@ html.editor-modal-open { overflow: hidden; }
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
-
 .archive-picker-heading { min-width: 0; }
 .archive-picker-heading .editor-modal-title { margin: 0; }
 .archive-picker-hint { margin: 3px 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--ink); }
-
 .archive-picker-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .archive-picker-header-actions .editor-modal-btn { white-space: nowrap; }
 .archive-picker-header-actions .editor-modal-btn:disabled { opacity: 0.6; cursor: wait; }
-
 .archive-picker-stage { position: relative; flex: 1; min-height: 0; background: var(--paper); }
-
 .archive-picker-frame {
   position: absolute;
   inset: 0;
@@ -580,9 +459,7 @@ html.editor-modal-open { overflow: hidden; }
   opacity: 0;
   transition: opacity 0.35s ease;
 }
-
 .archive-picker-stage.is-loaded .archive-picker-frame { opacity: 1; }
-
 .archive-picker-loading {
   position: absolute;
   inset: 0;
@@ -595,35 +472,22 @@ html.editor-modal-open { overflow: hidden; }
   animation: editor-shimmer 1.6s ease-in-out infinite;
   transition: opacity 0.3s ease, visibility 0s 0.3s;
 }
-
 .archive-picker-stage.is-loaded .archive-picker-loading { opacity: 0; visibility: hidden; }
-
 @keyframes editor-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-
-/* ---------- phones and small tablets ---------- */
 @media (max-width: 899.98px) {
   .editor-form-scroll,
   .editor-preview-scroll { overflow: visible; }
-
   .editor-form-scroll { padding: 14px 12px 20px; }
   .editor-preview-scroll { padding: 8px; }
   .editor-preview-frame { padding: 14px 12px; }
-
   .editor-pane-header { display: none; }
   .editor-tab { flex: 0 0 auto; }
   .editor-tab.is-active { box-shadow: inset 0 -2px 0 var(--amber-alt); }
   .editor-toolbar-main { gap: 10px; }
-
-  /* 16px stops iOS from zooming the page when a field is focused */
   .editor-field input,
   .editor-field select,
   .editor-field textarea { font-size: 16px; padding: 12px; }
-
-  /* the textarea grows with the text (see add-news-editor.js) so there is
-     one page scroll and no scroll box inside a scrolling page */
   .editor-field textarea { min-height: 260px; resize: none; overflow: hidden; }
-
-  /* insert bar: one swipeable row that stays in view under the toolbar */
   .editor-insert-bar {
     top: calc(var(--header-h, 64px) + var(--editor-toolbar-h, 92px) - 1px);
     flex-wrap: nowrap;
@@ -637,9 +501,7 @@ html.editor-modal-open { overflow: hidden; }
   .editor-insert-bar::-webkit-scrollbar { display: none; }
   .editor-insert-btn { padding: 9px 12px; font-size: 0.8rem; }
   .editor-insert-label { flex: 0 0 auto; }
-
 }
-
 @media (max-width: 560px) {
   .fg-head { padding: 12px; flex-wrap: wrap; }
   .fg-head-actions { width: 100%; }
@@ -649,7 +511,6 @@ html.editor-modal-open { overflow: hidden; }
   .fg-copy { padding: 7px 9px; }
   .fg-row { grid-template-columns: 1fr; gap: 2px; }
   .fg-block.fg-block-key { padding: 12px 10px; }
-
   .editor-modal { align-items: flex-end; padding: 0; }
   .editor-modal-card {
     width: 100%;
@@ -659,8 +520,6 @@ html.editor-modal-open { overflow: hidden; }
   }
   .editor-modal-actions { flex-direction: column-reverse; }
   .editor-modal-btn { width: 100%; padding: 11px 14px; }
-
-  /* archive picker becomes a full screen sheet */
   .archive-picker-card {
     height: 100vh;
     height: 100dvh;
@@ -675,8 +534,6 @@ html.editor-modal-open { overflow: hidden; }
   .archive-picker-hint { display: none; }
   .archive-picker-header .editor-modal-btn { width: auto; flex: 0 0 auto; padding: 8px 12px; }
 }
-
-/* ---------- drafts placard (drawn by add-news-editor.js from the drafts JSON) ---------- */
 .draft-placard { z-index: 420; }
 .draft-placard-card { width: min(620px, 100%); }
 .draft-placard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -710,10 +567,7 @@ html.editor-modal-open { overflow: hidden; }
 .draft-slot-meta { margin: 2px 0 0; font-size: 0.8rem; color: var(--slate); }
 .draft-slot-warning { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.85rem; color: var(--danger); }
 .editor-modal-btn.draft-btn-danger { background: var(--careful-btn-bg); border-color: var(--careful-btn-bg); color: #fff; }
-
-/* ---------- clear / revert write-up confirmation ---------- */
 .editor-clear-layer[hidden] { display: none; }
-
 .editor-clear-layer {
   position: fixed;
   inset: 0;
@@ -723,13 +577,11 @@ html.editor-modal-open { overflow: hidden; }
   justify-content: center;
   padding: 16px;
 }
-
 .editor-clear-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.62);
 }
-
 .editor-clear-dialog {
   position: relative;
   width: min(480px, 100%);
@@ -743,15 +595,12 @@ html.editor-modal-open { overflow: hidden; }
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
   animation: editor-clear-in 180ms ease both;
 }
-
 @keyframes editor-clear-in {
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
-
 .editor-clear-title { margin: 0 0 8px; font-size: 1.1rem; }
 .editor-clear-message { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; }
-
 .editor-clear-countdown {
   margin: 0 0 16px;
   font-size: 0.82rem;
@@ -761,7 +610,6 @@ html.editor-modal-open { overflow: hidden; }
   color: var(--danger);
 }
 .editor-clear-countdown[hidden] { display: none; }
-
 .editor-clear-progress {
   display: block;
   height: 4px;
@@ -776,10 +624,8 @@ html.editor-modal-open { overflow: hidden; }
   height: 100%;
   background: var(--danger);
 }
-
 .editor-clear-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .editor-clear-actions .editor-modal-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
 @media (max-width: 560px) {
   .editor-clear-layer { align-items: flex-end; padding: 0; }
   .editor-clear-dialog {
@@ -792,39 +638,29 @@ html.editor-modal-open { overflow: hidden; }
   .editor-clear-actions { flex-direction: column-reverse; }
   .editor-clear-actions .editor-modal-btn { width: 100%; padding: 11px 14px; }
 }
-
-/* ---------- published-story preview parity ----------
-   story-detail.css supplies the article typography; these rules stop its
-   desktop three-column rail grid from affecting the editor's one-column pane
-   and mark placeholders that are intentionally not published data. */
 .editor-preview-frame .story-article-shell {
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
 }
-
 .editor-preview-frame .story-reading-layout {
   display: block;
 }
-
 .editor-preview-frame .story-reading-column {
   grid-column: auto;
   grid-row: auto;
 }
-
 .editor-preview-frame .story-header,
 .editor-preview-frame .story-hero-figure,
 .editor-preview-frame .story-body {
   max-width: none;
 }
-
 .editor-preview-frame .editor-preview-placeholder {
   color: var(--slate);
   font-style: italic;
   opacity: 0.75;
 }
-
 .editor-preview-frame .editor-preview-hero-empty {
   display: grid;
   place-items: center;
@@ -832,14 +668,12 @@ html.editor-modal-open { overflow: hidden; }
   border-style: dashed;
   background: var(--input-fill);
 }
-
 .editor-preview-frame .editor-preview-hero-note {
   padding: 18px;
   color: var(--slate);
   font-size: 0.86rem;
   text-align: center;
 }
-
 .editor-preview-frame .editor-preview-divider {
   width: 100%;
   height: 4px;
@@ -848,13 +682,10 @@ html.editor-modal-open { overflow: hidden; }
   color: red;
   background: red;
 }
-
 .editor-preview-frame .editor-preview-author-card {
   max-width: 720px;
   margin: 38px auto 0;
 }
-
-/* Markdown tables in editor preview */
 .editor-preview-scroll .story-table-wrap,
 .story-table-wrap {
   width: 100%;

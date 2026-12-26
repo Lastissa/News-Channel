@@ -1,7 +1,6 @@
 .profile-shell {
   max-width: 100%;
 }
-
 .profile-header-bar {
   display: flex;
   align-items: center;
@@ -11,14 +10,12 @@
   padding: 18px 20px;
   margin-bottom: 24px;
 }
-
 .profile-header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
 }
-
 .profile-header-bar h1 {
   color: var(--nav-fg);
   font-size: clamp(1.5rem, 2vw, 2.1rem);
@@ -26,7 +23,6 @@
   letter-spacing: 0.08em;
   font-weight: 800;
 }
-
 .profile-add-news-link {
   margin-left: auto;
   display: inline-flex;
@@ -38,11 +34,9 @@
   font-weight: 700;
   font-size: 0.86rem;
 }
-
 .profile-add-news-link:hover {
   background: var(--amber-alt-deep);
 }
-
 .profile-delete-account-btn {
   display: inline-flex;
   align-items: center;
@@ -61,7 +55,6 @@
   transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
     transform 160ms ease, opacity 160ms ease;
 }
-
 .profile-delete-account-btn:hover,
 .profile-delete-account-btn:focus-visible {
   color: #fff;
@@ -69,19 +62,16 @@
   border-color: #b42318;
   transform: translateY(-1px);
 }
-
 .profile-delete-account-btn:disabled {
   opacity: 0.6;
   cursor: wait;
   transform: none;
 }
-
 .profile-layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
 }
-
 .profile-side,
 .profile-summary,
 .profile-prefs,
@@ -90,38 +80,29 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-
-/* Anchor targets from the nav profile dropdown: keep the sticky header
-   from covering the panel heading when the page loads scrolled to one. */
 .profile-panel {
   scroll-margin-top: calc(var(--header-h) + 20px);
 }
-
-/* ---------- Staff access: self-service profile editor ---------- */
 .staff-panel-intro {
   margin: 0;
   color: var(--ink);
   font-size: 0.9rem;
 }
-
 .staff-profile-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px 16px;
   margin-top: 16px;
 }
-
 .staff-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
-
 .staff-field-wide {
   grid-column: 1 / -1;
 }
-
 .staff-field label {
   font-size: 0.74rem;
   font-weight: 700;
@@ -129,7 +110,6 @@
   text-transform: uppercase;
   color: var(--slate);
 }
-
 .staff-field input,
 .staff-field select,
 .staff-field textarea {
@@ -142,31 +122,26 @@
   font: inherit;
   font-size: 0.92rem;
 }
-
 .staff-field textarea {
   resize: vertical;
   min-height: 96px;
 }
-
 .staff-field input:focus,
 .staff-field select:focus,
 .staff-field textarea:focus {
   outline: 1.5px solid var(--amber-alt-deep);
   outline-offset: 1px;
 }
-
 .staff-field input:disabled,
 .staff-field select:disabled {
   opacity: 1;
   cursor: not-allowed;
   background: var(--paper-dim);
 }
-
 .staff-field small {
   color: var(--ink);
   font-size: 0.74rem;
 }
-
 .staff-role-value {
   margin: 0;
   font-weight: 700;
@@ -176,57 +151,38 @@
   background: var(--paper-dim);
   padding: 10px 12px;
 }
-
 .staff-form-actions {
   display: flex;
   justify-content: flex-end;
 }
-
 .staff-form-actions .profile-action-btn {
   width: auto;
   min-width: 160px;
 }
-
 .staff-form-actions .profile-action-btn.is-pending {
   opacity: 0.6;
   pointer-events: none;
 }
-
 @media (max-width: 719px) {
   .staff-profile-form {
     grid-template-columns: 1fr;
   }
 }
-
-/*  SIDE NAV LAYOUT
-    Desktop (900px and up): .profile-side is ONE sticky card with its own
-    scrollbar, so the long settings list scrolls inside the aside instead of
-    riding along with the page. overflow-y: auto (never hidden) means the logout
-    block at the bottom can always be scrolled to. .profile-summary dissolves
-    (display: contents) so its rows and .profile-prefs share one flex column and
-    keep the original on screen order through `order`.
-    Mobile (under 900px): .profile-side dissolves instead. .profile-summary stays
-    on top as its own card and .profile-prefs (toggles, Joined, Delete Account)
-    drops below the main content. */
 .profile-side {
   display: contents;
 }
-
 .profile-summary,
 .profile-prefs {
   padding: 18px 18px 20px;
   min-width: 0;
 }
-
 .profile-summary {
   align-self: start;
   height: auto;
 }
-
 .is-desktop-only {
   display: none !important;
 }
-
 .profile-prefs-extra {
   margin-top: 20px;
   padding-top: 16px;
@@ -234,43 +190,35 @@
   display: grid;
   gap: 12px;
 }
-
 .profile-prefs-extra .profile-joined-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
-
 .profile-prefs-extra .profile-joined-row span {
   color: var(--ink);
   font-size: 0.85rem;
 }
-
 .profile-prefs-extra .profile-joined-row strong {
   font-size: 0.9rem;
   font-weight: 700;
 }
-
 .profile-delete-account-btn-block {
   width: 100%;
   min-height: 42px;
 }
-
 .profile-prefs-head {
   margin-bottom: 4px;
 }
-
 .profile-prefs-head + .profile-setting-block {
   margin-top: 12px;
 }
-
 .profile-identity-row {
   display: flex;
   align-items: center;
   gap: 14px;
 }
-
 .profile-avatar-wrap {
   position: relative;
   width: 68px;
@@ -280,7 +228,6 @@
   background: var(--paper-dim);
   flex-shrink: 0;
 }
-
 .profile-avatar {
   display: block;
   width: 100%;
@@ -288,9 +235,6 @@
   border-radius: 50%;
   object-fit: cover;
 }
-
-/*  The + badge on the avatar is the only way in to changing the picture.
-    It sits over the bottom-right edge, so it reads as "edit this photo". */
 .profile-avatar-edit {
   position: absolute;
   right: -2px;
@@ -325,11 +269,9 @@
   stroke-width: 2.4;
   stroke-linecap: round;
 }
-
 .profile-identity-copy {
   min-width: 0;
 }
-
 .profile-identity-copy h2 {
   margin: 0;
   font-size: clamp(1.2rem, 2.5vw, 1.8rem);
@@ -337,7 +279,6 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
-
 .profile-role {
   margin: 6px 0 0;
   color: var(--ink);
@@ -346,13 +287,11 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-
 .profile-info-list {
   margin-top: 18px;
   display: grid;
   gap: 10px;
 }
-
 .profile-info-list div {
   display: flex;
   justify-content: space-between;
@@ -362,41 +301,33 @@
   padding-top: 10px;
   min-width: 0;
 }
-
 .profile-info-list span {
   color: var(--ink);
   font-size: 0.85rem;
   white-space: nowrap;
 }
-
 .profile-info-list strong {
   font-size: 0.9rem;
   font-weight: 700;
   text-align: right;
   white-space: nowrap;
 }
-
 .profile-info-list .profile-last-login-row {
   align-items: center;
   flex-wrap: wrap;
 }
-
 .profile-last-login-row .profile-delete-account-btn {
   margin-left: auto;
 }
-
-/*  One button now (upload from a file), so the row is a single full width column. */
 .profile-image-actions-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-
 .profile-image-actions-row .profile-action-btn {
   width: 100%;
   min-width: 0;
   min-height: 42px;
 }
-
 .profile-image-actions-row .avatar-icon-btn {
   display: inline-flex;
   align-items: center;
@@ -404,11 +335,9 @@
   gap: 8px;
   padding: 10px 14px;
 }
-
 .profile-image-actions-row .upload-avatar-btn {
   border-color: var(--line);
 }
-
 .avatar-btn-icon {
   width: 18px;
   height: 18px;
@@ -419,41 +348,34 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
 .avatar-btn-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .profile-setting-block {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-
 .setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-
 .setting-copy {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
 .setting-label {
   color: var(--ink);
   font-weight: 700;
 }
-
 .setting-copy small {
   color: var(--ink);
 }
-
 .toggle-switch {
   position: relative;
   width: 52px;
@@ -469,21 +391,17 @@
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease, opacity 0.16s ease;
   will-change: transform, background-color;
 }
-
 .toggle-switch:active {
   transform: scale(0.97);
 }
-
 .toggle-switch.is-pending {
   opacity: 0.75;
   transform: scale(0.98);
 }
-
 .toggle-switch.is-on {
   background: var(--amber-alt);
   border-color: var(--line);
 }
-
 .toggle-thumb {
   width: 20px;
   height: 20px;
@@ -492,18 +410,15 @@
   transform: translateX(0);
   transition: transform 0.2s ease;
 }
-
 .toggle-switch.is-on .toggle-thumb {
   transform: translateX(22px);
 }
-
 .profile-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 18px;
 }
-
 .profile-action-btn {
   border: 1px solid transparent;
   background: transparent;
@@ -514,13 +429,11 @@
   font-size: 0.8rem;
   width: 100%;
 }
-
 .profile-action-btn.primary {
   background: linear-gradient(var(--nav-bg), green);
   border-color: var(--amber-alt-deep);
   color: #ffffff;
 }
-
 .profile-main {
   display: grid;
   gap: 20px;
@@ -528,11 +441,9 @@
   overflow-y: auto;
   padding-right: 4px;
 }
-
 .profile-card {
   padding: 18px 18px 10px;
 }
-
 .panel-header {
   display: flex;
   justify-content: space-between;
@@ -540,12 +451,10 @@
   margin-bottom: 16px;
   gap: 12px;
 }
-
 .panel-header h3 {
   margin: 0;
   font-size: 1.1rem;
 }
-
 .panel-tag {
   color: var(--amber-alt-deep);
   font-size: 0.72rem;
@@ -553,12 +462,10 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
 .profile-panel p {
   margin-bottom: 16px;
   color: var(--ink);
 }
-
 .profile-list {
   list-style: none;
   padding: 0;
@@ -566,7 +473,6 @@
   display: grid;
   gap: 12px;
 }
-
 .profile-list li {
   display: flex;
   justify-content: space-between;
@@ -575,36 +481,30 @@
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
-
 .profile-list div {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-
 .profile-list strong {
   line-height: 1.35;
   word-break: break-word;
 }
-
 .profile-list small {
   color: var(--ink);
 }
-
 .profile-list a {
   color: var(--amber-alt-deep);
   font-weight: 700;
   white-space: nowrap;
 }
-
 .profile-bookmark-actions {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
 }
-
 .profile-bookmark-toggle {
   width: 34px;
   height: 34px;
@@ -617,18 +517,15 @@
   color: var(--amber-alt-deep);
   cursor: pointer;
 }
-
 .profile-bookmark-toggle:hover,
 .profile-bookmark-toggle:focus-visible {
   border-color: var(--amber-alt-deep);
   background: rgba(186, 121, 14, 0.1);
 }
-
 .profile-bookmark-toggle:disabled {
   cursor: wait;
   opacity: 0.65;
 }
-
 .profile-bookmark-toggle svg {
   width: 18px;
   height: 18px;
@@ -638,26 +535,19 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
 .published-story-actions {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
 }
-
 .published-story-actions form {
   margin: 0;
 }
-
-/* `.profile-list div` (class + element) outranks `.published-story-actions`
-   above, which silently turned this row into a vertical stack. Open, Edit and
-   Delete are meant to sit side by side. */
 .profile-list .published-story-actions {
   flex-direction: row;
   gap: 10px;
 }
-
 .published-story-delete-btn {
   width: 34px;
   height: 34px;
@@ -670,18 +560,15 @@
   color: #b42318;
   cursor: pointer;
 }
-
 .published-story-delete-btn:hover,
 .published-story-delete-btn:focus-visible {
   border-color: #b42318;
   background: rgba(180, 35, 24, 0.08);
 }
-
 .published-story-delete-btn:disabled {
   cursor: wait;
   opacity: 0.65;
 }
-
 .published-story-delete-btn svg {
   width: 18px;
   height: 18px;
@@ -691,7 +578,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
 .empty-copy {
   margin: 4px 0 8px;
   padding: 22px 18px;
@@ -701,93 +587,75 @@
   color: var(--ink);
   text-align: center;
 }
-
 @media (max-width: 899.98px) {
   .profile-header-bar {
     justify-content: center;
   }
-
   .profile-main {
     overflow: visible;
     padding-right: 0;
   }
 }
-
 @media (min-width: 900px) {
   .profile-layout {
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     align-items: start;
   }
 }
-
 @media (min-width: 900px) {
   .profile-header-bar {
     justify-content: flex-start;
     padding: 18px 28px;
   }
-
   .profile-layout {
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     align-items: start;
   }
-
   .profile-identity-row {
     align-items: flex-start;
   }
-
   .profile-info-list {
     margin-top: 24px;
   }
 }
-
 @media (max-width: 899.98px) {
   .profile-header-bar {
     padding: 16px 18px;
   }
-
   .profile-identity-row {
     flex-direction: row;
   }
 }
-
 @media (max-width: 540px) {
   .profile-info-list .profile-last-login-row {
     align-items: flex-start;
   }
-
   .profile-last-login-row strong {
     max-width: calc(100% - 86px);
     white-space: normal;
   }
-
   .profile-last-login-row .profile-delete-account-btn {
     flex-basis: 100%;
     margin-left: 0;
   }
-
   .profile-card {
     padding: 14px 12px 10px;
   }
-
   .profile-list li {
     align-items: flex-start;
     flex-wrap: wrap;
     gap: 10px;
   }
-
   .profile-list li > div:first-child {
     flex: 1 1 160px;
   }
-
   .profile-list .published-story-actions,
   .profile-list .profile-bookmark-actions {
     margin-left: auto;
   }
-
   .story-pagination {
     gap: 6px;
   }
-
   .story-pagination .profile-page-btn,
   .profile-comments-pagination .story-page-btn {
     min-width: 40px;
@@ -795,65 +663,51 @@
     padding: 7px 10px;
   }
 }
-
 @media (min-width: 900px) {
   .profile-layout {
     grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
     align-items: start;
   }
 }
-
-/*  ADMIN AUTHORITY: STAFF DIRECTORY PLACARD
-    Names here are plain reference text, not headings, so the placard drops the
-    bold treatment and rides on the default body font. */
 .staff-directory-list strong {
   font-family: inherit;
   font-weight: 400;
   letter-spacing: normal;
 }
-
-/*  ADMIN AUTHORITY: STAFF RECORD PAGE  */
 .staff-record-identity {
   display: grid;
   gap: 4px;
   margin-bottom: 16px;
 }
-
 .staff-record-name {
   font-family: inherit;
   font-weight: 500;
   word-break: break-word;
 }
-
 .staff-record-email {
   color: var(--ink);
   font-size: 0.9rem;
   word-break: break-all;
 }
-
 .staff-record-note {
   color: var(--ink);
   font-size: 0.85rem;
   line-height: 1.5;
   margin-bottom: 14px;
 }
-
 .staff-record-block {
   display: grid;
   gap: 10px;
 }
-
 .staff-record-block-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 }
-
 .staff-record-block-head small {
   color: var(--ink);
 }
-
 .staff-record-textarea,
 .staff-record-select,
 .staff-record-input {
@@ -866,35 +720,29 @@
   font: inherit;
   resize: vertical;
 }
-
 .staff-record-textarea:disabled,
 .staff-record-select:disabled,
 .staff-record-input:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
-
 .staff-record-feedback {
   min-height: 18px;
   font-size: 0.85rem;
   color: var(--ink);
 }
-
 .staff-record-feedback.is-error {
   color: #c0392b;
 }
-
 .staff-record-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
 }
-
 .staff-record-grid .staff-record-wide {
   grid-column: 1 / -1;
 }
-
 .staff-record-grid dt {
   color: var(--slate);
   font-size: 0.8rem;
@@ -902,13 +750,11 @@
   letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
-
 .staff-record-grid dd {
   margin: 0;
   line-height: 1.55;
   word-break: break-word;
 }
-
 .staff-record-socials,
 .staff-record-tags {
   list-style: none;
@@ -918,88 +764,67 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .staff-record-tags li {
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 0.85rem;
 }
-
 .staff-record-socials a {
   color: var(--amber-alt-deep);
   font-weight: 600;
 }
-
 @media (max-width: 640px) {
   .staff-record-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/*  ADMIN AUTHORITY: PROFILE HEADER ACTIONS + LOG OUT ALL + ADD STAFF  */
 .profile-header-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
 }
-
 .profile-logout-all-block {
   margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
-/* the two actions sit beside each other; they share the row evenly and are
-   allowed to shrink, so a long label never forces them to stack */
 .profile-logout-all-block .logout-all-btn,
 .profile-logout-all-block .view-sessions-btn {
   flex: 1 1 0;
   min-width: 0;
 }
-
 .profile-logout-all-block .staff-record-feedback {
   flex: 1 1 100%;
 }
-
 .logout-all-btn {
   color: white;
   border-color: var(--amber-alt-deep);
   background-color: var(--careful-btn-bg);
   border-radius: 0%;
-
 }
-
 .logout-all-btn:hover,
 .logout-all-btn:focus-visible {
   border-color: var(--amber-alt);
   background: var(--ink);
 }
-
 .logout-all-btn:disabled {
   cursor: wait;
   opacity: 0.65;
 }
-
 .staff-create-layout {
-  /* max-width: 760px; */
-  /* margin: 0 auto; */
-  /* padding: 0 20px 40px; */
 }
-
 .staff-create-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px 16px;
 }
-
 .staff-create-form .panel-header {
   grid-column: 1 / -1;
   margin-bottom: 2px;
 }
-
 .staff-create-check {
   grid-column: 1 / -1;
   display: grid;
@@ -1011,63 +836,52 @@
   padding-top: 14px;
   cursor: pointer;
 }
-
 .staff-create-check input {
   width: 16px;
   height: 16px;
   margin: 0;
   accent-color: var(--amber-alt);
 }
-
 .staff-create-check span {
   font-weight: 700;
 }
-
 .staff-create-check small {
   grid-column: 1 / -1;
   color: var(--ink);
   font-size: 0.74rem;
 }
-
 .staff-convert-card {
   display: grid;
   gap: 14px;
   margin-top: 16px;
 }
-
 .staff-convert-card .panel-header {
   margin-bottom: 2px;
 }
-
 .staff-convert-search-form,
 .staff-convert-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px 16px;
 }
-
 .staff-convert-search-row {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
   gap: 10px;
 }
-
 .staff-convert-search-row input {
   flex: 1 1 240px;
   min-width: 0;
 }
-
 .staff-convert-match {
   grid-column: 1 / -1;
   margin: 0;
   font-weight: 700;
 }
-
 .staff-convert-form[hidden] {
   display: none;
 }
-
 @media (max-width: 719px) {
   .staff-create-form,
   .staff-convert-search-form,
@@ -1075,20 +889,16 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* ---------- Delete account: header button + htmx placard overlay ---------- */
 .profile-delete-account-btn {
   background: transparent;
   color: var(--danger);
   border: 1px solid rgba(179, 64, 42, 0.45);
   cursor: pointer;
 }
-
 .profile-delete-account-btn:hover,
 .profile-delete-account-btn:focus-visible {
   background: rgba(149, 25, 1, 0.163);
 }
-
 .delete-account-layer {
   position: fixed;
   inset: 0;
@@ -1098,13 +908,11 @@
   justify-content: center;
   padding: 18px;
 }
-
 .delete-account-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(14, 27, 44, 0.62);
 }
-
 .delete-account-placard {
   position: relative;
   width: min(92vw, 520px);
@@ -1116,7 +924,6 @@
   box-shadow: var(--shadow-card);
   padding: 22px 22px 18px;
 }
-
 .delete-account-placard-head {
   display: flex;
   align-items: center;
@@ -1124,7 +931,6 @@
   gap: 12px;
   margin-bottom: 14px;
 }
-
 .delete-account-placard-head h3 {
   margin: 0;
   font-size: 1.2rem;
@@ -1132,7 +938,6 @@
   letter-spacing: 0.06em;
   color: var(--ink);
 }
-
 .delete-account-step-tag {
   flex-shrink: 0;
   font-size: 0.72rem;
@@ -1142,19 +947,16 @@
   border-radius: 6px;
   padding: 4px 8px;
 }
-
 .delete-account-lede {
   margin: 0 0 6px;
   font-weight: 700;
   color: var(--ink);
 }
-
 .delete-account-sub {
   margin: 0 0 16px;
   color: var(--ink);
   font-size: 0.88rem;
 }
-
 .delete-account-loss-list {
   margin: 0 0 16px;
   padding-left: 18px;
@@ -1163,25 +965,21 @@
   display: grid;
   gap: 8px;
 }
-
 .delete-account-error {
   margin: 0 0 12px;
   color: var(--danger);
   font-weight: 700;
   font-size: 0.86rem;
 }
-
 .delete-account-final-form {
   display: grid;
   gap: 10px;
 }
-
 .delete-account-final-form label {
   font-weight: 700;
   font-size: 0.86rem;
   color: var(--ink);
 }
-
 .delete-account-final-form input {
   width: 100%;
   border: 1px solid var(--line);
@@ -1191,12 +989,10 @@
   padding: 11px 12px;
   font: inherit;
 }
-
 .delete-account-final-form input:focus {
   outline: none;
   border-color: var(--danger);
 }
-
 .delete-account-actions {
   display: flex;
   align-items: center;
@@ -1205,26 +1001,21 @@
   margin-top: 6px;
   flex-wrap: wrap;
 }
-
 .profile-action-btn.danger {
   color: #fff;
   border-color: var(--careful-btn-bg);
   background: red;
   border-radius: 0;
 }
-
 .profile-action-btn.danger:hover,
 .profile-action-btn.danger:focus-visible {
   border-color: var(--danger);
   background: var(--danger);
 }
-
-/* ---------- Delete account: please wait + continue button side switch ---------- */
 .delete-account-backdrop {
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
-
 .delete-account-placard-wait {
   border-top-color: var(--amber-alt);
   display: grid;
@@ -1232,7 +1023,6 @@
   gap: 6px;
   text-align: center;
 }
-
 .delete-account-placard-wait h3 {
   margin: 2px 0 0;
   font-size: 1.05rem;
@@ -1240,22 +1030,18 @@
   letter-spacing: 0.06em;
   color: var(--ink);
 }
-
 .delete-account-placard-wait p {
   margin: 0;
   color: var(--ink);
   font-size: 0.88rem;
 }
-
 .delete-account-placard-wait small {
   color: var(--ink);
   font-size: 0.78rem;
 }
-
 .delete-account-placard-wait strong {
   color: var(--ink);
 }
-
 .delete-account-spinner {
   width: 34px;
   height: 34px;
@@ -1264,44 +1050,32 @@
   border-top-color: var(--amber-alt);
   animation: delete-account-spin 0.8s linear infinite;
 }
-
 @keyframes delete-account-spin {
   to { transform: rotate(360deg); }
 }
-
-/*  The continue button switches sides on every confirm, right then left
-    then right, and slides in from the side it is heading to. */
 .delete-account-actions.delete-account-actions-left {
   justify-content: flex-start;
 }
-
 .delete-account-actions.delete-account-actions-right {
   justify-content: flex-end;
 }
-
 .delete-account-actions-left .profile-action-btn.danger {
   animation: delete-account-slide-left 0.28s ease;
 }
-
 .delete-account-actions-right .profile-action-btn.danger {
   animation: delete-account-slide-right 0.28s ease;
 }
-
 @keyframes delete-account-slide-left {
   from { transform: translateX(-18px); opacity: 0.35; }
   to { transform: none; opacity: 1; }
 }
-
 @keyframes delete-account-slide-right {
   from { transform: translateX(18px); opacity: 0.35; }
   to { transform: none; opacity: 1; }
 }
-
-/* ---------- Avatar adjust window: select, resize, preview, then confirm ---------- */
 html.avatar-crop-open {
   overflow: hidden;
 }
-
 .avatar-crop-layer {
   position: fixed;
   inset: 0;
@@ -1311,11 +1085,9 @@ html.avatar-crop-open {
   justify-content: center;
   padding: 14px;
 }
-
 .avatar-crop-layer[hidden] {
   display: none;
 }
-
 .avatar-crop-backdrop {
   position: absolute;
   inset: 0;
@@ -1323,7 +1095,6 @@ html.avatar-crop-open {
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
-
 .avatar-crop-dialog {
   position: relative;
   width: min(100%, 700px);
@@ -1336,7 +1107,6 @@ html.avatar-crop-open {
   box-shadow: var(--shadow-raised);
   padding: 18px 18px 16px;
 }
-
 .avatar-crop-head h3 {
   margin: 0 0 14px;
   font-size: 1.2rem;
@@ -1344,12 +1114,10 @@ html.avatar-crop-open {
   letter-spacing: 0.06em;
   color: var(--ink);
 }
-
 .avatar-crop-body {
   display: grid;
   gap: 16px;
 }
-
 .avatar-crop-stage {
   position: relative;
   width: 100%;
@@ -1364,37 +1132,29 @@ html.avatar-crop-open {
   -webkit-user-select: none;
   user-select: none;
 }
-
 .avatar-crop-stage.is-dragging {
   cursor: grabbing;
 }
-
 .avatar-crop-stage:focus-visible {
   outline: 2px solid var(--brand-deep);
   outline-offset: 2px;
 }
-
 .avatar-crop-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-
-/*  Short phones: preview on the left, resize control and hint on the right,
-    so the whole window fits without scrolling. */
 .avatar-crop-side {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   align-items: center;
 }
-
 .avatar-crop-preview-block {
   display: grid;
   justify-items: center;
   gap: 6px;
 }
-
 .avatar-crop-preview {
   display: block;
   width: 96px;
@@ -1403,7 +1163,6 @@ html.avatar-crop-open {
   border: 2px solid var(--ink);
   background: var(--paper-dim);
 }
-
 .avatar-crop-preview-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -1411,18 +1170,15 @@ html.avatar-crop-open {
   text-transform: uppercase;
   color: var(--slate);
 }
-
 .avatar-crop-controls {
   display: grid;
   gap: 10px;
   min-width: 0;
 }
-
 .avatar-crop-zoom {
   display: grid;
   gap: 6px;
 }
-
 .avatar-crop-zoom label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -1430,97 +1186,77 @@ html.avatar-crop-open {
   text-transform: uppercase;
   color: var(--slate);
 }
-
 .avatar-crop-zoom input[type="range"] {
   width: 100%;
   margin: 0;
   accent-color: var(--amber-alt);
 }
-
 .avatar-crop-hint {
   margin: 0;
   font-size: 0.78rem;
   color: var(--ink);
 }
-
 .avatar-crop-feedback {
   margin: 12px 0 0;
 }
-
 .avatar-crop-actions {
   display: flex;
   gap: 10px;
   margin-top: 14px;
 }
-
 .avatar-crop-actions .profile-action-btn {
   width: auto;
   flex: 1 1 0;
   min-height: 42px;
 }
-
 .avatar-crop-actions .avatar-crop-cancel {
   border-color: var(--line);
 }
-
 .avatar-crop-actions .profile-action-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
 .avatar-crop-layer.is-pending .avatar-crop-stage {
   cursor: progress;
   opacity: 0.85;
 }
-
 @media (min-width: 640px) {
   .avatar-crop-dialog {
     padding: 22px 22px 18px;
   }
-
   .avatar-crop-body {
     grid-template-columns: 340px minmax(0, 1fr);
     gap: 24px;
   }
-
   .avatar-crop-stage {
     margin: 0;
   }
-
   .avatar-crop-side {
     grid-template-columns: 1fr;
     align-content: start;
     justify-items: start;
     gap: 20px;
   }
-
   .avatar-crop-preview {
     width: 120px;
     height: 120px;
   }
-
   .avatar-crop-controls {
     width: 100%;
   }
-
   .avatar-crop-actions {
     justify-content: flex-end;
   }
-
   .avatar-crop-actions .profile-action-btn {
     flex: 0 0 auto;
     min-width: 160px;
   }
 }
-
-/* ---------- Profile list search (HTMX): published / bookmarks / history ---------- */
 .profile-search { margin: 0 0 12px; }
-
 .profile-search label {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
-
 .profile-search input {
   width: 100%;
   min-height: 40px;
@@ -1532,31 +1268,24 @@ html.avatar-crop-open {
   font: inherit;
   font-size: 0.9rem;
 }
-
 .profile-search input:focus-visible {
   outline: 2px solid var(--amber-alt-deep);
   outline-offset: 1px;
   border-color: var(--amber-alt-deep);
 }
-
-/* Keep the current rows visible under a clear loading veil while searches or
-   pagination requests are in flight. */
 .profile-bookmark-shell {
   position: relative;
   border-radius: 6px;
 }
-
 .profile-bookmark-shell.htmx-request,
 .profile-bookmark-shell.is-loading {
   min-height: 180px;
   cursor: progress;
 }
-
 .profile-bookmark-shell.htmx-settling > .profile-list,
 .profile-bookmark-shell.htmx-settling > .empty-copy {
   animation: profile-list-arrive 260ms ease both;
 }
-
 .profile-list-skeleton {
   position: absolute;
   z-index: 2;
@@ -1569,7 +1298,6 @@ html.avatar-crop-open {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
   pointer-events: none;
 }
-
 .profile-list-skeleton-row {
   display: flex;
   align-items: center;
@@ -1579,13 +1307,11 @@ html.avatar-crop-open {
   padding: 9px 0;
   border-top: 1px solid var(--line);
 }
-
 .profile-list-skeleton-copy {
   display: grid;
   flex: 1;
   gap: 8px;
 }
-
 .profile-list-skeleton-copy span,
 .profile-list-skeleton-action {
   display: block;
@@ -1595,28 +1321,22 @@ html.avatar-crop-open {
   background-size: 220% 100%;
   animation: profile-skeleton-shimmer 1.3s ease-in-out infinite;
 }
-
 .profile-list-skeleton-copy span:first-child { width: min(72%, 360px); height: 13px; }
 .profile-list-skeleton-copy span:last-child { width: min(43%, 220px); }
 .profile-list-skeleton-action { width: 52px; height: 25px; flex: 0 0 52px; }
-
 @keyframes profile-skeleton-shimmer {
   to { background-position: -220% 0; }
 }
-
 .profile-bookmark-shell.is-animating > * {
   animation: profile-list-arrive 260ms ease both;
 }
-
 @keyframes profile-list-arrive {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 .profile-bookmark-shell.htmx-request .profile-page-btn {
   pointer-events: none;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .profile-bookmark-shell,
   .profile-page-btn,
@@ -1629,10 +1349,6 @@ html.avatar-crop-open {
     animation: none;
   }
 }
-
-/* =====================================================================
-   PANEL HEADINGS: clearly a level above the list items beneath them
-   ===================================================================== */
 .profile-panel .panel-header {
   padding-bottom: 12px;
   margin-bottom: 18px;
@@ -1646,12 +1362,6 @@ html.avatar-crop-open {
   letter-spacing: -0.01em;
   color: var(--ink);
 }
-/* The 5px amber stripe that used to sit left of every panel title was removed:
-   a decorative one-sided rule that competed with the heading. */
-
-/* =====================================================================
-   SOCIAL LINKS: icons only, the URL field slides in under the tapped icon
-   ===================================================================== */
 .staff-socials { align-items: center; gap: 10px; }
 .staff-socials-title {
   font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink);
@@ -1670,7 +1380,6 @@ html.avatar-crop-open {
   content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%;
   background: var(--success); border: 2px solid var(--surface);
 }
-
 .social-panels { width: 100%; }
 .social-panel {
   display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
@@ -1685,9 +1394,6 @@ html.avatar-crop-open {
 @media (prefers-reduced-motion: reduce) {
   .social-panel, .social-panel.is-open { transition-duration: 0.01ms; }
 }
-
-/* Socials on MOBILE: a tinted card, icons spread edge to edge as big tap
-   targets, full width field underneath. Desktop keeps the plain look above. */
 @media (max-width: 719px) {
   .staff-socials {
     padding: 14px 12px 16px;
@@ -1706,8 +1412,6 @@ html.avatar-crop-open {
   .social-icon-btn.has-value::after { border-color: var(--paper-dim); }
   .social-panel-inner input { background: var(--surface); }
 }
-
-/* ---------- Following / Followers ---------- */
 .profile-list .profile-person-link { color: inherit; white-space: normal; }
 .profile-list .profile-person-link:hover { text-decoration: underline; text-decoration-color: var(--amber-alt-deep); text-underline-offset: 3px; }
 .profile-unfollow-form { margin: 0; flex-shrink: 0; display: flex; }
@@ -1720,43 +1424,28 @@ html.avatar-crop-open {
 .profile-unfollow-btn:disabled { opacity: 0.6; cursor: wait; }
 .profile-list li[data-following-item] { transition: opacity 0.2s ease, transform 0.2s ease; }
 .profile-list li[data-following-item].is-removing { opacity: 0; transform: translateX(14px); }
-
-/* =====================================================================
-   EMAIL CATEGORY PREFERENCES (the tag control under the profile logout)
-   ---------------------------------------------------------------------
-   Markup lives in HOME/templates/HOME/partials/category_preferences.html and
-   is re-fetched by interactions.js on every add/remove. It is the last child
-   of .profile-summary, which dissolves on desktop, so on mobile it sits right
-   under "Log out all sessions" and on desktop it lands just above the Account
-   settings card.
-   ===================================================================== */
 .cat-prefs {
-  /* margin-top: 20px; */
   padding-top: 16px;
   border-top: 1px solid var(--line);
   display: grid;
   gap: 14px;
 }
-
 .cat-prefs-head h4 {
   margin: 0 0 4px;
   font-size: 0.9rem;
   font-weight: 800;
   color: var(--ink);
 }
-
 .cat-prefs-head p {
   margin: 0;
   font-size: 0.78rem;
   line-height: 1.45;
   color: var(--slate);
 }
-
 .cat-prefs-group {
   display: grid;
   gap: 8px;
 }
-
 .cat-prefs-label {
   font-size: 0.68rem;
   font-weight: 800;
@@ -1764,13 +1453,11 @@ html.avatar-crop-open {
   text-transform: uppercase;
   color: var(--slate);
 }
-
 .cat-prefs-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .cat-pref-tag {
   display: inline-flex;
   align-items: center;
@@ -1788,45 +1475,34 @@ html.avatar-crop-open {
   transition: background-color 160ms ease, border-color 160ms ease,
     color 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
-
 .cat-pref-tag:hover,
 .cat-pref-tag:focus-visible {
   border-color: var(--ink);
   transform: translateY(-1px);
 }
-
-/* `is-on` tags are the categories that will email the reader. */
 .cat-pref-tag.is-on {
   background: var(--nav-bg);
   border-color: var(--nav-bg);
   color: var(--nav-fg);
 }
-
 .cat-pref-tag.is-on .cat-pref-tag__icon {
   color: var(--amber);
 }
-
 .cat-pref-tag.is-pending {
   opacity: 0.55;
   cursor: wait;
   transform: none;
 }
-
 .cat-pref-tag__icon {
   width: 13px;
   height: 13px;
   flex: none;
 }
-
 .cat-prefs-empty {
   margin: 0;
   font-size: 0.76rem;
   color: var(--slate);
 }
-
-/* =====================================================================
-   SIDE NAV (see the SIDE NAV LAYOUT note near .profile-side)
-   ===================================================================== */
 @media (min-width: 900px) {
   .profile-side {
     display: flex;
@@ -1841,21 +1517,15 @@ html.avatar-crop-open {
     scrollbar-width: thin;
     padding: 22px 20px;
   }
-
   .profile-summary {
     display: contents;
   }
-
   .profile-identity-row { order: 1; }
   .profile-info-list { order: 2; }
   .profile-prefs { order: 3; }
-  /* Email-category control: same slot as account settings, but it comes
-     earlier in the DOM, so the tie puts it immediately ABOVE "Account
-     settings" -- i.e. right before the Login alerts block. */
   .cat-prefs { order: 3; }
   .profile-image-actions { order: 4; }
   .profile-logout-all-block { order: 5; }
-
   .profile-prefs {
     background: none;
     border: 0;
@@ -1863,31 +1533,24 @@ html.avatar-crop-open {
     border-radius: 0;
     padding: 0;
   }
-
   .profile-prefs-head,
   .profile-prefs-extra {
     display: none;
   }
-
   .profile-prefs-head + .profile-setting-block {
     margin-top: 20px;
   }
-
   .is-desktop-only {
     display: flex !important;
   }
-
   .profile-info-list .profile-joined-row.is-desktop-only {
     display: flex !important;
   }
 }
-
 @media (max-width: 899.98px) {
   .profile-main { order: 1; }
   .profile-prefs { order: 2; }
 }
-
-/* ---------- list loading: in flow five row skeleton + reserved pager ---------- */
 .profile-list-skeleton.is-flow {
   position: static;
   inset: auto;
@@ -1896,19 +1559,16 @@ html.avatar-crop-open {
   margin-bottom: 8px;
   background: none;
 }
-
 .profile-list-skeleton.is-flow .profile-list-skeleton-row {
   min-height: var(--profile-skeleton-row, 70px);
   padding: 12px 0;
 }
-
 .profile-list-skeleton-pager {
   display: flex;
   justify-content: center;
   gap: 8px;
   margin-top: 1.5rem;
 }
-
 .profile-list-skeleton-pager span {
   display: block;
   width: 2.65rem;
@@ -1917,35 +1577,20 @@ html.avatar-crop-open {
   background-size: 220% 100%;
   animation: profile-skeleton-shimmer 1.3s ease-in-out infinite;
 }
-
 .profile-bookmark-shell.is-searching > .profile-list,
 .profile-bookmark-shell.is-searching > .empty-copy {
   opacity: 0.72;
   transition: opacity 160ms ease;
 }
-
 .profile-bookmark-shell.is-paginating {
   min-height: 0;
   cursor: progress;
 }
-
 .profile-list li[data-published-story-item] { transition: opacity 0.2s ease, transform 0.2s ease; }
 .profile-list li[data-published-story-item].is-removing { opacity: 0; transform: translateX(14px); }
-
 @media (prefers-reduced-motion: reduce) {
   .profile-list-skeleton-pager span { animation: none; }
 }
-
-/* =====================================================================
-   ACTIVE SESSIONS (profile)
-   ---------------------------------------------------------------------
-   The "Active sessions" info row becomes a button that opens the sessions
-   placard; "Log out all sessions" gets a "View all sessions" sibling. The
-   placard stage reuses the delete-account overlay chrome (.delete-account-*)
-   so both dialogs look and behave the same.
-   ===================================================================== */
-
-/* Reset the info-list row button so it reads as a normal row but has a hit area. */
 .profile-info-list-btn {
   display: flex;
   justify-content: space-between;
@@ -1963,37 +1608,30 @@ html.avatar-crop-open {
   text-align: left;
   cursor: pointer;
 }
-
 .profile-info-list-btn:hover,
 .profile-info-list-btn:focus-visible {
   background: var(--paper-dim, transparent);
 }
-
 .profile-info-list-btn span {
   color: var(--ink);
   font-size: 0.85rem;
   white-space: nowrap;
 }
-
 .profile-info-list-btn strong {
   font-size: 0.9rem;
   font-weight: 700;
   text-align: right;
   white-space: nowrap;
 }
-
 .view-sessions-btn {
   border-radius: 0%;
 }
-
-/* ---------- the placard itself ---------- */
 .sessions-placard-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0 0 16px;
 }
-
 .sessions-placard-row {
   display: flex;
   align-items: flex-start;
@@ -2003,14 +1641,12 @@ html.avatar-crop-open {
   border-radius: 6px;
   padding: 10px 12px;
 }
-
 .sessions-placard-row-main {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
 }
-
 .sessions-placard-device {
   display: flex;
   align-items: center;
@@ -2020,13 +1656,11 @@ html.avatar-crop-open {
   font-size: 0.9rem;
   color: var(--ink);
 }
-
 .sessions-placard-meta {
   font-size: 0.76rem;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
-
 .sessions-placard-tag {
   font-size: 0.66rem;
   font-weight: 700;
@@ -2035,18 +1669,15 @@ html.avatar-crop-open {
   border-radius: 4px;
   padding: 2px 6px;
 }
-
 .sessions-placard-tag.is-current {
   background: var(--ink);
   color: var(--paper);
 }
-
 .sessions-placard-tag.is-suspicious {
   color: var(--danger);
   border: 1px solid var(--danger);
   background: rgba(149, 25, 1, 0.12);
 }
-
 .sessions-placard-end {
   flex: 0 0 auto;
   border: 1px solid var(--line);
@@ -2058,43 +1689,28 @@ html.avatar-crop-open {
   font-weight: 700;
   cursor: pointer;
 }
-
 .sessions-placard-end:hover,
 .sessions-placard-end:focus-visible {
   background: rgba(149, 25, 1, 0.08);
 }
-
 .sessions-placard-end:disabled {
   opacity: 0.55;
   cursor: wait;
 }
-
 .delete-account-error[hidden] {
   display: none;
 }
-
-/* ---------- logout-all and view-all share one row ----------
-   (handled by the base .profile-logout-all-block rule above, at every width) */
-
-/* ---------- Active sessions: instant blur + shimmer skeleton preview ----------
-   The moment a sessions button is pressed (htmx:beforeRequest) this skeleton
-   is injected into [data-sessions-overlay]: the backdrop blurs the page and
-   three shimmer rows preview the placard that is still downloading, so a slow
-   network never shows a dead click. htmx swaps the real placard over it. */
 [data-sessions-overlay] .delete-account-backdrop {
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
-
 [data-sessions-overlay] [data-sessions-wait] {
   animation: sessions-preview-in 160ms ease both;
 }
-
 @keyframes sessions-preview-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 .sessions-skeleton-line,
 .sessions-skeleton-tag,
 .sessions-skeleton-btn {
@@ -2103,59 +1719,41 @@ html.avatar-crop-open {
   background-size: 220% 100%;
   animation: profile-skeleton-shimmer 1.3s ease-in-out infinite;
 }
-
 .sessions-skeleton-line {
   height: 11px;
   border-radius: 6px;
 }
-
 .sessions-skeleton-device { width: min(64%, 260px); height: 13px; }
 .sessions-skeleton-meta { width: min(82%, 320px); }
 .sessions-skeleton-short { width: min(46%, 190px); }
-
 .sessions-skeleton-tag {
   flex: 0 0 auto;
   width: 56px;
   height: 20px;
   border-radius: 5px;
 }
-
 .sessions-skeleton-row .sessions-placard-row-main {
   flex: 1;
   gap: 7px;
 }
-
-/*  The rows are a picture of what is coming, not controls: ignore taps so a
-    stray touch cannot look like a dead button. */
 .sessions-skeleton-row { pointer-events: none; }
-
 .sessions-skeleton-btn {
   flex: 0 0 auto;
   width: 52px;
   height: 25px;
   border-radius: 6px;
 }
-
 .sessions-skeleton-wide {
   width: 100%;
   height: 36px;
 }
-
 .delete-account-actions .sessions-skeleton-wide { flex: 1 1 auto; }
-
 @media (prefers-reduced-motion: reduce) {
   [data-sessions-overlay] [data-sessions-wait] { animation: none; }
   .sessions-skeleton-line,
   .sessions-skeleton-tag,
   .sessions-skeleton-btn { animation: none; }
 }
-
-/* ==========================================================================
-   MODERN PROFILE LAYER
-   Visual refresh only: same markup hooks, same behaviour. Cards get softer
-   corners and depth, the top gets a proper toolbar, the identity card gets
-   stat tiles. Everything uses the site tokens, so light and dark both work.
-   ========================================================================== */
 .profile-shell {
   max-width: 1240px;
   margin-inline: auto;
@@ -2164,8 +1762,6 @@ html.avatar-crop-open {
   --pm-radius: 16px;
   --pm-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 28px -16px rgba(15, 23, 42, 0.22);
 }
-
-/* ---- top toolbar ---- */
 .profile-toolbar { display: grid; gap: 14px; margin: 0 0 20px; }
 .profile-toolbar-top {
   display: flex;
@@ -2204,7 +1800,6 @@ html.avatar-crop-open {
 .profile-tool:hover { border-color: var(--ink); }
 .profile-tool:focus-visible, .profile-jump a:focus-visible { outline: 2px solid var(--amber-alt); outline-offset: 2px; }
 .profile-tool.is-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
 .profile-jump {
   position: sticky;
   top: var(--header-h, 0px);
@@ -2230,8 +1825,6 @@ html.avatar-crop-open {
 }
 .profile-jump a:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .profile-shell .profile-panel { scroll-margin-top: calc(var(--header-h, 64px) + 72px); }
-
-/* ---- cards ---- */
 .profile-shell .profile-side,
 .profile-shell .profile-summary,
 .profile-shell .profile-prefs,
@@ -2274,8 +1867,6 @@ html.avatar-crop-open {
   font-size: 0.7rem;
   letter-spacing: 0.06em;
 }
-
-/* ---- identity card ---- */
 .profile-shell .profile-identity-row { flex-direction: column; align-items: flex-start; gap: 12px; }
 .profile-shell .profile-avatar-wrap {
   width: 84px;
@@ -2295,7 +1886,6 @@ html.avatar-crop-open {
   font-size: 0.68rem;
   letter-spacing: 0.08em;
 }
-
 .profile-shell .profile-info-list { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
 .profile-shell .profile-info-list > * {
   display: flex;
@@ -2319,8 +1909,6 @@ html.avatar-crop-open {
 @media (max-width: 899.98px) {
   .profile-shell .profile-active-sessions { grid-column: 1 / -1; }
 }
-
-/* ---- buttons inside the identity card ---- */
 .profile-shell .profile-image-actions { margin-top: 14px; }
 .profile-shell .profile-image-actions-row { display: block; flex: 1 1 100%; width: 100%; }
 .profile-shell .profile-image-actions-row .avatar-icon-btn {
@@ -2342,16 +1930,12 @@ html.avatar-crop-open {
   .profile-shell .profile-logout-all-block { grid-template-columns: 1fr 1fr; }
   .profile-shell .profile-logout-all-block .staff-record-feedback { grid-column: 1 / -1; }
 }
-
-/* ---- settings rows ---- */
 .profile-shell .setting-row {
   padding: 12px 0;
   gap: 14px;
 }
 .profile-shell .setting-label { font-weight: 700; }
 .profile-shell .setting-copy small { line-height: 1.4; opacity: 0.8; }
-
-/* ---- forms and lists in the main column ---- */
 .profile-shell .profile-card input[type="text"],
 .profile-shell .profile-card input[type="search"],
 .profile-shell .profile-card select,
@@ -2360,14 +1944,11 @@ html.avatar-crop-open {
 }
 .profile-shell .profile-card button[type="submit"],
 .profile-shell .profile-card .profile-action-btn { border-radius: 12px; }
-
 @media (max-width: 640px) {
   .profile-tools { flex-wrap: nowrap; overflow-x: scroll; width: 100%; scrollbar-width: none; padding-bottom: 2px; }
   .profile-tools::-webkit-scrollbar { display: none; }
   .profile-shell { --pm-radius: 14px; }
 }
-
-/* phone fixes: full-width action buttons, and no curved edge on the setting rows */
 .profile-shell .profile-setting-block { border-radius: 0; }
 .profile-shell .profile-side .upload-avatar-btn,
 .profile-shell .profile-summary .upload-avatar-btn {
@@ -2388,10 +1969,6 @@ html.avatar-crop-open {
   .profile-shell { padding-inline: 12px; }
   .profile-shell .profile-card, .profile-shell .profile-summary { padding-inline: 14px; }
 }
-
-/* ---------- Mobile: header bar reaches the right edge ----------
-   Same fix as the personalized page: clip sideways overflow and pin the
-   sticky header (logo, name, search, theme, menu) to the full width. */
 html, body { max-width: 100%; overflow-x: clip; }
 .site-header { width: 100%; max-width: 100%; box-sizing: border-box; }
 .site-header .header-bar { width: 100%; box-sizing: border-box; }

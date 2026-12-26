@@ -1,4 +1,3 @@
-/* The site-wide invitation stays small; /wrap gets its own full-screen room. */
 .year-wrap-widget { z-index: auto; }
 .year-wrap-launcher {
   position: fixed; top: calc(var(--header-h, 64px) + 12px); left: 16px; z-index: 80;
@@ -33,7 +32,6 @@
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-5px) rotate(1deg); }
 }
-
 .year-wrap-invite-backdrop {
   position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
   padding: 22px; background: rgba(55, 37, 131, .72); backdrop-filter: blur(9px);
@@ -69,8 +67,6 @@
   from { opacity: 0; transform: translateY(16px) scale(.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-/* /wrap room chrome */
 .year-wrap-body { overflow-x: hidden; background: #6949c9; }
 .year-wrap-body #main-content { margin: 0; padding: 0; }
 .wrap-topbar {
@@ -101,8 +97,6 @@
 .wrap-audio-toggle[aria-pressed="true"] .wrap-audio-slash { opacity: 0; }
 .wrap-top-actions .wrap-exit { display: inline-flex; align-items: center; gap: 8px; }
 .wrap-exit span { color: #e7ff80; font-size: 1.35rem; line-height: 1; }
-
-/* The room is layered with perspective, a luminous arch and a receding floor. */
 .wrap-world {
   position: relative; isolation: isolate; min-height: 100svh; overflow: hidden;
   color: #fff; background:
@@ -171,8 +165,6 @@
   mask-image: linear-gradient(180deg, black, transparent 80%);
 }
 @keyframes wrap-room-turn { to { rotate: 360deg; } }
-
-/* Opening / guest scenes */
 .wrap-entry {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0,.92fr) minmax(340px,1.08fr);
   align-items: center; gap: clamp(20px, 4vw, 68px);
@@ -218,8 +210,6 @@
 .wrap-entry-year-shadow { position: absolute; top: 50%; left: 50%; font: 900 clamp(5rem,15vw,13rem)/.8 "Playfair Display", Georgia, serif; letter-spacing: -.1em; white-space: nowrap; transform: translate(-55%,-50%) translateZ(180px); }
 .wrap-entry-year { color: transparent; background: linear-gradient(135deg,#fff5b0,#ffb6ba 42%,#9ef5ff); background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0 6px 25px rgba(255,255,255,.28)); }
 .wrap-entry-year-shadow { color: rgba(98,64,178,.32); transform: translate(-48%,-38%) translateZ(50px); }
-
-/* The story changes like a camera moving between spaces—not like a card carousel. */
 .wrap-deck { position: relative; z-index: 2; min-height: 100svh; perspective: 1400px; transform-style: preserve-3d; }
 .wrap-scene {
   position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0,.92fr) minmax(340px,1.08fr);
@@ -363,8 +353,6 @@
 .wrap-swipe-hint { display: inline-flex; align-items: center; gap: 9px; margin: 13px 0 0; color: rgba(255,255,255,.84); font-size: .76rem; font-weight: 750; letter-spacing: .04em; }
 .wrap-swipe-mark { color: #efff9d; font-size: 1.25rem; animation: wrap-swipe-nudge 1.2s ease-in-out infinite alternate; }
 @keyframes wrap-swipe-nudge { from { transform: translateX(-3px); } to { transform: translateX(4px); } }
-
-/* Every memory gets an image-window or a floating kinetic sculpture. */
 .wrap-scene-art { position: relative; z-index: 2; display: grid; place-items: center; min-width: 0; min-height: min(68vh,680px); transform-style: preserve-3d; translate: var(--parallax-x,0px) var(--parallax-y,0px); transition: translate .4s ease; }
 .wrap-image-window {
   position: relative; width: min(100%, 720px); aspect-ratio: 1.06 / 1; margin: 0;
@@ -409,7 +397,6 @@
 @keyframes wrap-orb-float { 0%,100% { transform: translateY(0) translateZ(100px) rotateY(0); } 50% { transform: translateY(-18px) translateZ(140px) rotateY(18deg); } }
 @keyframes wrap-halo-sway { from { rotate: -7deg; } to { rotate: 10deg; } }
 @keyframes wrap-sun-breathe { 0%,100% { scale: .97; } 50% { scale: 1.04; } }
-
 .wrap-rank-stage { position: relative; display: grid; grid-template-rows: 1fr auto; width: min(100%,720px); height: min(64vh,560px); margin: 0; perspective: 1100px; }
 .wrap-rank-3d { position: absolute; inset: 0 0 12%; display: grid; place-items: center; perspective: 1000px; transform-style: preserve-3d; }
 .wrap-rank-chart { width: 100%; height: 100%; overflow: visible; transform: perspective(950px) rotateX(55deg) rotateY(-8deg) rotateZ(-6deg) scale(.96); transform-origin: 50% 70%; filter: drop-shadow(0 26px 26px rgba(52,36,142,.24)); }
@@ -426,7 +413,6 @@
 @keyframes wrap-rank-line-draw { to { stroke-dashoffset: 0; } }
 @keyframes wrap-rank-bar-rise { from { transform: scaleY(.02); opacity: .2; } to { transform: scaleY(1); opacity: .84; } }
 @keyframes wrap-rank-point-pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
 .wrap-mystery-art { min-height: min(68vh,680px); perspective: 1000px; }
 .wrap-mystery-orbit { position: absolute; width: min(38vw,460px); aspect-ratio: 1; border: 1px solid rgba(237,255,143,.62); border-radius: 50%; transform-style: preserve-3d; }
 .wrap-mystery-orbit--one { transform: rotateX(68deg) rotateZ(-26deg); animation: wrap-room-turn 20s linear infinite; }
@@ -456,8 +442,6 @@
 @keyframes wrap-mystery-pulse { 0%,100% { transform: scale(.91) rotateX(63deg); opacity: .42; } 50% { transform: scale(1.05) rotateX(63deg); opacity: .9; } }
 @keyframes wrap-mystery-suspense { from { transform: perspective(900px) rotateY(-8deg) rotateX(2deg) translateX(-3px) translateZ(65px); } to { transform: perspective(900px) rotateY(8deg) rotateX(-2deg) translateX(3px) translateZ(85px); } }
 @keyframes wrap-mystery-open { 0% { transform: perspective(900px) rotateY(-12deg) rotateX(7deg) translateY(12px) translateZ(10px) scale(.8); opacity: .2; } 70% { transform: perspective(900px) rotateY(7deg) rotateX(-14deg) translateY(-6px) translateZ(100px) scale(1.05); opacity: 1; } 100% { transform: perspective(900px) rotateY(0) rotateX(0) translateY(0) translateZ(65px) scale(1); opacity: 1; } }
-
-/* Meet Partner shares the room with the profile image and story covers. */
 .wrap-partner-art { grid-template-rows: minmax(200px, 1fr) auto; gap: 17px; }
 .wrap-partner-portrait { position: relative; display: grid; place-items: center; min-height: 280px; }
 .wrap-partner-portrait > img { position: relative; z-index: 2; width: clamp(170px,21vw,270px); aspect-ratio: 1; border: 5px solid rgba(255,255,255,.88); border-radius: 50%; object-fit: cover; box-shadow: 0 18px 58px rgba(62,43,150,.36),0 0 0 16px rgba(255,255,255,.08); }
@@ -475,8 +459,6 @@
 .wrap-partner-stories b { color: #efff9b; font-size: .9rem; }
 .wrap-interest-line { color: rgba(255,255,255,.8); font-size: .82rem; line-height: 1.6; }
 .wrap-interest-line strong { color: #f1ff9b; }
-
-/* A progress timer keeps the automatic story moving without player controls. */
 .wrap-hud {
   position: fixed; right: 0; bottom: max(20px,env(safe-area-inset-bottom)); left: 0; z-index: 12;
   display: flex; align-items: center; gap: 14px; width: min(82vw,650px); margin: 0 auto;
@@ -494,7 +476,6 @@
 .wrap-audio-toggle:focus-visible,
 .wrap-first-story:focus-visible { outline: 3px solid #edff88; outline-offset: 4px; }
 .wrap-deck:focus-visible { outline: 2px solid rgba(237,255,136,.75); outline-offset: -8px; }
-
 @media (max-width: 850px) {
   .wrap-entry { grid-template-columns: 1fr; gap: 0; padding-top: 118px; }
   .wrap-entry-copy { max-width: 720px; }

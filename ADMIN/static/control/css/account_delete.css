@@ -1,4 +1,3 @@
-/* Delete author: the notice admins see, the buttons and the confirmation box. */
 .acct-notice {
   margin: 0 0 18px;
   padding: 14px 16px;
@@ -13,8 +12,6 @@
 .acct-notice li p { margin: 0; font-size: 0.9rem; }
 .acct-notice li.is-due p { font-weight: 600; }
 .acct-notice-actions, .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* Collapsible variant: a slim bar until tapped, then the full notice in place. */
 .acct-notice--collapsible { padding: 0; overflow: hidden; }
 .acct-notice-bar {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -43,7 +40,6 @@
 .acct-notice-foot { margin-top: 12px; display: flex; justify-content: flex-end; }
 @media (max-width: 520px) { .acct-notice-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .acct-notice-chev { transition: none; } }
-
 .acct-btn {
   display: inline-flex;
   align-items: center;
@@ -63,7 +59,6 @@
 .acct-btn:hover { border-color: var(--ink); }
 .acct-btn--danger { background: var(--danger, #b3261e); color: #fff; border-color: var(--danger, #b3261e); }
 .acct-btn[hidden] { display: none; }
-
 .acct-dialog {
   width: min(92vw, 460px);
   padding: 20px;
@@ -88,14 +83,11 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 .acct-actions { margin-top: 16px; justify-content: flex-end; }
-
 .account-danger .acct-block { margin-top: 12px; }
 .account-danger .acct-note { margin: 8px 0 0; font-size: 0.86rem; opacity: 0.8; }
 @media (max-width: 520px) {
   .acct-actions .acct-btn, .acct-notice-actions .acct-btn { flex: 1; }
 }
-
-/* Red count badge for the "Unknown Author" stories notice on PANEL. */
 .unknown-author-notice { margin-top: 12px; }
 .unknown-author-notice-sub { margin: 0 0 10px; font-size: 0.88rem; color: var(--slate, #5B6B7C); }
 .unknown-author-count { gap: 10px; }

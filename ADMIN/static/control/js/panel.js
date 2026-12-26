@@ -1,11 +1,9 @@
 (function () {
   "use strict";
-
   function getCookie(name) {
     var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
     return match ? decodeURIComponent(match.pop()) : "";
   }
-
   function extractDetail(rawText, genericMessage) {
     if (!rawText) return genericMessage;
     try {
@@ -15,7 +13,6 @@
       return genericMessage;
     }
   }
-
   var toastHost = null;
   function toast(message, tone) {
     if (typeof window.AbuToast === "function") {
@@ -46,7 +43,6 @@
       window.setTimeout(function () { node.remove(); }, 200);
     }, 5000);
   }
-
   function postForm(endpoint, formData) {
     return fetch(endpoint, {
       method: "POST",
@@ -86,7 +82,6 @@
       };
     });
   }
-
   function debounce(fn, wait) {
     var timer = null;
     return function () {
@@ -96,8 +91,6 @@
       timer = window.setTimeout(function () { fn.apply(ctx, args); }, wait);
     };
   }
-
-  /* ---------- icons ---------- */
   var SVG_NS = "http://www.w3.org/2000/svg";
   function icon(name, extraClass) {
     var svg = document.createElementNS(SVG_NS, "svg");
@@ -108,8 +101,6 @@
     svg.appendChild(use);
     return svg;
   }
-
-  /* Icon-only button. aria-label + title always set so nothing is lost. */
   function iconButton(className, name, label) {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -119,13 +110,10 @@
     btn.appendChild(icon(name));
     return btn;
   }
-
-  /* ---------- shell: scroll reveal, collapsible cards, icon nav ---------- */
   (function () {
     var shell = document.querySelector("[data-panel]");
     if (!shell) return;
     var cards = Array.prototype.slice.call(shell.querySelectorAll(".panel-card"));
-
     shell.classList.add("panel-js");
     if ("IntersectionObserver" in window) {
       var revealObserver = new IntersectionObserver(function (entries) {
@@ -139,11 +127,6 @@
     } else {
       cards.forEach(function (card) { card.classList.add("is-in"); });
     }
-
-    /*  Collapsible cards. Every card ships collapsed so the panel opens as a
-        tidy list of section headers; a nav tap jumps to a section and opens
-        it. One helper keeps the card class and the button's aria state in
-        step, and syncs the labels for the cards that start folded. */
     function setCollapsed(card, collapsed) {
       card.classList.toggle("is-collapsed", collapsed);
       var btn = card.querySelector("[data-collapse]");
@@ -157,7 +140,6 @@
     cards.forEach(function (card) {
       if (card.classList.contains("is-collapsed")) setCollapsed(card, true);
     });
-
     shell.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-collapse]");
       if (btn) {
@@ -165,10 +147,6 @@
         if (card) setCollapsed(card, !card.classList.contains("is-collapsed"));
         return;
       }
-      /*  The whole header is a handle. Tapping the section name -- "Active
-          Logins", "Categories" -- opens the section, not only the chevron on
-          the right. Anything that is itself a control inside the header keeps
-          its own click. */
       var header = event.target.closest(".panel-card-header");
       if (header) {
         var ownControl = event.target.closest("button, a, input, select, textarea, [role='button']");
@@ -178,15 +156,11 @@
         }
         return;
       }
-      /*  A section link in the nav opens the section it points at, so a tap
-          reveals content instead of landing on a folded header. */
       var link = event.target.closest(".panel-nav-link");
       if (!link) return;
       var target = document.getElementById((link.getAttribute("href") || "").slice(1));
       if (target && target.classList.contains("panel-card")) setCollapsed(target, false);
     });
-
-    /* highlight the nav icon of the card nearest the top of the viewport */
     var nav = shell.querySelector("[data-panel-nav]");
     if (!nav || !("IntersectionObserver" in window)) return;
     var links = Array.prototype.slice.call(nav.querySelectorAll(".panel-nav-link"));
@@ -213,38 +187,24 @@
     }, { rootMargin: "-30% 0px -55% 0px" });
     cards.forEach(function (card) { spy.observe(card); });
   })();
-
-  /* ---------- label bubble for icon-only buttons ----------
-     One shared bubble, positioned with fixed coordinates so no card or the
-     scrolling nav can clip it. Shown on mouse hover, keyboard focus and, for
-     touch/pen, on tap (short timeout, since touch has no hover). The text is
-     the button's own aria-label, so it always matches what a screen reader
-     says. The native title is moved to data-tip so the browser's own tooltip
-     does not appear on top of it. */
   (function () {
     var shell = document.querySelector("[data-panel]");
     if (!shell) return;
-
     var bubble = document.createElement("div");
     bubble.className = "panel-tip";
     bubble.setAttribute("role", "presentation");
     bubble.setAttribute("aria-hidden", "true");
     document.body.appendChild(bubble);
-
     var current = null;
     var hideTimer = null;
     var SELECTOR = "button[aria-label], a[aria-label]";
-
     function labelOf(node) {
       if (node.hasAttribute("title")) {
         node.dataset.tip = node.getAttribute("title");
         node.removeAttribute("title");
       }
-      /* the collapse button keeps its short title word ("Collapse") in sync
-         with aria-label, so prefer aria-label when it is the longer, fuller one */
       return node.getAttribute("aria-label") || node.dataset.tip || "";
     }
-
     function place(node) {
       var rect = node.getBoundingClientRect();
       var tipRect = bubble.getBoundingClientRect();
@@ -258,7 +218,6 @@
       bubble.style.left = Math.round(left) + "px";
       bubble.style.top = Math.round(top) + "px";
     }
-
     function show(node, autoHideMs) {
       var text = labelOf(node);
       if (!text) return;
@@ -269,13 +228,11 @@
       place(node);
       if (autoHideMs) hideTimer = window.setTimeout(hide, autoHideMs);
     }
-
     function hide() {
       window.clearTimeout(hideTimer);
       current = null;
       bubble.classList.remove("is-on");
     }
-
     shell.addEventListener("pointerover", function (event) {
       if (event.pointerType !== "mouse") return;
       var node = event.target.closest(SELECTOR);
@@ -286,15 +243,11 @@
       var node = event.target.closest(SELECTOR);
       if (node && node === current && !node.contains(event.relatedTarget)) hide();
     });
-
-    /* touch / pen: no hover exists, so a tap shows the label for a moment */
     shell.addEventListener("pointerdown", function (event) {
       if (event.pointerType === "mouse") return;
       var node = event.target.closest(SELECTOR);
       if (node && shell.contains(node)) show(node, 1800);
     });
-
-    /* keyboard focus (not the focus a mouse click leaves behind) */
     shell.addEventListener("focusin", function (event) {
       var node = event.target.closest(SELECTOR);
       if (node && node.matches(":focus-visible")) show(node);
@@ -302,13 +255,11 @@
     shell.addEventListener("focusout", function (event) {
       if (event.target.closest(SELECTOR) === current) hide();
     });
-
-    /* a label that is showing while the user acts must not go stale or drift */
     shell.addEventListener("click", function (event) {
       var node = event.target.closest(SELECTOR);
       if (node && node === current) window.setTimeout(function () {
         if (current !== node) return;
-        bubble.textContent = labelOf(node);   /* e.g. Collapse becomes Expand */
+        bubble.textContent = labelOf(node);
         place(node);
       }, 0);
     });
@@ -316,13 +267,10 @@
     window.addEventListener("resize", hide);
     document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
   })();
-
-  /* ---------- lazy avatar images ---------- */
   var lazyObserver = null;
   function observeLazyImages(root) {
     var nodes = (root || document).querySelectorAll("img[data-src]");
     if (!nodes.length) return;
-
     if (!("IntersectionObserver" in window)) {
       nodes.forEach(function (img) { img.src = img.dataset.src; img.removeAttribute("data-src"); });
       return;
@@ -341,13 +289,10 @@
     nodes.forEach(function (img) { lazyObserver.observe(img); });
   }
   observeLazyImages(document);
-
-  /* ---------- staff gallery: drag scroll + ping-pong auto-scroll ---------- */
   (function () {
     var viewport = document.querySelector("[data-gallery-viewport]");
     var track = document.querySelector("[data-gallery-track]");
     if (!viewport || !track) return;
-
     var isDragging = false;
     var dragStartX = 0;
     var scrollStartLeft = 0;
@@ -356,12 +301,10 @@
     var autoTimer = null;
     var userPaused = false;
     var loadingMore = false;
-
     function renderCard(member) {
       var a = document.createElement("a");
       a.className = "panel-gallery-card";
       a.href = member.url;
-
       var avatar = document.createElement("span");
       avatar.className = "panel-gallery-avatar";
       if (member.profile_img) {
@@ -377,43 +320,31 @@
         initial.textContent = (member.heading || "?").slice(0, 1);
         avatar.appendChild(initial);
       }
-
       var name = document.createElement("span");
       name.className = "panel-gallery-name";
       name.textContent = member.heading;
-
       var role = document.createElement("span");
       role.className = "panel-gallery-role";
       role.textContent = member.authority;
-
       a.appendChild(avatar);
       a.appendChild(name);
       a.appendChild(role);
       return a;
     }
-
     var loadMoreBtn = track.querySelector("[data-gallery-load-more]");
-
     function setLoadMoreLabel(loading) {
       if (!loadMoreBtn) return;
       loadMoreBtn.disabled = loading;
       loadMoreBtn.setAttribute("aria-busy", loading ? "true" : "false");
     }
-
-    /* Only ever runs from a tap on the "Load more" button now. It used to be
-       fired by the scroll listener and the auto-scroll tick, and when there was
-       no next page it fell back to requesting page 1 again -- which is what
-       made mobile hammer the endpoint forever and never reach an end. */
     function loadMore() {
       if (loadingMore) return;
       var hasNext = track.dataset.hasNext === "true";
       var endpoint = track.dataset.endpoint;
       if (!endpoint || !hasNext) return;
-
       loadingMore = true;
       setLoadMoreLabel(true);
       var page = track.dataset.nextPage;
-
       fetch(endpoint + "?page=" + encodeURIComponent(page), { credentials: "same-origin" })
         .then(function (response) {
           if (!response.ok) throw new Error("bad response");
@@ -430,12 +361,9 @@
           track.dataset.hasNext = data.has_next ? "true" : "false";
           track.dataset.nextPage = data.next_page || "";
           loadingMore = false;
-
           if (data.has_next && items.length) {
-            /* more was loaded and there is still more: keep the animation going */
             setLoadMoreLabel(false);
           } else {
-            /* nothing further to load: remove the button and stop the animation */
             if (loadMoreBtn) loadMoreBtn.hidden = true;
             if (autoTimer) {
               window.cancelAnimationFrame(autoTimer);
@@ -449,17 +377,9 @@
           toast("Could not load more staff.", "error");
         });
     }
-
     if (loadMoreBtn) loadMoreBtn.addEventListener("click", loadMore);
-
-    /* pointer drag: the pointer is captured only once a real drag begins.
-       Capturing on pointerdown retargeted the follow-up click to the viewport
-       itself, so a plain click or tap on a card never reached the card's link
-       and the directory felt unclickable. Deferring capture until the drag
-       threshold is crossed lets both scrolling and clicking work. */
     var DRAG_THRESHOLD = 5;
     var pendingDrag = false;
-
     viewport.addEventListener("pointerdown", function (event) {
       if (event.target.closest && event.target.closest("[data-gallery-load-more]")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -470,7 +390,6 @@
       dragStartX = event.clientX;
       scrollStartLeft = viewport.scrollLeft;
     });
-
     viewport.addEventListener("pointermove", function (event) {
       if (!pendingDrag) return;
       var delta = event.clientX - dragStartX;
@@ -480,12 +399,11 @@
         didDrag = true;
         viewport.classList.add("is-dragging");
         if (viewport.setPointerCapture) {
-          try { viewport.setPointerCapture(event.pointerId); } catch (err) { /* drag still works without capture */ }
+          try { viewport.setPointerCapture(event.pointerId); } catch (err) {  }
         }
       }
       viewport.scrollLeft = scrollStartLeft - delta;
     });
-
     function endDrag() {
       pendingDrag = false;
       isDragging = false;
@@ -495,16 +413,11 @@
     viewport.addEventListener("pointerup", endDrag);
     viewport.addEventListener("pointercancel", endDrag);
     viewport.addEventListener("pointerleave", endDrag);
-
-    /* clicking a card right after a drag shouldn't navigate */
     viewport.addEventListener("click", function (event) {
       if (didDrag) { event.preventDefault(); didDrag = false; }
     });
-
     viewport.addEventListener("mouseenter", function () { userPaused = true; });
     viewport.addEventListener("mouseleave", function () { if (!isDragging) userPaused = false; });
-
-    /* ping-pong auto-scroll: right to the end, then back to the start */
     function tick() {
       if (!userPaused) {
         var maxScroll = track.scrollWidth - viewport.clientWidth;
@@ -518,41 +431,29 @@
     }
     autoTimer = window.requestAnimationFrame(tick);
   })();
-
-  /* ---------- active sessions: pager, per-account logout, per-session logout ---------- */
   (function () {
     var list = document.querySelector("[data-sessions-list]");
     var pager = document.querySelector("[data-sessions-pager]");
     if (!list || !pager) return;
-
     var logoutTemplate = list.dataset.logoutEndpoint || "";
     var singleLogoutTemplate = list.dataset.singleLogoutEndpoint || "";
-
     function accountEndpoint(accountId) {
       return logoutTemplate.replace(/0\/logout\/?$/, accountId + "/logout/");
     }
-
     function singleEndpoint(accountId) {
       return singleLogoutTemplate.replace(/0\/session-logout\/?$/, accountId + "/session-logout/");
     }
-
-    /*  Build the nested per-session block shown when a row is expanded:
-        device, network, sign-in / last-seen / expiry per session, each with
-        its own End button. Mirrors the server-rendered markup exactly. */
     function buildSessionDetail(row) {
       var detail = document.createElement("div");
       detail.className = "panel-session-detail";
       detail.dataset.sessionDetail = "";
       detail.hidden = true;
-
       (row.sessions || []).forEach(function (session) {
         var rowEl = document.createElement("div");
         rowEl.className = "panel-session-detail-row";
         rowEl.dataset.sessionKey = session.session_key;
-
         var main = document.createElement("span");
         main.className = "panel-row-main";
-
         var device = document.createElement("span");
         device.className = "panel-session-device";
         device.textContent = session.device;
@@ -564,30 +465,24 @@
           device.appendChild(badge);
         }
         main.appendChild(device);
-
         var network = document.createElement("span");
         network.className = "panel-row-sub";
         network.textContent = session.ip + " · signed in " + session.logged_in_at;
         main.appendChild(network);
-
         var seen = "Last active " + session.last_seen;
         if (session.expires_at) seen += " · ends " + session.expires_at;
         var seenEl = document.createElement("span");
         seenEl.className = "panel-row-sub";
         seenEl.textContent = seen;
         main.appendChild(seenEl);
-
         var endBtn = iconButton("panel-icon-btn panel-icon-danger", "logout", "End this session");
         endBtn.dataset.sessionSingleLogout = "";
-
         rowEl.appendChild(main);
         rowEl.appendChild(endBtn);
         detail.appendChild(rowEl);
       });
-
       return detail;
     }
-
     function renderRows(items) {
       list.innerHTML = "";
       if (!items.length) {
@@ -599,16 +494,12 @@
         div.className = "panel-row panel-session-row";
         div.dataset.sessionRow = "";
         div.dataset.accountId = row.id;
-
         var main = document.createElement("span");
         main.className = "panel-row-main";
-
         var email = document.createElement("span");
         email.className = "panel-session-email";
         email.textContent = row.email_masked + " ";
         var kind = document.createElement("span");
-        /*  Advertiser access is a tag on a normal reader account, so it wins
-            over the plain "User" badge but never over a real staff role. */
         var isAdvertiser = !row.is_staff && !!row.is_advertiser;
         kind.className = "panel-badge " + (row.is_staff ? "panel-badge-staff" : isAdvertiser ? "panel-badge-advertiser" : "panel-badge-user");
         kind.title = row.is_staff ? "Staff account" : isAdvertiser ? "Advertiser account (adv-user)" : "Regular reader account";
@@ -623,21 +514,17 @@
           email.appendChild(badge);
         }
         main.appendChild(email);
-
         var sub = document.createElement("span");
         sub.className = "panel-row-sub";
         var count = row.session_count || 0;
         sub.textContent = count + (count === 1 ? " session" : " sessions");
         if (row.logged_in_at) sub.textContent += " · last sign-in " + row.logged_in_at;
         main.appendChild(sub);
-
         var toggle = iconButton("panel-icon-btn panel-session-toggle", "chevron", "Show sessions");
         toggle.dataset.sessionToggle = "";
         toggle.setAttribute("aria-expanded", "false");
-
         var btn = iconButton("panel-icon-btn panel-icon-danger", "logout", "Log out all");
         btn.dataset.sessionLogout = "";
-
         div.appendChild(main);
         div.appendChild(toggle);
         div.appendChild(btn);
@@ -645,26 +532,21 @@
         list.appendChild(div);
       });
     }
-
     function renderPager(data) {
       pager.innerHTML = "";
       if (data.num_pages <= 1) return;
       var prev = iconButton("", "left", "Previous page");
       prev.disabled = !data.has_previous;
       prev.addEventListener("click", function () { load(data.previous_page); });
-
       var label = document.createElement("span");
       label.textContent = data.page + " / " + data.num_pages;
-
       var next = iconButton("", "right", "Next page");
       next.disabled = !data.has_next;
       next.addEventListener("click", function () { load(data.next_page); });
-
       pager.appendChild(prev);
       pager.appendChild(label);
       pager.appendChild(next);
     }
-
     function load(page) {
       fetch(list.dataset.endpoint + "?page=" + encodeURIComponent(page), { credentials: "same-origin" })
         .then(function (response) { return response.json(); })
@@ -675,9 +557,7 @@
         })
         .catch(function () { toast("Could not load active sessions.", "error"); });
     }
-
     list.addEventListener("click", function (event) {
-      /*  Expand / collapse the per-session detail for one account. */
       var toggle = event.target.closest("[data-session-toggle]");
       if (toggle) {
         var toggleRow = toggle.closest("[data-session-row]");
@@ -687,22 +567,17 @@
         toggle.setAttribute("aria-expanded", detail.hidden ? "false" : "true");
         return;
       }
-
-      /*  End ONE session. The account id in the URL and the session key in
-          the body both travel, so the server can prove they belong together. */
       var endOne = event.target.closest("[data-session-single-logout]");
       if (endOne) {
         var oneRow = endOne.closest("[data-session-detail-row]");
         var parentRow = endOne.closest("[data-session-row]");
         if (!oneRow || !parentRow || endOne.dataset.pending === "true") return;
         if (!window.confirm("End this session?")) return;
-
         var oneKey = oneRow.dataset.sessionKey;
         var oneData = new FormData();
         oneData.append("session_key", oneKey);
         endOne.dataset.pending = "true";
         endOne.disabled = true;
-
         postForm(singleEndpoint(parentRow.dataset.accountId), oneData).then(function (result) {
           if (!result.ok) {
             endOne.dataset.pending = "false";
@@ -715,20 +590,15 @@
         });
         return;
       }
-
-      /*  End EVERY session the account holds. */
       var btn = event.target.closest("[data-session-logout]");
       if (!btn) return;
       var row = btn.closest("[data-session-row]");
       if (!row || btn.dataset.pending === "true") return;
       if (!window.confirm("Log this account out of every device?")) return;
-
       var accountId = row.dataset.accountId;
       var endpoint = accountEndpoint(accountId);
-
       btn.dataset.pending = "true";
       btn.disabled = true;
-
       postForm(endpoint, new FormData()).then(function (result) {
         if (!result.ok) {
           btn.dataset.pending = "false";
@@ -743,7 +613,6 @@
         }
       });
     });
-
     renderPager({
       page: Number(list.dataset.page) || 1,
       num_pages: Number(list.dataset.numPages) || 1,
@@ -753,20 +622,16 @@
       previous_page: (Number(list.dataset.page) || 1) - 1,
     });
   })();
-
-  /* ---------- site settings save ---------- */
   (function () {
     var form = document.querySelector("[data-settings-form]");
     if (!form) return;
     var feedback = form.querySelector("[data-settings-feedback]");
     var submitBtn = form.querySelector("button[type='submit']");
-
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (submitBtn.dataset.pending === "true") return;
       submitBtn.dataset.pending = "true";
       submitBtn.disabled = true;
-
       postForm(form.dataset.endpoint, new FormData(form)).then(function (result) {
         submitBtn.dataset.pending = "false";
         submitBtn.disabled = false;
@@ -779,22 +644,17 @@
       });
     });
   })();
-
-  /* ---------- news categories: add + remove ---------- */
   (function () {
     var form = document.querySelector("[data-category-form]");
     var list = document.querySelector("[data-category-list]");
     if (!form || !list) return;
-
     var total = document.querySelector("[data-category-total]");
     var input = form.querySelector("input[name='name']");
     var submitBtn = form.querySelector("button[type='submit']");
     var deleteTemplate = list.dataset.deleteEndpoint || "";
-
     function storyCopy(count) {
       return count + (count === 1 ? " story" : " stories");
     }
-
     function syncTotal() {
       var count = list.querySelectorAll("[data-category-row]").length;
       var empty = list.querySelector("[data-category-empty]");
@@ -804,7 +664,6 @@
       }
       if (count && empty) empty.remove();
     }
-
     function buildRow(category) {
       var row = document.createElement("div");
       row.className = "panel-row";
@@ -812,34 +671,27 @@
       row.dataset.categoryId = category.id;
       row.dataset.categoryLabel = category.label;
       row.dataset.storyCount = category.story_count;
-
       var main = document.createElement("span");
       main.className = "panel-row-main";
-
       var name = document.createElement("span");
       name.textContent = category.label;
       main.appendChild(name);
-
       var stories = document.createElement("span");
       stories.className = "panel-row-sub";
       stories.dataset.categoryStories = "";
       stories.textContent = storyCopy(category.story_count);
       main.appendChild(stories);
-
       var btn = iconButton("panel-icon-btn panel-icon-danger", "trash", "Remove " + category.label);
       btn.dataset.categoryRemove = "";
-
       row.appendChild(main);
       row.appendChild(btn);
       return row;
     }
-
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (submitBtn.dataset.pending === "true") return;
       submitBtn.dataset.pending = "true";
       submitBtn.disabled = true;
-
       postForm(form.dataset.endpoint, new FormData(form)).then(function (result) {
         submitBtn.dataset.pending = "false";
         submitBtn.disabled = false;
@@ -855,24 +707,19 @@
         toast(extractDetail(result.text, "Category added."));
       });
     });
-
     list.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-category-remove]");
       if (!btn) return;
       var row = btn.closest("[data-category-row]");
       if (!row || btn.dataset.pending === "true") return;
-
       var label = row.dataset.categoryLabel || "this category";
       var stories = Number(row.dataset.storyCount) || 0;
       var warning = "Remove " + label + "? It disappears from the menu and the story form.";
       if (stories) warning += " " + storyCopy(stories) + " stay published under it.";
       if (!window.confirm(warning)) return;
-
       var endpoint = deleteTemplate.replace(/0\/delete\/?$/, row.dataset.categoryId + "/delete/");
-
       btn.dataset.pending = "true";
       btn.disabled = true;
-
       postForm(endpoint, new FormData()).then(function (result) {
         if (!result.ok) {
           btn.dataset.pending = "false";
@@ -886,8 +733,6 @@
       });
     });
   })();
-
-  /* ---------- Unknown Author: stories left behind by deactivated accounts ---------- */
   (function () {
     var list = document.querySelector("[data-unknown-author-list]");
     if (!list) return;
@@ -897,7 +742,6 @@
     var copies = document.querySelectorAll("[data-unknown-total-copy]");
     var empties = document.querySelectorAll("[data-unknown-empty]");
     var notices = document.querySelectorAll("[data-unknown-notice]");
-
     function syncTotal(remaining) {
       badges.forEach(function (node) { node.textContent = String(remaining); });
       labels.forEach(function (node) {
@@ -911,7 +755,6 @@
       empties.forEach(function (node) { node.hidden = remaining !== 0; });
       notices.forEach(function (node) { node.hidden = remaining === 0; });
     }
-
     list.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-unknown-author-remove]");
       if (!btn) return;
@@ -920,11 +763,9 @@
       var link = row.querySelector(".unknown-author-row-main a");
       var heading = link ? link.textContent.trim() : "this story";
       if (!window.confirm("Permanently delete " + heading + "? The story and its uploaded banner cannot be recovered.")) return;
-
       var endpoint = deleteTemplate.replace(/0\/delete\/?$/, row.dataset.storyId + "/delete/");
       btn.dataset.pending = "true";
       btn.disabled = true;
-
       postForm(endpoint, new FormData()).then(function (result) {
         if (!result.ok) {
           btn.dataset.pending = "false";
@@ -940,29 +781,24 @@
       });
     });
   })();
-  /* ---------- announcements: scrolling home bar, add + edit + delete ---------- */
   (function () {
     var form = document.querySelector("[data-ann-form]");
     var list = document.querySelector("[data-ann-list]");
     var initial = document.getElementById("ann-initial");
     if (!form || !list) return;
-
     var total = document.querySelector("[data-ann-total]");
     var updateTemplate = list.dataset.updateEndpoint || "";
     var deleteTemplate = list.dataset.deleteEndpoint || "";
     var STATUS_LABEL = { live: "Live", paused: "Paused", expired: "Expired" };
     var items = [];
     try { items = JSON.parse(initial ? initial.textContent : "[]") || []; } catch (e) { items = []; }
-
     function endpointFor(template, id) { return template.replace(/0\/(update|delete)\/?$/, id + "/$1/"); }
-
     function el(tag, className, text) {
       var node = document.createElement(tag);
       if (className) node.className = className;
       if (text !== undefined) node.textContent = text;
       return node;
     }
-
     function field(labelText, control, id) {
       var wrap = el("div", "panel-field");
       var label = el("label", "", labelText);
@@ -972,12 +808,10 @@
       wrap.appendChild(control);
       return wrap;
     }
-
     function buildRow(item) {
       var row = el("div", "ta-item ta-item-" + item.status);
       row.dataset.annRow = "";
       row.dataset.id = item.id;
-
       var main = el("span", "ta-main");
       main.appendChild(el("span", "ta-text", item.content));
       var sub = el("span", "ta-meta");
@@ -987,7 +821,6 @@
       if (item.url) { var linked = icon("link"); linked.setAttribute("aria-label", "Has a link"); sub.appendChild(linked); }
       if (item.added_by) { sub.appendChild(icon("user")); sub.appendChild(el("span", "", item.added_by)); }
       main.appendChild(sub);
-
       var actions = el("span", "ta-actions");
       var edit = iconButton("panel-icon-btn", "edit", "Edit");
       edit.dataset.annEdit = "";
@@ -995,39 +828,33 @@
       del.dataset.annDelete = "";
       actions.appendChild(edit);
       actions.appendChild(del);
-
       row.appendChild(main);
       row.appendChild(actions);
       return row;
     }
-
     function buildEditor(item) {
       var row = el("form", "ta-item ta-editor");
       row.dataset.annEditor = "";
       row.dataset.id = item.id;
       row.noValidate = false;
-
       var content = el("textarea");
       content.name = "content"; content.rows = 2; content.maxLength = 400; content.required = true; content.value = item.content;
       var url = el("input");
       url.type = "url"; url.name = "url"; url.value = item.url; url.placeholder = "https://...";
       var expiry = el("input");
       expiry.type = "datetime-local"; expiry.name = "expiry_date"; expiry.required = true; expiry.value = item.expiry_input;
-
       var key = "ann-" + item.id + "-";
       row.appendChild(field("Text", content, key + "c"));
       var pair = el("div", "ta-pair");
       pair.appendChild(field("Link", url, key + "u"));
       pair.appendChild(field("Ends", expiry, key + "e"));
       row.appendChild(pair);
-
       var activeWrap = el("label", "ta-check");
       var active = el("input");
       active.type = "checkbox"; active.name = "is_active"; active.value = "1"; active.checked = item.is_active;
       activeWrap.appendChild(active);
       activeWrap.appendChild(document.createTextNode(" Show on the home page"));
       row.appendChild(activeWrap);
-
       var footer = el("div", "ta-editor-actions");
       var cancel = iconButton("panel-icon-btn", "x", "Cancel");
       cancel.dataset.annCancel = "";
@@ -1038,7 +865,6 @@
       row.appendChild(footer);
       return row;
     }
-
     function render() {
       items.sort(function (a, b) {
         var ai = Number(a.display_index) || 1000;
@@ -1053,12 +879,10 @@
         total.textContent = live + " live";
       }
     }
-
     function indexOfId(id) {
       for (var i = 0; i < items.length; i += 1) if (String(items[i].id) === String(id)) return i;
       return -1;
     }
-
     var contentBox = form.querySelector("[data-ann-content]");
     var counter = form.querySelector("[data-ann-count]");
     var preview = form.querySelector("[data-ann-preview]");
@@ -1069,7 +893,6 @@
     }
     if (contentBox) contentBox.addEventListener("input", syncCompose);
     form.addEventListener("reset", function () { window.setTimeout(syncCompose, 0); });
-
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var btn = form.querySelector("button[type='submit']");
@@ -1085,11 +908,9 @@
         toast(extractDetail(result.text, "Text added."));
       }).catch(function () { btn.disabled = false; toast("Network Error. Nothing was added.", "error"); });
     });
-
     list.addEventListener("click", function (event) {
       var row = event.target.closest("[data-ann-row]");
       var editor = event.target.closest("[data-ann-editor]");
-
       if (event.target.closest("[data-ann-edit]") && row) {
         var item = items[indexOfId(row.dataset.id)];
         if (item) row.replaceWith(buildEditor(item));
@@ -1114,7 +935,6 @@
         }).catch(function () { delBtn.disabled = false; toast("Connection issue. Nothing was deleted.", "error"); });
       }
     });
-
     list.addEventListener("submit", function (event) {
       var editor = event.target.closest("[data-ann-editor]");
       if (!editor) return;
@@ -1134,17 +954,13 @@
         toast(extractDetail(result.text, "Text updated."));
       }).catch(function () { save.disabled = false; toast("Connection issue. Nothing was saved.", "error"); });
     });
-
     render();
   })();
-
-  /* ---------- image adverts: home hero carousel, add + edit + delete ---------- */
   (function () {
     var form = document.querySelector("[data-ad-form]");
     var list = document.querySelector("[data-ad-list]");
     var initial = document.getElementById("ad-initial");
     if (!form || !list) return;
-
     var total = document.querySelector("[data-ad-total]");
     var updateTemplate = list.dataset.updateEndpoint || "";
     var deleteTemplate = list.dataset.deleteEndpoint || "";
@@ -1155,16 +971,13 @@
     var LANDING_LABEL = { live: "Landing live", draft: "Landing draft", blocked: "Landing blocked" };
     var items = [];
     try { items = JSON.parse(initial ? initial.textContent : "[]") || []; } catch (e) { items = []; }
-
     function endpointFor(template, id) { return template.replace(/0\/(update|delete)\/?$/, id + "/$1/"); }
-
     function el(tag, className, text) {
       var node = document.createElement(tag);
       if (className) node.className = className;
       if (text !== undefined) node.textContent = text;
       return node;
     }
-
     function field(labelText, control, id) {
       var wrap = el("div", "panel-field");
       var label = el("label", "", labelText);
@@ -1174,20 +987,16 @@
       wrap.appendChild(control);
       return wrap;
     }
-
     function indexOfId(id) {
       for (var i = 0; i < items.length; i += 1) if (String(items[i].id) === String(id)) return i;
       return -1;
     }
-
     function buildRow(item) {
       var row = el("div", "ta-item ta-item-" + item.status);
       row.dataset.adRow = "";
       row.dataset.id = item.id;
-
       var thumb = el("img", "ad-thumb");
       thumb.src = item.image; thumb.alt = ""; thumb.loading = "lazy";
-
       var main = el("span", "ta-main");
       var title = el("span", "ta-text", item.heading || "No heading");
       if (item.body) title.appendChild(el("span", "ta-text-sub", " " + item.body));
@@ -1202,7 +1011,6 @@
       if (item.url) { var linked = icon("link"); linked.setAttribute("aria-label", "Has a link"); sub.appendChild(linked); }
       if (item.added_by) { sub.appendChild(icon("user")); sub.appendChild(el("span", "", item.added_by)); }
       main.appendChild(sub);
-
       var actions = el("span", "ta-actions");
       var landing = iconButton("panel-icon-btn", "code", "Landing page");
       landing.dataset.adLanding = "";
@@ -1214,20 +1022,16 @@
       actions.appendChild(landing);
       actions.appendChild(edit);
       actions.appendChild(del);
-
       row.appendChild(thumb);
       row.appendChild(main);
       row.appendChild(actions);
       return row;
     }
-
     function buildEditor(item) {
       var row = el("form", "ta-item ta-editor");
       row.dataset.adEditor = "";
       row.dataset.id = item.id;
-
       var key = "ad-" + item.id + "-";
-
       var fileWrap = el("div", "ad-editor-file");
       var thumb = el("img", "ad-thumb");
       thumb.src = item.image; thumb.alt = "";
@@ -1240,7 +1044,6 @@
       fileWrap.appendChild(thumb);
       fileWrap.appendChild(file);
       row.appendChild(fileWrap);
-
       var heading = el("input");
       heading.type = "text"; heading.name = "heading"; heading.maxLength = 90; heading.value = item.heading;
       var body = el("textarea");
@@ -1249,20 +1052,16 @@
       expiry.type = "datetime-local"; expiry.name = "expiry_date"; expiry.required = true; expiry.value = item.expiry_input;
       var displayIndex = el("input");
       displayIndex.type = "number"; displayIndex.name = "display_index"; displayIndex.min = "1"; displayIndex.max = "9999"; displayIndex.required = true; displayIndex.value = item.display_index;
-
-      //  The link is set in the Ads desk, so there is no link field here.
       row.appendChild(field("Heading", heading, key + "h"));
       row.appendChild(field("Text", body, key + "b"));
       row.appendChild(field("Ends", expiry, key + "e"));
       row.appendChild(field("Display index", displayIndex, key + "d"));
-
       var activeWrap = el("label", "ta-check");
       var active = el("input");
       active.type = "checkbox"; active.name = "is_active"; active.value = "1"; active.checked = item.is_active;
       activeWrap.appendChild(active);
       activeWrap.appendChild(document.createTextNode(" Show on the home page"));
       row.appendChild(activeWrap);
-
       var footer = el("div", "ta-editor-actions");
       var cancel = iconButton("panel-icon-btn", "x", "Cancel");
       cancel.dataset.adCancel = "";
@@ -1273,7 +1072,6 @@
       row.appendChild(footer);
       return row;
     }
-
     function render() {
       list.textContent = "";
       items.forEach(function (item) { list.appendChild(buildRow(item)); });
@@ -1283,8 +1081,6 @@
         total.textContent = live + " live";
       }
     }
-
-    /* compose: live preview that mirrors the desktop home slide */
     var fileInput = form.querySelector("[data-ad-file]");
     var previewImg = form.querySelector("[data-ad-preview]");
     var emptyHint = form.querySelector("[data-ad-empty]");
@@ -1296,11 +1092,9 @@
     var headingCount = form.querySelector("[data-ad-count-heading]");
     var bodyCount = form.querySelector("[data-ad-count-body]");
     var previewUrl = "";
-
     function clearPreviewUrl() {
       if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
     }
-
     function syncCompose() {
       var h = headingBox ? headingBox.value : "";
       var b = bodyBox ? bodyBox.value : "";
@@ -1310,7 +1104,6 @@
       if (captionBody) captionBody.textContent = b.trim();
       if (caption) caption.hidden = !(h.trim() || b.trim()) || !previewUrl;
     }
-
     function syncPicture() {
       clearPreviewUrl();
       var chosen = fileInput && fileInput.files && fileInput.files[0];
@@ -1319,12 +1112,10 @@
       if (emptyHint) emptyHint.hidden = !!previewUrl;
       syncCompose();
     }
-
     if (fileInput) fileInput.addEventListener("change", syncPicture);
     if (headingBox) headingBox.addEventListener("input", syncCompose);
     if (bodyBox) bodyBox.addEventListener("input", syncCompose);
     form.addEventListener("reset", function () { window.setTimeout(syncPicture, 0); });
-
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var btn = form.querySelector("button[type='submit']");
@@ -1347,11 +1138,9 @@
         toast("Network Error. Nothing was added.", "error");
       });
     });
-
     list.addEventListener("click", function (event) {
       var row = event.target.closest("[data-ad-row]");
       var editor = event.target.closest("[data-ad-editor]");
-
       if (event.target.closest("[data-ad-edit]") && row) {
         var item = items[indexOfId(row.dataset.id)];
         if (item) row.replaceWith(buildEditor(item));
@@ -1381,7 +1170,6 @@
         }).catch(function () { delBtn.disabled = false; toast("Connection issue. Nothing was deleted.", "error"); });
       }
     });
-
     list.addEventListener("submit", function (event) {
       var editor = event.target.closest("[data-ad-editor]");
       if (!editor) return;
@@ -1409,11 +1197,8 @@
         toast("Connection issue. Nothing was saved.", "error");
       });
     });
-
     syncCompose();
     render();
-
-    /* ---------- image advert landing-page editor ---------- */
     var landingModal = document.querySelector("[data-ad-landing-modal]");
     var landingForm = landingModal ? landingModal.querySelector("[data-ad-landing-form]") : null;
     var landingSub = landingModal ? landingModal.querySelector("[data-ad-landing-sub]") : null;
@@ -1436,11 +1221,9 @@
     var landingTabs = landingModal ? landingModal.querySelectorAll("[data-ad-landing-tab]") : [];
     var landingMobileQuery = window.matchMedia ? window.matchMedia("(max-width: 900px)") : { matches: false };
     var currentLandingId = null;
-
     function landingEndpoint(template, id) {
       return template.replace("/0/", "/" + id + "/");
     }
-
     function readPanelResponse(response) {
       return response.text().then(function (text) {
         var data = {};
@@ -1448,18 +1231,15 @@
         return { ok: response.ok, status: response.status, text: text, data: data };
       });
     }
-
     function setLandingError(message) {
       if (!landingError) return;
       landingError.textContent = message || "";
       landingError.hidden = !message;
     }
-
     function landingByteLength(text) {
       if (window.TextEncoder) return new TextEncoder().encode(text).length;
       return text.length;
     }
-
     function syncLandingCodeMeta() {
       if (!landingHtml) return;
       var text = landingHtml.value || "";
@@ -1473,7 +1253,6 @@
         landingLines.textContent = (text ? text.split("\n").length : 0) + " lines";
       }
     }
-
     function setLandingStatus(item) {
       var status = item.landing_status || "none";
       var messages = {
@@ -1494,15 +1273,11 @@
       }
       if (landingDelete) landingDelete.hidden = !item.landing_path;
     }
-
     function setLandingPlaceholders(item) {
       if (landingMetaTitle) landingMetaTitle.placeholder = item.heading ? "Defaults to: " + item.heading : "Defaults to the advert heading";
       if (landingMetaDescription) landingMetaDescription.placeholder = item.body ? "Defaults to: " + item.body : "Defaults to the advert text";
       if (landingOgImage) landingOgImage.placeholder = item.image ? "Defaults to: " + item.image : "Defaults to the advert picture";
     }
-
-    /* On a phone/tablet the editor and preview are two panes, not a long
-       stacked page. Keep the same Code/Preview tab behavior as Add News. */
     function setLandingView(view, options) {
       if (!landingForm) return;
       view = view === "preview" ? "preview" : "code";
@@ -1517,7 +1292,6 @@
         requestLandingPreview();
       }
     }
-
     function fillLandingPayload(payload) {
       var landing = payload.landing || {};
       if (landingMetaTitle) landingMetaTitle.value = landing.meta_title || "";
@@ -1535,7 +1309,6 @@
       }
       syncLandingCodeMeta();
     }
-
     function closeLanding() {
       if (!landingModal || landingModal.hidden) return;
       landingModal.hidden = true;
@@ -1549,7 +1322,6 @@
       }
       currentLandingId = null;
     }
-
     function openLanding(item) {
       if (!landingModal || !landingForm) return;
       if (!landingTemplate || !landingPreviewTemplate || !landingDeleteTemplate) {
@@ -1581,7 +1353,6 @@
       window.setTimeout(function () {
         if (landingMetaTitle) landingMetaTitle.focus();
       }, 30);
-
       fetch(landingEndpoint(landingTemplate, item.id), {
         credentials: "same-origin",
         headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
@@ -1593,9 +1364,6 @@
         }
         fillLandingPayload(result.data);
         if (result.data.fetch_error) {
-          //   The editor is intentionally blank here. Keep Save disabled so a
-          //   click cannot replace the stored Cloudinary page with nothing;
-          //   typing/pasting the replacement re-enables it.
           if (landingSave) landingSave.disabled = true;
           if (landingPreviewEmpty) {
             landingPreviewEmpty.textContent = "The saved Cloudinary HTML could not be loaded.";
@@ -1614,7 +1382,6 @@
         toast("Connection issue. Nothing was loaded.", "error");
       });
     }
-
     function requestLandingPreview() {
       if (!currentLandingId || !landingPreviewTemplate) return;
       if (!landingHtml || !landingHtml.value.trim()) {
@@ -1652,7 +1419,6 @@
         toast("Connection issue. The preview could not render.", "error");
       });
     }
-
     if (landingModal && landingForm) {
       landingForm.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1689,13 +1455,11 @@
           toast("Connection issue. Nothing was saved.", "error");
         });
       });
-
       landingForm.addEventListener("click", function (event) {
         var tab = event.target.closest("[data-ad-landing-tab]");
         if (tab) { setLandingView(tab.getAttribute("data-ad-landing-tab")); return; }
         if (event.target.closest("[data-ad-landing-preview]")) requestLandingPreview();
       });
-
       if (landingDelete) {
         landingDelete.addEventListener("click", function () {
           if (!currentLandingId || !landingDeleteTemplate || landingDelete.disabled) return;
@@ -1724,16 +1488,13 @@
           });
         });
       }
-
       landingModal.addEventListener("click", function (event) {
         if (event.target === landingModal) closeLanding();
         if (event.target.closest("[data-ad-landing-close]")) closeLanding();
       });
-
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && landingModal && !landingModal.hidden) closeLanding();
       });
-
       if (landingHtml) {
         landingHtml.addEventListener("input", function () {
           syncLandingCodeMeta();
@@ -1753,12 +1514,9 @@
       }
     }
   })();
-
-  /* ---------- mass email composer ---------- */
   (function () {
     var form = document.querySelector("[data-mass-email-form]");
     if (!form) return;
-
     var toggles = form.querySelectorAll("[data-toggle]");
     var addToggle = form.querySelector("[data-toggle-add]");
     var searchBox = form.querySelector("[data-recipient-search]");
@@ -1767,14 +1525,11 @@
     var pillsHost = form.querySelector("[data-recipient-pills]");
     var hiddenIds = form.querySelector("[data-extra-account-ids]");
     var sendBtn = form.querySelector("[data-mass-email-send]");
-
     var active = { member: false, staff: false, admin: false, advertiser: false };
-    var extras = {}; // account_id -> { full_name, profile_img }
-
+    var extras = {};
     function syncHidden() {
       hiddenIds.value = Object.keys(extras).join(",");
     }
-
     function renderPills() {
       pillsHost.innerHTML = "";
       Object.keys(extras).forEach(function (id) {
@@ -1796,13 +1551,10 @@
         pillsHost.appendChild(pill);
       });
     }
-
     function updateAddAvailability() {
-      /* the search also finds members and advertisers, so it is never blocked */
       addToggle.disabled = false;
       addToggle.title = "";
     }
-
     toggles.forEach(function (btn) {
       if (btn.hasAttribute("data-toggle-add")) return;
       btn.addEventListener("click", function () {
@@ -1812,18 +1564,15 @@
         updateAddAvailability();
       });
     });
-
     addToggle.addEventListener("click", function () {
       if (addToggle.disabled) return;
       searchBox.hidden = !searchBox.hidden;
       if (!searchBox.hidden) searchInput.focus();
     });
-
     var runSearch = debounce(function () {
       var q = searchInput.value.trim();
       resultsHost.innerHTML = "";
       if (!q) return;
-
       fetch(form.dataset.searchEndpoint + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
         .then(function (response) { return response.json(); })
         .then(function (data) {
@@ -1831,7 +1580,6 @@
           (data.items || []).forEach(function (item) {
             var row = document.createElement("div");
             row.className = "panel-recipient-result-row";
-
             var avatar = document.createElement("span");
             avatar.className = "panel-recipient-result-avatar";
             if (item.profile_img) {
@@ -1840,10 +1588,8 @@
               img.alt = "";
               avatar.appendChild(img);
             }
-
             var name = document.createElement("span");
             name.textContent = item.full_name + " \u00b7 " + item.authority + (item.email_masked && item.email_masked !== item.full_name ? " \u00b7 " + item.email_masked : "");
-
             var addBtn = document.createElement("button");
             addBtn.type = "button";
             var already = !!extras[item.account_id];
@@ -1862,7 +1608,6 @@
               addBtn.appendChild(icon("check"));
               addBtn.disabled = true;
             });
-
             row.appendChild(avatar);
             row.appendChild(name);
             row.appendChild(addBtn);
@@ -1870,13 +1615,10 @@
           });
         });
     }, 260);
-
     searchInput.addEventListener("input", runSearch);
-
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (sendBtn.disabled || sendBtn.dataset.pending === "true") return;
-
       var subject = form.querySelector("[name='subject']").value.trim();
       var body = form.querySelector("[name='body']").value.trim();
       if (!subject) { toast("Enter an email heading.", "error"); return; }
@@ -1885,17 +1627,14 @@
         toast("Choose at least one recipient group.", "error");
         return;
       }
-
       var data = new FormData(form);
       if (active.member) data.set("include_member", "on");
       if (active.staff) data.set("include_staff", "on");
       if (active.admin) data.set("include_admin", "on");
       if (active.advertiser) data.set("include_advertiser", "on");
-
       sendBtn.dataset.pending = "true";
       sendBtn.disabled = true;
       sendBtn.setAttribute("aria-busy", "true");
-
       postForm(form.dataset.endpoint, data).then(function (result) {
         sendBtn.dataset.pending = "false";
         sendBtn.disabled = false;
@@ -1917,14 +1656,11 @@
       });
     });
   })();
-
-  /* ---------- speciality search ---------- */
   (function () {
     var input = document.querySelector("[data-speciality-input]");
     var list = document.querySelector("[data-speciality-list]");
     var pager = document.querySelector("[data-speciality-pager]");
     if (!input || !list) return;
-
     function renderRows(items) {
       list.innerHTML = "";
       if (!items.length) {
@@ -1935,7 +1671,6 @@
         var row = document.createElement("a");
         row.className = "panel-row panel-row-link";
         row.href = item.url;
-
         var avatar = document.createElement("span");
         avatar.className = "panel-row-avatar";
         if (item.profile_img) {
@@ -1945,7 +1680,6 @@
           img.alt = "";
           avatar.appendChild(img);
         }
-
         var textWrap = document.createElement("span");
         var name = document.createElement("span");
         name.className = "panel-row-name";
@@ -1955,33 +1689,27 @@
         sub.textContent = " \u00b7 " + item.achievement;
         textWrap.appendChild(name);
         textWrap.appendChild(sub);
-
         row.appendChild(avatar);
         row.appendChild(textWrap);
         list.appendChild(row);
       });
       observeLazyImages(list);
     }
-
     function renderPager(data, query) {
       pager.innerHTML = "";
       if (!data || data.num_pages <= 1) return;
       var prev = iconButton("", "left", "Previous page");
       prev.disabled = !data.has_previous;
       prev.addEventListener("click", function () { load(query, data.previous_page); });
-
       var label = document.createElement("span");
       label.textContent = data.page + " / " + data.num_pages;
-
       var next = iconButton("", "right", "Next page");
       next.disabled = !data.has_next;
       next.addEventListener("click", function () { load(query, data.next_page); });
-
       pager.appendChild(prev);
       pager.appendChild(label);
       pager.appendChild(next);
     }
-
     function load(query, page) {
       var endpoint = input.dataset.endpoint;
       fetch(endpoint + "?q=" + encodeURIComponent(query) + "&page=" + encodeURIComponent(page || 1), { credentials: "same-origin" })
@@ -1992,27 +1720,22 @@
         })
         .catch(function () { toast("Server Error, Could not search staff.", "error"); });
     }
-
     var runSearch = debounce(function () { load(input.value.trim(), 1); }, 300);
     input.addEventListener("input", runSearch);
     load("", 1);
   })();
-
   (function () {
     var button = document.querySelector("[data-year-wrap-toggle]");
     if (!button) return;
-
     var status = document.querySelector("[data-year-wrap-status]");
     button.addEventListener("click", function () {
       if (button.disabled) return;
-
       var previous = button.dataset.enabled === "true";
       var next = !previous;
       var body = new FormData();
       body.append("enabled", String(next));
       button.disabled = true;
       button.classList.add("is-pending");
-
       postForm(button.dataset.endpoint, body)
         .then(function (result) {
           button.disabled = false;
@@ -2021,7 +1744,6 @@
             toast(extractDetail(result.text, "Could not update Annual Wrap."), "error");
             return;
           }
-
           button.dataset.enabled = String(next);
           button.setAttribute("aria-pressed", String(next));
           button.textContent = next ? "Disable Wrap" : "Enable Wrap";

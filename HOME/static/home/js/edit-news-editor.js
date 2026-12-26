@@ -1,23 +1,10 @@
-/* Edit news editor: heavy components. Loaded asynchronously by the light
-   loader in edit_news.html so the page skeleton paints first. A copy of
-   add-news-editor.js that saves to the edit endpoint instead of creating a
-   story, and never touches the heading: the heading input is locked and has no
-   name, so it is not part of the submitted form, and the server ignores one
-   anyway (HOME.views.EditNewsView).
-
-   The preview engine below is a direct port of BLOG.views.parse_story_content
-   and _linkify_text (see docs/NEWS_CONTENT_CONVENTION.MD) so what the author
-   sees here is exactly what every reader will get on the published page. */
 (function () {
   "use strict";
-
   var shell = document.getElementById("editor-shell");
   if (!shell) return;
-
   var supportEmail = (shell.getAttribute("data-support-email") || "").trim();
   var customerSupportMobile = (shell.getAttribute("data-customer-support-mobile") || "").trim();
   var authorName = (shell.getAttribute("data-author-name") || "").trim() || "You";
-
   var form = shell.querySelector("[data-editor-form]");
   var headingInput = shell.querySelector("[data-editor-heading]");
   var imageInput = shell.querySelector("[data-editor-image]");
@@ -43,14 +30,10 @@
   var archiveFrame = archiveModal ? archiveModal.querySelector(".archive-picker-frame") : null;
   var archiveStage = archiveModal ? archiveModal.querySelector(".archive-picker-stage") : null;
   var archiveRefreshBtn = archiveModal ? archiveModal.querySelector("[data-archive-refresh]") : null;
-
   var PREVIEW_KEY = "abu-editor-preview";
   var DRAFT_KEY = shell.dataset.draftKey || "";
   var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
   var MODAL_CLOSE_MS = 240;
-
-  /* The published values are read from the server-rendered form before the
-     author changes anything, so "revert" does not depend on stale form state. */
   var PUBLISHED_VALUES = {
     heading: headingInput ? headingInput.value : "",
     image: imageInput ? imageInput.value : "",
@@ -64,12 +47,7 @@
   };
   var MOBILE_QUERY = window.matchMedia ? window.matchMedia("(max-width: 899.98px)") : { matches: false };
   var pendingPublish = false;
-
-  /* Local-only preview of a chosen file. No upload happens here, that
-     only happens inside the publish handler further down, via the real
-     `image_file` FormData entry the browser already attached to the form. */
   var selectedImageObjectUrl = null;
-
   function toast(message, tone) {
     if (typeof window.AbuToast === "function") {
       window.AbuToast(message, tone);
@@ -81,7 +59,6 @@
     }
     window.alert(message);
   }
-
   function extractDetail(rawText, genericMessage) {
     if (!rawText) return genericMessage;
     try {
@@ -91,12 +68,6 @@
       return genericMessage;
     }
   }
-
-  /* ---------- animated dialogs ----------
-     `hidden` can not be transitioned, so a dialog opens by clearing it and
-     adding .is-open on the next frame, and closes by dropping .is-open and
-     setting `hidden` once the fade is done. The page behind is locked from
-     scrolling while any dialog is open. */
   function showDialog(el) {
     if (!el) return;
     window.clearTimeout(el._closeTimer);
@@ -105,7 +76,6 @@
     void el.offsetWidth;
     window.requestAnimationFrame(function () { el.classList.add("is-open"); });
   }
-
   function hideDialog(el) {
     if (!el || el.hidden) return;
     el.classList.remove("is-open");
@@ -115,13 +85,6 @@
       if (!anyOpen) document.documentElement.classList.remove("editor-modal-open");
     }, MODAL_CLOSE_MS);
   }
-
-  /* ---------- archive picker ----------
-     The picker shows the real /archive/ page in a frame. It is same-origin,
-     so once it has loaded the site header, footer, splash and floating
-     buttons are hidden and the gallery gets a compact, touch friendly layout
-     (two columns on a phone). Only the picker is affected, the real archive
-     page keeps its own styles. */
   var ARCHIVE_EMBED_CSS = [
     "#splash,.dummy-loading,.site-header,.site-footer,.fab-stack,#newsletter-popup{display:none!important}",
     "html,body{background:var(--paper)!important}",
@@ -151,17 +114,14 @@
     ".archive-pagination{flex-wrap:wrap;justify-content:center}",
     "}"
   ].join("\n");
-
   var PICKER_TIMEOUT_MS = 5000;
   var pickerWatchdogTimer = null;
-
   function clearPickerWatchdog() {
     if (pickerWatchdogTimer) {
       window.clearTimeout(pickerWatchdogTimer);
       pickerWatchdogTimer = null;
     }
   }
-
   function styleArchiveFrame() {
     clearPickerWatchdog();
     if (!archiveFrame) return;
@@ -179,11 +139,6 @@
     if (archiveStage) archiveStage.classList.add("is-loaded");
     if (archiveRefreshBtn) archiveRefreshBtn.disabled = false;
   }
-
-  /* Same watchdog the /archive/ page uses: if the picker frame has not
-     loaded within 5 seconds (server down, slow connection), stop the
-     spinner, re-enable refresh and say what happened instead of leaving
-     the frame loading forever. */
   function loadArchiveFrame(force) {
     if (!archiveFrame) return;
     var url = archiveFrame.getAttribute("data-src");
@@ -199,11 +154,9 @@
       toast("Timeout, please try again.", "error");
     }, PICKER_TIMEOUT_MS);
   }
-
   function closeArchivePicker() {
     hideDialog(archiveModal);
   }
-
   shell.querySelectorAll("[data-archive-open]").forEach(function (button) {
     button.addEventListener("click", function () {
       if (!archiveModal) return;
@@ -228,21 +181,12 @@
       if (event.key === "Escape" && !archiveModal.hidden) closeArchivePicker();
     });
   }
-
-  /* ---------- shared formatting helpers (port of the server parser) ---------- */
   function escapeHtml(value) {
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-
   function escapeAttr(value) {
     return escapeHtml(value).replace(/"/g, "&quot;");
   }
-
-  /* Undo the escaping above. A URL is escaped before it is parsed for
-     tagging, so "&" in the author's query string is sitting here as "&amp;";
-     the real query string has to be read back before tagOutboundUrl runs, or
-     a second "&" would come out as "&amp%3B" and break the link. Mirrors the
-     html.unescape in _linkify_text (BLOG/views.py). */
   function unescapeHtml(value) {
     return String(value)
       .replace(/&quot;/g, '"')
@@ -250,18 +194,8 @@
       .replace(/&gt;/g, ">")
       .replace(/&amp;/g, "&");
   }
-
-  /* OUTBOUND REFERRAL TAGGING -- mirrors tag_outbound_url in BLOG/views.py.
-     A pasted link is stamped with our referral parameters before it becomes
-     an anchor, so sites we send readers to see the traffic came from us.
-     Only links that leave the site are tagged; our own domain, mailto:/tel:
-     and #anchors are left alone, and a link the author already tagged (it
-     carries a utm_source) is respected. The campaign story slug is added by
-     the server on the published page; the preview omits it since the editor
-     has no slug. */
   var REFERRAL_SOURCE = "abureport";
   var REFERRAL_MEDIUM = "referral";
-
   function tagOutboundUrl(url) {
     var parsed;
     try { parsed = new URL(url); } catch (error) { return url; }
@@ -275,7 +209,6 @@
     parsed.searchParams.set("utm_medium", REFERRAL_MEDIUM);
     return parsed.toString();
   }
-
   function contactAnchor(kind) {
     var isEmail = kind === "support_email";
     var value = isEmail ? supportEmail : customerSupportMobile;
@@ -285,73 +218,41 @@
       : "tel:" + encodeURIComponent(value).replace(/%2B/gi, "+");
     return '<a href="' + escapeAttr(href) + '" rel="noopener noreferrer">' + escapeHtml(value) + "</a>";
   }
-
   function resolveContactTokens(value) {
     return value.replace(/\{\{\s*(support_email|customer_support_mobile)\s*\}\}/gi, function (_match, key) {
       return contactAnchor(key.toLowerCase());
     });
   }
-
   function linkifyText(value) {
     var safe = escapeHtml(value);
     safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     safe = safe.replace(/__(.+?)__/g, "<em>$1</em>");
-    /* Contact tokens show the value saved in PANEL right now. */
     safe = resolveContactTokens(safe);
-    /* Markdown link ([words](url)) and bare URL in one pass, so a URL that
-       already sits inside "[words](...)" is never linkified twice -- mirrors
-       _linkify_text / _LINK_OR_URL_RE in BLOG/views.py. */
     safe = safe.replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>'"]+)/g, function (match, label, url, bare) {
       if (url === undefined) { url = bare; label = bare; }
       return '<a href="' + escapeAttr(tagOutboundUrl(unescapeHtml(url))) + '" rel="noopener noreferrer" target="_blank">' + label + "</a>";
     });
     return safe;
   }
-
-  /* INLINE IMAGE TOKEN: "imgl URL alt text" / "imgr URL alt text" (floated,
-     text wraps around it) / "imgc URL alt text" (centered, blocking --
-     never floated/wrapped, still kept smaller than the hero image).
-     Checked before headings/bold/italic so the URL + alt text are never
-     consumed by those markers -- mirrors IMG_TOKEN_RE in BLOG/views.py. */
   var imgTokenRe = /^(imgl|imgr|imgc)\s+(\S+)(?:\s+(.*))?$/;
-
-  /* INLINE FILE ATTACHMENT TOKEN: "filel URL display text". Same shape as
-     the image token above (keyword, URL, optional trailing text) but
-     renders as a downloadable link in the normal flow of the paragraph --
-     mirrors FILE_TOKEN_RE / _render_inline_file in BLOG/views.py. */
   var fileTokenRe = /^filel\s+(\S+)(?:\s+(.*))?$/;
-
   var IMG_SIDE_CLASSES = {
     imgl: "story-inline-fig-left",
     imgr: "story-inline-fig-right",
     imgc: "story-inline-fig-center"
   };
-
-  /* INLINE VIDEO TOKEN: "vidl URL caption" / "vidr URL caption" (floated,
-     text wraps around it) / "vidc URL caption" (centered, blocking). Same
-     shape as the image token above but renders a self-playing <video> whose
-     only control is a play/pause button -- mirrors VID_TOKEN_RE /
-     _render_inline_video in BLOG/views.py. */
   var vidTokenRe = /^(vidl|vidr|vidc)\s+(\S+)(?:\s+(.*))?$/;
-
   var VID_SIDE_CLASSES = {
     vidl: "story-inline-fig-left",
     vidr: "story-inline-fig-right",
     vidc: "story-inline-fig-center"
   };
-
-  /* BUTTON TOKEN: "btn URL label text". A whole line that starts with `btn`
-     becomes one button-style link -- the URL is the destination and the
-     trailing text is the label printed on the button. Mirrors BTN_TOKEN_RE /
-     _render_inline_button in BLOG/views.py. */
   var btnTokenRe = /^btn\s+(\S+)(?:\s+(.*))?$/;
-
   function imageFilenameFromUrl(url) {
     var withoutQuery = url.split(/[?#]/)[0];
     var parts = withoutQuery.split("/");
     return parts[parts.length - 1] || url;
   }
-
   function renderInlineImage(direction, url, altText) {
     var caption = (altText || "").trim();
     var alt = caption || imageFilenameFromUrl(url);
@@ -361,7 +262,6 @@
       (caption ? "<figcaption>" + escapeHtml(caption) + "</figcaption>" : "") +
       "</figure>";
   }
-
   function fileExtensionFromUrl(url) {
     var name = imageFilenameFromUrl(url);
     if (name.indexOf(".") === -1) {
@@ -374,12 +274,10 @@
     var dot = name.lastIndexOf(".");
     return dot > -1 ? name.slice(dot + 1).toLowerCase() : "";
   }
-
   var FILE_PREVIEW_DOCUMENT_EXTENSIONS = ["pdf", "txt", "csv", "json", "rtf", "xml", "md", "log"];
   var FILE_PREVIEW_AUDIO_EXTENSIONS = ["mp3", "wav", "ogg", "m4a", "aac", "flac"];
   var FILE_PREVIEW_VIDEO_EXTENSIONS = ["mp4", "mov", "webm", "mkv", "avi", "m4v"];
   var FILE_PREVIEW_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg"];
-
   function filePreviewKind(url) {
     var ext = fileExtensionFromUrl(url);
     if (FILE_PREVIEW_IMAGE_EXTENSIONS.indexOf(ext) !== -1) return "image";
@@ -388,7 +286,6 @@
     if (FILE_PREVIEW_DOCUMENT_EXTENSIONS.indexOf(ext) !== -1) return "document";
     return "";
   }
-
   function isSafePreviewUrl(url) {
     var value = String(url || "").trim();
     if (!value) return false;
@@ -399,7 +296,6 @@
     if (value.charAt(0) === "?" || value.charAt(0) === "#") return false;
     return true;
   }
-
   function filePreviewSrc(url) {
     var value = String(url || "");
     try {
@@ -409,12 +305,10 @@
         parsed.searchParams.delete("filename");
         return parsed.href;
       }
-    } catch (err) { /* keep the original */ }
+    } catch (err) {  }
     return value;
   }
-
   var FILE_SHEET_SVG = '<svg viewBox="0 0 64 80" width="52" height="65" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h36l16 16v58a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M42 2v16h16"/></svg>';
-
   function renderFilePreview(url, label) {
     var previewUrl = filePreviewSrc(url);
     var kind = isSafePreviewUrl(previewUrl) ? filePreviewKind(url) : "";
@@ -447,7 +341,6 @@
       '<span class="story-inline-file-preview-message">Preview not available in the browser. Download to open.</span>' +
       "</div>";
   }
-
   function renderInlineFile(url, displayText) {
     var label = (displayText || "").trim() || imageFilenameFromUrl(url);
     return '<div class="story-inline-file-block">' + renderFilePreview(url, label) +
@@ -455,22 +348,12 @@
       '<span class="story-inline-file-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg></span>' + escapeHtml(label) + "</a>" +
       "</div>";
   }
-
-  /* Mirrors _render_inline_button in BLOG/views.py: one block-level button
-     link. With no label the URL itself is printed so the button is never
-     blank. */
   function renderInlineButton(url, labelText) {
     var label = (labelText || "").trim() || url;
     return '<p class="story-inline-btn-row"><a class="story-inline-btn" href="' + escapeAttr(tagOutboundUrl(url)) + '" rel="noopener noreferrer" target="_blank">' + escapeHtml(label) + "</a></p>";
   }
-
-  /* EXTERNAL VIDEO PROVIDERS - mirrors _video_embed_url in BLOG/views.py. A
-     YouTube or Vimeo address is a page, not a file, so a <video> can never
-     play it; it is shown in an <iframe> with the provider's own player. Any
-     other URL stays on the plain <video> path below. */
   var YOUTUBE_ID_RE = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?[^\s#]*?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
   var VIMEO_ID_RE = /vimeo\.com\/(?:video\/)?(\d+)/;
-
   function videoEmbedUrl(url) {
     var value = url || "";
     var youtube = value.match(YOUTUBE_ID_RE);
@@ -486,11 +369,6 @@
     }
     return "";
   }
-
-  /* Mirrors _render_inline_video in BLOG/views.py: the same autoplay/muted/
-     loop <video> with no native controls, plus the play/pause and sound
-     buttons - except a YouTube/Vimeo URL, which becomes an <iframe> embed
-     with the provider's own controls (is-embed, no overlay buttons). */
   function renderInlineVideo(direction, url, captionText) {
     var caption = (captionText || "").trim();
     var figClass = VID_SIDE_CLASSES[direction] || "story-inline-fig-left";
@@ -518,18 +396,15 @@
       (caption ? "<figcaption>" + escapeHtml(caption) + "</figcaption>" : "") +
       "</figure>";
   }
-
   function isTableSepLine(line) {
     return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(String(line || "").trim());
   }
-
   function splitTableRow(line) {
     var s = String(line || "").trim();
     if (s.charAt(0) === "|") s = s.slice(1);
     if (s.charAt(s.length - 1) === "|") s = s.slice(0, -1);
     return s.split("|").map(function (cell) { return cell.trim(); });
   }
-
   function tableCellAlign(cell) {
     var c = String(cell || "").trim();
     var left = c.charAt(0) === ":";
@@ -538,18 +413,15 @@
     if (right) return "right";
     return "left";
   }
-
   function parseMarkdownTable(lines, startIndex) {
     if (startIndex + 1 >= lines.length) return null;
     var headerLine = String(lines[startIndex] || "").trim();
     var sepLine = String(lines[startIndex + 1] || "").trim();
     if (headerLine.charAt(0) !== "|" || headerLine.indexOf("|", 1) === -1) return null;
     if (!isTableSepLine(sepLine)) return null;
-
     var headers = splitTableRow(headerLine);
     var aligns = splitTableRow(sepLine).map(tableCellAlign);
     while (aligns.length < headers.length) aligns.push("left");
-
     var rows = [];
     var i = startIndex + 2;
     while (i < lines.length) {
@@ -558,12 +430,10 @@
       rows.push(splitTableRow(rowLine));
       i += 1;
     }
-
     function cellStyle(idx) {
       var a = aligns[idx] || "left";
       return a !== "left" ? ' style="text-align:' + a + ';"' : "";
     }
-
     var thead = headers.map(function (cell, idx) {
       return "<th" + cellStyle(idx) + ">" + linkifyText(cell) + "</th>";
     }).join("");
@@ -575,13 +445,11 @@
       }
       return "<tr>" + tds.join("") + "</tr>";
     }).join("");
-
     return {
       html: '<div class="story-table-wrap"><table class="story-table"><thead><tr>' + thead + '</tr></thead><tbody>' + tbody + '</tbody></table></div>',
       nextIndex: i
     };
   }
-
   function parseStoryContent(content) {
     if (!content) return "";
     var normalized = String(content).replace(/\r\n?/g, "\n").trim();
@@ -592,46 +460,39 @@
     var bulletRe = /^\*\s+/;
     var orderedRe = /^\d+\.\s+/;
     var starterRe = /^(#+\s+|\*\s+|\d+\.\s+|imgl\s+|imgr\s+|imgc\s+|vidl\s+|vidr\s+|vidc\s+|filel\s+|btn\s+|\|)/;
-
     while (i < lines.length) {
       var line = lines[i].trim();
       if (!line) { i += 1; continue; }
-
       var imgMatch = line.match(imgTokenRe);
       if (imgMatch) {
         blocks.push(renderInlineImage(imgMatch[1], imgMatch[2], imgMatch[3]));
         i += 1;
         continue;
       }
-
       var fileMatch = line.match(fileTokenRe);
       if (fileMatch) {
         blocks.push(renderInlineFile(fileMatch[1], fileMatch[2]));
         i += 1;
         continue;
       }
-
       var vidMatch = line.match(vidTokenRe);
       if (vidMatch) {
         blocks.push(renderInlineVideo(vidMatch[1], vidMatch[2], vidMatch[3]));
         i += 1;
         continue;
       }
-
       var btnMatch = line.match(btnTokenRe);
       if (btnMatch) {
         blocks.push(renderInlineButton(btnMatch[1], btnMatch[2]));
         i += 1;
         continue;
       }
-
       var tableBlock = parseMarkdownTable(lines, i);
       if (tableBlock) {
         blocks.push(tableBlock.html);
         i = tableBlock.nextIndex;
         continue;
       }
-
       var headingMatch = line.match(headingRe);
       if (headingMatch) {
         var level = Math.min(headingMatch[1].length + 1, 4);
@@ -640,7 +501,6 @@
         i += 1;
         continue;
       }
-
       if (bulletRe.test(line)) {
         var bullets = [];
         while (i < lines.length) {
@@ -653,7 +513,6 @@
         if (bullets.length) blocks.push("<ul>" + bullets.join("") + "</ul>");
         continue;
       }
-
       if (orderedRe.test(line)) {
         var ordered = [];
         while (i < lines.length) {
@@ -666,7 +525,6 @@
         if (ordered.length) blocks.push("<ol>" + ordered.join("") + "</ol>");
         continue;
       }
-
       var paragraphLines = [];
       while (i < lines.length) {
         var paragraphLine = lines[i].trim();
@@ -679,25 +537,14 @@
       var paragraph = paragraphLines.join(" ").trim();
       if (paragraph) blocks.push("<p>" + linkifyText(paragraph) + "</p>");
     }
-
     return blocks.join("\n");
   }
-
-  /* ---------- table of contents (mirrors BLOG.views.enhance_story_body) ----------
-     When the author picks any Table of contents mode other than Off, give every
-     heading an id and splice the "TABLE OF CONTENT" section in right after the
-     first paragraph, exactly as the published page will. The list is the same
-     nested #/##/### tree with the same three starting states: level 2 and 3 open
-     the outer disclosure, level 3 also opens every branch. Kept off the
-     parseStoryContent path so the preview body still mirrors the parser. */
   var TOC_CHEVRON = '<svg class="story-toc-chevron" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
   function plainHeadingText(inner) {
     var host = document.createElement("div");
     host.innerHTML = inner;
     return (host.textContent || "").trim();
   }
-
   function tocSlug(text) {
     var value = String(text || "");
     if (value.normalize) value = value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
@@ -705,13 +552,10 @@
     value = value.replace(/[-\s]+/g, "-");
     return value.replace(/^[-_]+|[-_]+$/g, "");
   }
-
-  /* The published story adds this final TOC row; mirror its capitalisation. */
   function tocAuthorName(value) {
     var name = String(value || "").trim();
     return name ? name.charAt(0).toUpperCase() + name.slice(1).toLowerCase() : "";
   }
-
   function tocTree(headings) {
     var roots = [];
     var stack = [];
@@ -723,7 +567,6 @@
     });
     return roots;
   }
-
   function renderTocNodes(nodes, branchesOpen) {
     return nodes.map(function (node) {
       var link = '<a class="story-toc-link" href="#' + node.slug + '">' + escapeHtml(node.text) + "</a>";
@@ -741,11 +584,9 @@
         '<div class="story-toc-row">' + link + "</div></li>";
     }).join("");
   }
-
   function enhanceStoryBody(htmlBody, tocMode, authorName) {
     var mode = parseInt(tocMode, 10) || 0;
     if (!htmlBody || !mode) return htmlBody;
-
     var headings = [];
     var seen = {};
     var withIds = htmlBody.replace(/<h([2-4])>([\s\S]*?)<\/h\1>/g, function (match, level, inner) {
@@ -761,14 +602,11 @@
       headings.push({ level: parseInt(level, 10), slug: slug, text: plain });
       return "<h" + level + ' id="' + slug + '">' + inner + "</h" + level + ">";
     });
-
     if (!headings.length) return withIds;
-
     var authorLabel = tocAuthorName(authorName);
     if (authorLabel) {
       headings.push({ level: 2, slug: "about-author", text: "About Author - " + authorLabel });
     }
-
     var branchesOpen = mode === 3;
     var shellOpen = (mode === 2 || mode === 3) ? " open" : "";
     var rows = renderTocNodes(tocTree(headings), branchesOpen);
@@ -776,7 +614,6 @@
       '<details class="story-toc-shell"' + shellOpen + ">" +
       '<summary class="story-toc-head"><span class="story-toc-title">TABLE OF CONTENT</span>' + TOC_CHEVRON + "</summary>" +
       '<ol class="story-toc-list">' + rows + "</ol></details></nav>";
-
     var blocks = withIds.split("\n");
     var insertAt = 0;
     for (var index = 0; index < blocks.length; index += 1) {
@@ -785,26 +622,18 @@
     blocks.splice(insertAt, 0, toc);
     return blocks.join("\n");
   }
-
-  /* ---------- preview ---------- */
   var debounceTimer = null;
-
   function currentCategoryLabel() {
     if (!categorySelect.value || categorySelect.selectedIndex < 0) return "";
     return categorySelect.options[categorySelect.selectedIndex].text;
   }
-
-  /* the preview keeps showing the ORIGINAL publication date, editing a story
-     does not move it (the server renders it into data-published) */
   function publishedLabel() {
     return shell.dataset.published || "";
   }
-
   function wordCount(text) {
     var words = String(text || "").match(/\b\S+\b/g);
     return words ? words.length : 0;
   }
-
   function renderPreview() {
     var heading = headingInput.value.trim();
     var imageUrl = selectedImageObjectUrl || imageInput.value.trim();
@@ -815,22 +644,16 @@
     var kicker = categoryLabel
       ? '<span class="story-kicker">' + escapeHtml(categoryLabel) + "</span>"
       : '<span class="story-kicker editor-preview-placeholder">Category</span>';
-
-    /* The preview omits views, likes, share buttons, bookmarks, follow buttons,
-       rails, adverts and comments. The only metric shown is the word count,
-       which is counted from the text currently in the editor. */
     var html = '<div class="editor-preview-frame">' +
       '<section class="story-article-shell">' +
       '<article class="story-article no-inner-shell">' +
       '<div class="story-reading-layout">' +
       '<div class="story-reading-column">';
-
     html += '<header class="story-header">';
     html += '<div class="story-kicker-row"><time>' + escapeHtml(publishedLabel()) + "</time>" +
       '<span class="story-separator">&bull;</span>' + kicker + "</div>";
     html += "<h1" + (heading ? "" : ' class="editor-preview-placeholder"') + ">" +
       escapeHtml(heading || "Untitled story") + "</h1>";
-
     html += '<div class="story-meta-row">';
     html += '<div class="author-pill">' +
       '<span class="author-avatar" aria-hidden="true">' +
@@ -842,7 +665,6 @@
       "<span><strong>Word count</strong> " + wordCount(contentInput.value) + "</span>" +
       "</div></div>";
     html += "</div></header>";
-
     if (imageUrl) {
       html += '<figure class="story-hero-figure">';
       html += '<img src="' + escapeAttr(imageUrl) + '" alt="' + escapeAttr(heading || "Story image") +
@@ -854,13 +676,10 @@
         '<span class="editor-preview-hero-note">No main image selected yet.</span>' +
         "</figure>";
     }
-
     html += '<hr class="editor-preview-divider">';
-
     html += '<div class="story-body" data-story-body>';
     html += bodyHtml || '<p class="editor-preview-empty">This story has no text yet.</p>';
     html += "</div>";
-
     html += '<aside class="author-card editor-preview-author-card" id="about-author" aria-label="Author profile preview">';
     html += '<div class="author-card-main"><div class="author-card-inner">';
     html += '<div class="author-card-image-wrap">' +
@@ -870,54 +689,38 @@
       "<h3>" + escapeHtml(authorName) + "</h3>" +
       "<p>Your profile details appear here on the published story.</p></div>";
     html += "</div></div></aside>";
-
     html += "</div></div></article></section></div>";
-
-    /* The preview pane IS the scroll container, so replacing its html would
-       otherwise snap it back to the top on every keystroke. Keep the reader's
-       place in the preview. */
     var previewScrollTop = output.scrollTop;
     output.innerHTML = html;
     if (previewScrollTop) output.scrollTop = previewScrollTop;
-
-    /* freshly built <video> elements need their play/pause glyph synced */
     document.dispatchEvent(new CustomEvent("story-video:sync"));
   }
-
   function schedulePreview() {
     if (debounceTimer) window.clearTimeout(debounceTimer);
     debounceTimer = window.setTimeout(renderPreview, 120);
   }
-
-  /* ---------- closeable preview ---------- */
   function applyPreviewState(off) {
     shell.classList.toggle("preview-off", off);
     toggleBtn.classList.toggle("is-off", off);
     toggleBtn.textContent = off ? "Show preview" : "Hide preview";
   }
-
   toggleBtn.addEventListener("click", function () {
     var nextOff = !shell.classList.contains("preview-off");
     applyPreviewState(nextOff);
-    try { window.localStorage.setItem(PREVIEW_KEY, nextOff ? "off" : "on"); } catch (e) { /* storage unavailable */ }
+    try { window.localStorage.setItem(PREVIEW_KEY, nextOff ? "off" : "on"); } catch (e) {  }
   });
-
   var storedPreview = null;
-  try { storedPreview = window.localStorage.getItem(PREVIEW_KEY); } catch (e) { /* ignore */ }
+  try { storedPreview = window.localStorage.getItem(PREVIEW_KEY); } catch (e) {  }
   applyPreviewState(storedPreview === "off");
-
-  /* ---------- publish ---------- */
   function setPublishPending(pending) {
     pendingPublish = pending;
     publishBtn.disabled = pending;
     publishBtn.classList.toggle("is-pending", pending);
     publishBtn.textContent = pending ? "Saving..." : "Save changes";
   }
-
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (pendingPublish) return;
-
     if (!categorySelect.value) {
       toast("Select a category for the story.", "error");
       categorySelect.focus();
@@ -928,7 +731,6 @@
       contentInput.focus();
       return;
     }
-
     setPublishPending(true);
     fetch(form.dataset.endpoint, {
       method: "POST",
@@ -969,14 +771,11 @@
         if (!result.ok) {
           var detail = extractDetail(result.text, "Could not save the changes.");
           toast(detail, "error");
-          /* the only "already" refusal is a category that would put the story
-             next to another one with the same heading */
           if (/already/i.test(detail)) categorySelect.focus();
           return;
         }
         var payload = result.payload;
         if (payload.changed === false) {
-          /* nothing was different, the server saved nothing, stay on the editor */
           toast(payload.detail || "No changes to save.");
           return;
         }
@@ -991,12 +790,10 @@
         toast("Network error. Unable to save the changes.", "error");
       });
   });
-
   function getCookie(name) {
     var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
     return match ? decodeURIComponent(match.pop()) : "";
   }
-
   function clearSelectedImageFile() {
     if (imageFileInput) imageFileInput.value = "";
     if (selectedImageObjectUrl) {
@@ -1008,12 +805,8 @@
     if (imageClearBtn) imageClearBtn.hidden = true;
     if (imageQualityField) imageQualityField.hidden = true;
   }
-
-  /* Returns every editable field, any newly chosen image file, and the local
-     draft to the values the server published. No save request is made here. */
   function revertToPublished() {
     clearSelectedImageFile();
-
     if (headingInput) {
       headingInput.value = PUBLISHED_VALUES.heading;
       headingInput.classList.remove("is-error");
@@ -1023,30 +816,24 @@
     contentInput.value = PUBLISHED_VALUES.content;
     if (categorySelect) categorySelect.value = PUBLISHED_VALUES.category;
     if (tocModeSelect) tocModeSelect.value = PUBLISHED_VALUES.tocMode;
-
     if (imageQualityField) {
       var qualitySelect = imageQualityField.querySelector("select");
       if (qualitySelect) qualitySelect.value = PUBLISHED_VALUES.imageQuality;
     }
-
     if (DRAFT_KEY) {
-      try { window.localStorage.removeItem(DRAFT_KEY); } catch (e) { /* storage unavailable */ }
+      try { window.localStorage.removeItem(DRAFT_KEY); } catch (e) {  }
     }
-
     autosizeContent();
     renderPreview();
     toast("Reverted to the published story.");
   }
-
   if (uploadBtn && imageFileInput) {
     uploadBtn.addEventListener("click", function () {
       imageFileInput.click();
     });
-
     imageFileInput.addEventListener("change", function () {
       var file = imageFileInput.files && imageFileInput.files[0];
       if (!file) return;
-
       if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
         toast("Unsupported image type. Use JPEG, PNG, WEBP or GIF.", "error");
         clearSelectedImageFile();
@@ -1057,12 +844,8 @@
         clearSelectedImageFile();
         return;
       }
-
       if (selectedImageObjectUrl) URL.revokeObjectURL(selectedImageObjectUrl);
       selectedImageObjectUrl = URL.createObjectURL(file);
-
-      /* the file replaces the pasted URL, so it is disabled (and left out
-         of the form submit) while a file is selected */
       imageInput.disabled = true;
       if (imageFilenameEl) { imageFilenameEl.textContent = file.name; imageFilenameEl.hidden = false; }
       if (imageClearBtn) imageClearBtn.hidden = false;
@@ -1070,22 +853,12 @@
       schedulePreview();
     });
   }
-
   if (imageClearBtn) {
     imageClearBtn.addEventListener("click", function () {
       clearSelectedImageFile();
       schedulePreview();
     });
   }
-
-  /* ---------- insert bar: drop a command at the cursor ----------
-     Only commands that act the moment they are typed live here (line-start
-     markers and img/file tokens). A line-start command
-     (data-insert-kind="line", the default) always lands at the start of a
-     line, because the parser only recognises those at the start of a line. An
-     inline command (data-insert-kind="inline", e.g. the Link button) is
-     dropped in place at the cursor instead. If text is selected, the marker
-     is put in front of it. */
   function insertAtCursor(text) {
     contentInput.focus();
     var done = false;
@@ -1096,7 +869,6 @@
       contentInput.dispatchEvent(new Event("input", { bubbles: true }));
     }
   }
-
   shell.querySelectorAll("[data-insert]").forEach(function (btn) {
     btn.addEventListener("mousedown", function (event) { event.preventDefault(); });
     btn.addEventListener("click", function () {
@@ -1107,8 +879,6 @@
       var atLineStart = start === 0 || value.charAt(start - 1) === "\n";
       var selected = value.slice(start, end);
       var inline = btn.getAttribute("data-insert-kind") === "inline";
-
-      /* a selection that is already a whole line keeps its text, the marker goes in front */
       var prefix = (!inline && !atLineStart) ? "\n" : "";
       contentInput.focus();
       if (selected) {
@@ -1119,8 +889,6 @@
       }
     });
   });
-
-  /* ---------- formatting guide: collapse toggle + Copy All ---------- */
   function setGuideOpen(open) {
     if (!guideEl || !guideToggleBtn) return;
     guideEl.classList.toggle("is-collapsed", !open);
@@ -1133,7 +901,6 @@
     });
     setGuideOpen(false);
   }
-
   function buildGuideText() {
     var guide = shell.querySelector("[data-format-guide]");
     if (!guide) return "";
@@ -1146,7 +913,6 @@
     });
     return out.join("\n");
   }
-
   function fallbackCopy(text) {
     var area = document.createElement("textarea");
     area.value = text;
@@ -1159,7 +925,6 @@
     area.remove();
     return done;
   }
-
   if (guideCopyBtn) {
     var copyResetTimer = null;
     guideCopyBtn.addEventListener("click", function () {
@@ -1180,10 +945,6 @@
       }
     });
   }
-
-  /* ---------- mobile: Write / Preview tabs ----------
-     On a phone only one pane shows at a time, so the author never scrolls
-     past a long preview to reach the form. Desktop keeps both panes. */
   function setView(view) {
     if (!MOBILE_QUERY.matches || shell.getAttribute("data-view") === view) return;
     shell.setAttribute("data-view", view);
@@ -1196,27 +957,16 @@
     var top = shell.getBoundingClientRect().top + window.pageYOffset;
     if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: "smooth" });
   }
-
   tabButtons.forEach(function (tab) {
     tab.addEventListener("click", function () { setView(tab.getAttribute("data-editor-tab")); });
   });
-
-  /* The site sets `html { scroll-behavior: smooth }`. On the editor that
-     fights the browser's own "keep the caret in view" scrolling while the
-     author types, so the page looks like it scrolls on its own. Force instant
-     scrolling for this tool page; the Write/Preview tab switch still asks for
-     smooth explicitly. */
   document.documentElement.style.scrollBehavior = "auto";
-
-  /* the sticky insert bar sits right under the sticky toolbar */
   function syncToolbarHeight() {
     if (toolbarEl) shell.style.setProperty("--editor-toolbar-h", toolbarEl.offsetHeight + "px");
   }
   syncToolbarHeight();
   if (window.ResizeObserver && toolbarEl) new ResizeObserver(syncToolbarHeight).observe(toolbarEl);
   window.addEventListener("resize", syncToolbarHeight);
-
-  /* the textarea grows with its text on small screens (page scroll only) */
   function autosizeContent() {
     if (!MOBILE_QUERY.matches) { contentInput.style.height = ""; return; }
     contentInput.style.height = "auto";
@@ -1224,21 +974,13 @@
   }
   contentInput.addEventListener("input", autosizeContent);
   if (MOBILE_QUERY.addEventListener) MOBILE_QUERY.addEventListener("change", autosizeContent);
-
-  /* ---------- wire up + reveal ---------- */
-  /* no listener on the heading: it is locked and never changes */
   imageInput.addEventListener("input", schedulePreview);
   imageInfoInput.addEventListener("input", schedulePreview);
   categorySelect.addEventListener("change", schedulePreview);
   contentInput.addEventListener("input", schedulePreview);
-
-  /*  Changing the Table of contents level only changes how the list looks, so
-      it refreshes the preview immediately. The select shows its own value, so
-      there is no separate state word to keep in sync. */
   if (tocModeSelect) {
     tocModeSelect.addEventListener("change", schedulePreview);
   }
-
   var clearWriteupBtn = shell.querySelector("[data-clear-writeup-btn]");
   if (clearWriteupBtn) {
     clearWriteupBtn.addEventListener("click", function () {
@@ -1246,7 +988,6 @@
         toast("The revert confirmation is still loading. Try again in a moment.", "error");
         return;
       }
-
       window.AbuEditorClearConfirm({
         onConfirm: revertToPublished,
         title: "Revert to the published story?",
@@ -1256,10 +997,8 @@
       });
     });
   }
-
   renderPreview();
   applyPreviewState(shell.classList.contains("preview-off"));
-
   shell.classList.remove("is-loading");
   shell.classList.add("is-ready");
   if (note) note.remove();

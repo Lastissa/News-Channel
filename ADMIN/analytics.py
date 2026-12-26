@@ -27,6 +27,7 @@ from AUTHENTICATION.models import Auth
 from BLOG.models import Blog, BlogLike, Comment, StoryView, get_category_choices
 from HOME.models import CategorySubscription, ReadingHistory
 from SERVICE_INTERNAL.author_insights import author_insights
+from SERVICE_INTERNAL.analytics_buffer import pending_story_views
 from STAFF.models import AuthorFollow, StaffProfile
 
 #   -------------------------------------------------------------------------
@@ -740,6 +741,7 @@ READING_COLD_MAX_VIEWS = 5      #   views at or below this reads as cold
 #   A story is only "cold" once it has had a fair couple of days to be
 #   discovered, so a story published this morning is never counted.
 READING_COLD_MIN_AGE_DAYS = 2   #   default age gate; the admin can override it
+STORY_VIEWER_PAGE_SIZE = 5
 
 
 def _safe_rows(rows):
@@ -1005,6 +1007,125 @@ def daily_story_activity(day_iso=None):
         "views": sum(story["views"] for story in stories),
         "likes": sum(story["likes"] for story in stories),
         "comments": sum(story["comments"] for story in stories),
+    }
+
+
+def _viewer_name(user):
+    """Show staff names/usernames; never expose a member's full email."""
+    profile = getattr(user, "staffprofile", None)
+    full_name = (getattr(profile, "full_name", "") or "").strip()
+    if full_name:
+        return full_name
+    #   Accounts store the address in capitals; lower it so it reads normally.
+    email = (getattr(user, "email", "") or "").strip().lower()
+    if getattr(user, "is_staff", False) or getattr(user, "is_admin", False) or getattr(user, "is_superuser", False):
+        return email.partition("@")[0] or "Staff"
+    return _mask_email(email) or "Unknown"
+
+
+def _pending_viewer_rows(start, end, blog_id=None):
+    rows = []
+    for item in pending_story_views():
+        if not isinstance(item, dict) or not item.get("user_id"):
+            continue
+        try:
+            item_blog_id = int(item.get("blog_id"))
+            user_id = int(item.get("user_id"))
+            timestamp = float(item.get("occurred_at") or 0)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        try:
+            viewed_at = datetime.fromtimestamp(
+                timestamp, tz=timezone.get_current_timezone()
+            )
+        except (OverflowError, OSError, ValueError):
+            continue
+        if start <= viewed_at < end and (blog_id is None or item_blog_id == blog_id):
+            rows.append(
+                {
+                    "blog_id": item_blog_id,
+                    "user_id": user_id,
+                    "viewed_at": viewed_at,
+                }
+            )
+    return rows
+
+
+def _viewer_event_page(queryset, start, end, page_number=1, blog_id=None):
+    """Page timestamped signed-in view events without coalescing repeat opens."""
+    pending = _pending_viewer_rows(start, end, blog_id=blog_id)
+    pending_users = Auth.objects.select_related("staffprofile").in_bulk(
+        {item["user_id"] for item in pending}
+    )
+    pending_blogs = Blog.objects.in_bulk({item["blog_id"] for item in pending})
+    pending = [
+        item
+        for item in pending
+        if item["user_id"] in pending_users and item["blog_id"] in pending_blogs
+    ]
+    total = queryset.count() + len(pending)
+    paginator = Paginator(range(total), STORY_VIEWER_PAGE_SIZE)
+    page = paginator.get_page(page_number)
+    db_rows = list(
+        queryset.select_related("blog", "user__staffprofile")[: page.end_index()]
+    )
+
+    events = [
+        {
+            "story_heading": row.blog.heading,
+            "story_slug": row.blog.slug,
+            "viewer_name": _viewer_name(row.user),
+            "viewed_at": timezone.localtime(row.created_at),
+        }
+        for row in db_rows
+    ]
+    for item in pending:
+        user = pending_users.get(item["user_id"])
+        story = pending_blogs.get(item["blog_id"])
+        events.append(
+            {
+                "story_heading": story.heading,
+                "story_slug": story.slug,
+                "viewer_name": _viewer_name(user),
+                "viewed_at": timezone.localtime(item["viewed_at"]),
+            }
+        )
+    events.sort(key=lambda event: event["viewed_at"], reverse=True)
+    start_index = page.start_index() - 1
+    return {
+        "events": events[start_index : page.end_index()],
+        "page": page,
+        "total": total,
+    }
+
+
+def story_viewer_activity(day_iso=None, page_number=1):
+    """Signed-in story view events for one local calendar day."""
+    today = timezone.localdate()
+    try:
+        day = parse_date((day_iso or "").strip()) or today
+    except ValueError:  #   well formed but impossible, such as 2026-02-30
+        day = today
+    #   A half typed year (0002) is a valid date the timezone maths cannot take.
+    if day > today or day.year < 2000:
+        day = today
+    start = timezone.make_aware(
+        datetime.combine(day, time.min), timezone.get_current_timezone()
+    )
+    end = start + timedelta(days=1)
+    queryset = (
+        StoryView.objects.filter(
+            created_at__gte=start,
+            created_at__lt=end,
+            user__isnull=False,
+        )
+        .order_by("-created_at", "-pk")
+    )
+    return {
+        "day": day,
+        "today": today,
+        "is_today": day == today,
+        **_viewer_event_page(queryset, start, end, page_number),
     }
 
 
@@ -1374,6 +1495,15 @@ STORY_SEARCH_LIMIT = 15        #   matches offered by the picker
 STORY_SEARCH_MIN_CHARS = 2     #   shorter queries just show the latest stories
 
 
+def _story_performance_frame(story, bucket, selected_range, start_iso, end_iso):
+    published = timezone.localtime(story.date_created)
+    publish_day = _local_midnight(published)
+    frame = _trend_frame(
+        bucket, selected_range, start_iso, end_iso, not_before=publish_day
+    )
+    return publish_day, frame
+
+
 def story_search(query):
     """Stories matching an admin's picker query, newest first.
 
@@ -1398,6 +1528,33 @@ def story_search(query):
     ]
 
 
+def story_performance_viewers(
+    blog_id, bucket, selected_range, start_iso=None, end_iso=None, page_number=1
+):
+    """Page signed-in opens for a selected story inside its chart window."""
+    story = Blog.objects.filter(pk=blog_id).first() if blog_id else None
+    if story is None:
+        return {"events": [], "page": Paginator([], STORY_VIEWER_PAGE_SIZE).get_page(1), "total": 0}
+
+    _publish_day, frame = _story_performance_frame(
+        story, bucket, selected_range, start_iso, end_iso
+    )
+    start = frame["start"]
+    end = frame["end_exclusive"] or timezone.now()
+    queryset = StoryView.objects.filter(
+        blog_id=story.pk,
+        user__isnull=False,
+        created_at__gte=start,
+        created_at__lt=end,
+    ).order_by("-created_at", "-pk")
+    return {
+        "story": story,
+        **_viewer_event_page(
+            queryset, start, end, page_number, blog_id=story.pk
+        ),
+    }
+
+
 def story_performance(blog_id, bucket, selected_range, series_keys, start_iso=None, end_iso=None):
     """Line chart data for a single story: views, likes and comments over time.
 
@@ -1419,9 +1576,9 @@ def story_performance(blog_id, bucket, selected_range, series_keys, start_iso=No
     #   started earlier would leave the whole left of the chart empty and
     #   squeeze the story's own life into one side of it; the range still
     #   bounds how far back the chart looks.
-    published = timezone.localtime(story.date_created)
-    publish_day = _local_midnight(published)
-    frame = _trend_frame(bucket, selected_range, start_iso, end_iso, not_before=publish_day)
+    publish_day, frame = _story_performance_frame(
+        story, bucket, selected_range, start_iso, end_iso
+    )
 
     def count_events(model, field):
         queryset = model.objects.filter(blog_id=story.pk)

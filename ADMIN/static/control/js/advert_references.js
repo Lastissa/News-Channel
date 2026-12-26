@@ -1,11 +1,8 @@
-/* Ads desk: filters, the small message after a button, and the plan rule on
-   the subdomain box. Buttons on the cards are handled by htmx. */
 (function () {
   var cards = document.getElementById("ads-desk-cards");
   var toast = document.getElementById("ads-desk-toast");
   var filter = "all";
   var toastTimer = null;
-
   function applyFilter() {
     if (!cards) return;
     var counts = { all: 0, live: 0, scheduled: 0, paused: 0, expired: 0 };
@@ -25,7 +22,6 @@
     var none = document.getElementById("ads-desk-none");
     if (none) none.hidden = shown !== 0;
   }
-
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-filter]");
     if (button) {
@@ -41,10 +37,7 @@
       if (box) box.open = true;
     }
   });
-
-  //  A card was swapped (pause, renew...): its status may have changed.
   document.body.addEventListener("htmx:afterSwap", applyFilter);
-
   document.body.addEventListener("adsToast", function (event) {
     if (!toast) return;
     var info = event.detail || {};
@@ -54,10 +47,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.hidden = true; }, 4000);
   });
-
-  //  Regular has no subdomain: switch the box off so nobody types one. Pro and
-  //  Advance must have one unless a Public page URL opens an external link.
-  //  The server applies the same rule; this is just the visible guard.
   function syncPlan(select) {
     var form = select.closest("form");
     var input = form && form.querySelector("[data-subdomain-input]");
@@ -91,9 +80,6 @@
     }
   });
   document.querySelectorAll("[data-plan-select]").forEach(syncPlan);
-
-  //  Keep the subdomain box to what a web address allows: lowercase letters,
-  //  numbers and hyphens (a space or underscore turns into a hyphen).
   document.addEventListener("input", function (event) {
     var box = event.target.closest && event.target.closest("[data-subdomain-input]");
     if (box) {
@@ -107,36 +93,28 @@
       if (select) syncPlan(select);
     }
   });
-
   applyFilter();
 })();
-
-/* Reference storage drawer: Archive-style upload, preview, progress, cancel,
-   split list/editor, and media studio. */
 (function () {
   var storageModal = document.querySelector("[data-storage-modal]");
   var deleteModal = document.querySelector("[data-ref-delete-modal]");
   var analyticsModal = document.querySelector("[data-analytics-modal]");
   var activeXhr = null;
-
   function open(modal) {
     if (!modal) return;
     modal.hidden = false;
     modal.classList.add("is-open");
     document.body.classList.add("has-ads-modal");
   }
-
   function close(modal) {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
     modal.classList.remove("is-open");
     if (!document.querySelector(".ads-modal.is-open")) document.body.classList.remove("has-ads-modal");
   }
-
   function toast(text, ok) {
     document.body.dispatchEvent(new CustomEvent("adsToast", { detail: { text: text, ok: ok !== false } }));
   }
-
   function fileKind(file) {
     var name = (file.name || "").toLowerCase();
     if (file.type.indexOf("image/") === 0) return "image";
@@ -144,14 +122,12 @@
     if (/\.(html?|css|js|mjs|json|xml|txt|md|csv|svg)$/.test(name)) return "text";
     return "file";
   }
-
   function humanSize(bytes) {
     if (!bytes) return "0 B";
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
     return (bytes / (1024 * 1024)).toFixed(2) + " MB";
   }
-
   function showPreview(form, file) {
     var box = form.querySelector("[data-storage-preview]");
     var art = form.querySelector("[data-storage-preview-art]");
@@ -160,7 +136,6 @@
     if (!box || !art) return;
     art.innerHTML = "";
     var kind = fileKind(file);
-
     if (kind === "image" || kind === "video") {
       var url = URL.createObjectURL(file);
       var element = document.createElement(kind === "image" ? "img" : "video");
@@ -177,12 +152,10 @@
       icon.textContent = kind === "text" ? "T" : "F";
       art.appendChild(icon);
     }
-
     if (name) name.textContent = file.name;
     if (meta) meta.textContent = humanSize(file.size) + " Â· " + (file.type || kind);
     box.hidden = false;
   }
-
   function clearPreview(form) {
     var box = form.querySelector("[data-storage-preview]");
     if (!box) return;
@@ -192,7 +165,6 @@
     var input = form.querySelector("[data-storage-input]");
     if (input) input.value = "";
   }
-
   function setProgress(form, loaded, total, finished) {
     var wrap = form.querySelector("[data-storage-progress]");
     var fill = form.querySelector("[data-storage-progress-fill]");
@@ -203,7 +175,6 @@
     fill.style.width = (finished ? 100 : pct) + "%";
     if (text) text.textContent = finished ? "Finishingâ€¦" : pct + "% Â· " + humanSize(loaded) + " of " + humanSize(total);
   }
-
   function refreshWorkspace() {
     var current = document.querySelector(".ads-storage-editor-shell, .ads-storage-list-pane");
     if (!current || !window.htmx) return;
@@ -211,34 +182,28 @@
     var url = form ? form.getAttribute("data-endpoint") : window.location.pathname;
     window.htmx.ajax("GET", url, { target: "#advert-storage-workspace", swap: "innerHTML" });
   }
-
   function upload(form) {
     var input = form.querySelector("[data-storage-input]");
     var file = input && input.files && input.files[0];
     var submit = form.querySelector("[data-storage-submit]");
     var cancel = form.querySelector("[data-storage-cancel]");
     if (!file) return toast("Choose a file first.", false);
-
     var maxBytes = Number(form.getAttribute("data-max-bytes") || 5) * 1024 * 1024;
     if (file.size > maxBytes) {
       return toast("That file is larger than the " + Math.round(maxBytes / (1024 * 1024)) + "MB limit.", false);
     }
-
     var data = new FormData(form);
     var xhr = new XMLHttpRequest();
     activeXhr = xhr;
     xhr.open("POST", form.getAttribute("data-endpoint"), true);
     xhr.setRequestHeader("X-CSRFToken", form.querySelector("[name=csrfmiddlewaretoken]").value);
     xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-
     if (submit) { submit.disabled = true; submit.textContent = "Uploadingâ€¦"; }
     if (cancel) cancel.hidden = false;
     setProgress(form, 0, file.size, false);
-
     xhr.upload.addEventListener("progress", function (event) {
       setProgress(form, event.loaded, event.total || file.size, false);
     });
-
     xhr.addEventListener("load", function () {
       activeXhr = null;
       setProgress(form, file.size, file.size, true);
@@ -259,24 +224,20 @@
         toast("Upload failed. Please try again.", false);
       }
     });
-
     xhr.addEventListener("error", function () {
       activeXhr = null;
       if (submit) { submit.disabled = false; submit.textContent = "Upload"; }
       if (cancel) cancel.hidden = true;
       toast("Upload failed. Please try again.", false);
     });
-
     xhr.addEventListener("abort", function () {
       activeXhr = null;
       if (submit) { submit.disabled = false; submit.textContent = "Upload"; }
       if (cancel) cancel.hidden = true;
       toast("Upload cancelled.", false);
     });
-
     xhr.send(data);
   }
-
   function setReplacement(form, blob, name) {
     var input = form.querySelector("[data-replacement-input]");
     if (!input) return;
@@ -285,7 +246,6 @@
     transfer.items.add(file);
     input.files = transfer.files;
   }
-
   function applyImageStudio(form) {
     var root = form.closest("[data-storage-editor]");
     var media = root && root.querySelector("[data-studio-media]");
@@ -309,7 +269,6 @@
       toast("Crop and resize ready. Save changes to publish it.");
     }, media.src.indexOf("png") >= 0 ? "image/png" : "image/jpeg", quality);
   }
-
   function applyVideoTrim(form) {
     var root = form.closest("[data-storage-editor]");
     var media = root && root.querySelector("[data-studio-media]");
@@ -319,7 +278,6 @@
     var start = Number(root.querySelector("[data-trim-start]").value) || 0;
     var end = Number(root.querySelector("[data-trim-end]").value) || 0;
     if (!end || end <= start) return toast("Add an end time greater than the start.", false);
-
     media.currentTime = start;
     media.play();
     var stream = media.captureStream();
@@ -341,7 +299,6 @@
       }
     }, 100);
   }
-
   function makeVideoThumb(form) {
     var root = form.closest("[data-storage-editor]");
     var media = root && root.querySelector("[data-studio-media]");
@@ -358,15 +315,12 @@
       toast("Thumbnail ready. Save changes to publish it.");
     }, "image/png");
   }
-
   document.addEventListener("click", function (event) {
     if (event.target.closest("[data-open-storage]")) open(storageModal);
     if (event.target.closest("[data-open-analytics]")) open(analyticsModal);
     if (event.target.closest("[data-open-ref-delete]")) open(deleteModal);
-
     var closeButton = event.target.closest("[data-modal-close]");
     if (closeButton) { close(closeButton.closest(".ads-modal")); return; }
-
     var clear = event.target.closest("[data-storage-clear]");
     if (clear) {
       var toolForm = clear.closest("form");
@@ -378,43 +332,33 @@
       }
       return;
     }
-
     var previewClear = event.target.closest("[data-storage-preview-clear]");
     if (previewClear) { clearPreview(previewClear.closest("form")); return; }
-
     var cancel = event.target.closest("[data-storage-cancel]");
     if (cancel) { if (activeXhr) activeXhr.abort(); return; }
-
     var imageApply = event.target.closest("[data-image-apply]");
     if (imageApply) { applyImageStudio(imageApply.closest("form")); return; }
-
     var videoApply = event.target.closest("[data-video-apply]");
     if (videoApply) { applyVideoTrim(videoApply.closest("form")); return; }
-
     var videoThumb = event.target.closest("[data-video-thumb]");
     if (videoThumb) { makeVideoThumb(videoThumb.closest("form")); return; }
-
     if (event.target === storageModal) close(storageModal);
     if (event.target === analyticsModal) close(analyticsModal);
     if (event.target === deleteModal) close(deleteModal);
   });
-
   document.addEventListener("change", function (event) {
     if (event.target.matches("[data-storage-input]")) {
       showPreview(event.target.closest("form"), event.target.files[0]);
     }
   });
-
   document.addEventListener("dragover", function (event) {
     var zone = event.target.closest && event.target.closest("[data-storage-drop]");
     if (zone) { event.preventDefault(); zone.classList.add("is-over"); }
   });
-
   document.addEventListener("dragleave", function (event) {
     var zone = event.target.closest && event.target.closest("[data-storage-drop]");
     if (zone) zone.classList.remove("is-over");
   });
-
   document.addEventListener("drop", function (event) {
     var zone = event.target.closest && event.target.closest("[data-storage-drop]");
     if (!zone) return;
@@ -429,19 +373,16 @@
     input.files = transfer.files;
     showPreview(form, file);
   });
-
   document.addEventListener("submit", function (event) {
     var form = event.target.closest("[data-storage-upload-form]");
     if (!form) return;
     event.preventDefault();
     upload(form);
   });
-
   document.body.addEventListener("htmx:afterSwap", function (event) {
     if (event.target && event.target.id === "advert-storage-workspace") open(storageModal);
     if (event.target && event.target.id === "advert-ref-delete-body") open(deleteModal);
   });
-
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
     close(storageModal);

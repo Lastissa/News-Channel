@@ -7,7 +7,7 @@
   --nav-fg-light:#edf1f6cc;
   --ink-soft: #1F2A37;
   --paper-very-transparent:#fbf6ea;
-  --paper: white;/*#fffcf7;*/
+  --paper: white;
   --paper-dim: #fefbff;
   --surface: #FFFFFF;
   --input-fill: rgb(249, 249, 250);
@@ -19,7 +19,7 @@
   --line: rgba(14, 27, 44, 0.12);
   --success: #2F7A4D;
   --danger: #B3402A;
-  --careful-btn-bg: rgb(141, 13, 13);  /*Btns That Signify Careful Operation */
+  --careful-btn-bg: rgb(141, 13, 13);
   --paginator-color: #0E1B2C;
   --paginator-bg: rgba(15, 23, 42, 0.06);
   --paginator-border: rgba(148, 163, 184, 0.45);
@@ -40,20 +40,13 @@
   --brand-wash: rgba(34, 211, 238, 0.12);
   --on-brand: #04202A;
   --red-linar-grad: linear-gradient(180deg, #ff6b8b 0%, #e02447 100%);
-  /* Toast surfaces use the site's teal brand and danger-red accents. */
   --toast-bg: #ffffff;
   --toast-bg-error: #fff4f1;
   --toast-fg: #0E1B2C;
   --toast-accent: #0B6E8A;
   --toast-accent-error: #B3402A;
-  /* ---- Signal: colour set for long reading pages (author handbook, privacy policy) ----
-     --signal is one fixed cyan for glow and fills on always-dark surfaces, so it does not
-     flip with the theme the way --brand does. The rest are cool tints and rules for paper,
-     plus do / do not / note colours so guidance reads at a glance. */
   --signal: #22D3EE;
   --signal-ink: #04202A;
-  /* Text colour for anything sitting on a --signal fill. Fixed because
-     --signal stays cyan in both themes, so --ink would be unreadable in dark. */
   --on-signal: #04202A;
   --doc-night: #07101C;
   --doc-hero-text: #c9d4de;
@@ -70,10 +63,6 @@
   --doc-dont-wash: rgba(179, 64, 42, 0.11);
   --doc-note: #8A5300;
   --doc-note-wash: rgba(232, 163, 36, 0.18);
-  /* ---- Story table of contents: an always-dark "content section" ----
-     A deliberately different surface from the paper page. --toc-accent is a
-     solid signal border and the radius is large, so the section reads as its
-     own block rather than a box drawn on the article. */
   --toc-bg: #07101C;
   --toc-bg-soft: #0C1B2B;
   --toc-fg: #E6F3F8;
@@ -82,7 +71,6 @@
   --toc-rule: rgba(34, 211, 238, 0.20);
   color-scheme: light;
 }
-
 html[data-theme="dark"] {
   --nav-bg-dynamic:#1c2e47;
   --ink: #F3EFE6;
@@ -97,7 +85,7 @@ html[data-theme="dark"] {
   --amber-alt-deep:rgb(33, 182, 33);
   --amber-deep: #EDB35A;
   --line: rgba(243, 239, 230, 0.14);
-  --careful-btn-bg:rgba(221, 33, 33, 0.815);  /*Btns That Signify Careful Operation */
+  --careful-btn-bg:rgba(221, 33, 33, 0.815);
   --paginator-color: #F3EFE6;
   --paginator-bg: rgba(255, 255, 255, 0.04);
   --paginator-border: rgba(243, 239, 230, 0.2);
@@ -112,13 +100,11 @@ html[data-theme="dark"] {
   --brand-wash: rgba(11, 110, 138, 0.28);
   --on-brand: #F3EFE6;
   --red-linar-grad: linear-gradient(180deg, #d04664 0%, #9d243a 100%);
-  /* Keep toast surfaces distinct from dark page backgrounds. */
   --toast-bg: #121F30;
   --toast-bg-error: #321F23;
   --toast-fg: #F3EFE6;
   --toast-accent: #22D3EE;
   --toast-accent-error: #FF8876;
-  /* Signal set, dark theme: brighter marks on a deep navy, same roles as in :root. */
   --doc-glow-soft: rgba(34, 211, 238, 0.16);
   --doc-tint: #0F1C2D;
   --doc-tint-strong: #172A41;
@@ -130,8 +116,6 @@ html[data-theme="dark"] {
   --doc-dont-wash: rgba(255, 136, 118, 0.14);
   --doc-note: #EDB35A;
   --doc-note-wash: rgba(237, 179, 90, 0.16);
-  /* Story table of contents, dark theme: a deeper teal that still stands
-     apart from the --paper (#0B1420) it sits on. */
   --toc-bg: #062632;
   --toc-bg-soft: #0A3746;
   --toc-fg: #EAFBFF;
@@ -140,14 +124,12 @@ html[data-theme="dark"] {
   --toc-rule: rgba(34, 211, 238, 0.24);
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
-
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -156,7 +138,6 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-
 .carousel-progress-bar {
   position: relative;
   width: 100%;
@@ -165,15 +146,12 @@ body {
   background: rgba(250, 15, 15, 0.91);
   overflow: hidden;
 }
-
 .carousel-progress-fill {
   height: 100%;
   width: 0;
   background: var(--brand);
   transition: width 50ms linear;
 }
-
-
 h1, h2, h3 { font-family: var(--font-body); color: var(--ink); margin: 0 0 12px; font-weight: 700; }
 h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.14; overflow-wrap: anywhere; text-wrap: balance; }
 h2 { font-size: 30px; line-height: 1.2; }
@@ -182,17 +160,12 @@ p { margin: 0 0 16px; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 button { font-family: inherit; cursor: pointer; }
-
-
 :focus-visible { outline: 1.5px solid var(--amber-deep); outline-offset: 2px; }
-
 @media (max-width: 640px) {
   h1 { font-size: clamp(1.6rem, 7vw, 2rem); }
   h2 { font-size: 27px; }
   h3 { font-size: 21px; }
 }
-
-/* ---------- Shared paginator ---------- */
 .story-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -201,7 +174,6 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: center;
   margin-top: 1.5rem;
 }
-
 .story-page-btn {
   min-width: 2.65rem;
   min-height: 2.65rem;
@@ -216,43 +188,35 @@ button { font-family: inherit; cursor: pointer; }
   font-weight: 700;
   transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
-
 .story-page-btn:hover,
 .story-page-btn:focus-visible {
   border-color: var(--paginator-hover-border);
   transform: translateY(-1px);
   text-decoration: none;
 }
-
 .story-page-btn.is-active {
   background: var(--paginator-active-bg);
   border-color: transparent;
   color: var(--paginator-active-color);
 }
-
 .story-page-btn.is-ellipsis {
   pointer-events: none;
   border-style: dashed;
   background: transparent;
   color: var(--paginator-ellipsis);
 }
-
 .story-page-btn.page-nav {
   padding-inline: 0.9rem;
 }
-
 .profile-bookmark-shell {
   overflow: hidden;
   transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 180ms ease;
   will-change: height, opacity, transform;
 }
-
 .profile-bookmark-shell.is-animating {
   opacity: 0.6;
   transform: translateY(6px);
 }
-
-/* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 100;
   background: var(--nav-bg);
@@ -292,7 +256,6 @@ button { font-family: inherit; cursor: pointer; }
   padding-left: .55em;
   color: var(--mh-ink);
 }
-
 .primary-nav { display: none; flex: 1; }
 .primary-nav ul { list-style: none; display: flex; align-items: center; gap: 24px; margin: 0; padding: 0; }
 .primary-nav > ul > li > a,
@@ -312,23 +275,13 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em;
   background: rgba(246, 243, 237, 0.14); color: #9be59b; border-radius: 4px; padding: 1px 5px; margin-left: 4px;
 }
-
 .has-dropdown { position: relative; }
 .dropdown-toggle { color: var(--nav-fg); cursor: pointer; }
 .dropdown-toggle:hover { color: var(--nav-fg-light); }
 .chev { width: 12px; height: 12px; transition: transform 0.2s ease; }
 .has-dropdown.is-open .chev { transform: rotate(180deg); }
-
-/*  THE NAV'S OWN FOOTER. About, privacy, partner with us and the author
-    handbook belong to the site, not to the menu, so they sit at the bottom of
-    the phone drawer in the page footer's voice instead of in the row of
-    menu items. On a desktop the page footer already carries them, so this
-    block is hidden there. */
 .nav-footer-links { display: none; }
-/* Scoped above .primary-nav ul (0,1,1) so the menu stacks vertically instead
-   of inheriting the navbar's display:flex row layout. */
 .primary-nav .dropdown-menu {
-  
   display: block;
   list-style: none; margin: 0; padding: 8px; position: absolute; top: calc(100% + 10px); left: 0;
   background: var(--nav-bg-light); border: 1px solid var(--line); border-radius: var(--radius-m);
@@ -344,7 +297,6 @@ button { font-family: inherit; cursor: pointer; }
   transition: background 0.14s ease;
 }
 .dropdown-menu li a:hover { background: rgba(246, 243, 237, 0.1); }
-
 .nav-logout-form { display: flex; width: 100%; }
 .nav-logout-btn {
   width: 100%; border: 1px solid var(--nav-fg-light); background: transparent; color: var(--nav-fg);
@@ -354,18 +306,15 @@ button { font-family: inherit; cursor: pointer; }
 .nav-logout-btn:hover {
   background: rgba(232, 163, 36, 0.12); border-color: var(--amber); color: var(--amber-deep);
 }
-
 .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .icon-btn {
   width: 38px; height: 38px; border-radius: var(--radius-s); border: none; background: transparent;
   color: var(--paper-dim); display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;
 }
-
 .icon-btn svg { width: 19px; height: 19px; color:  var(--nav-fg);}
 .icon-moon { display: none; }
 html[data-theme="dark"] .icon-sun { display: none; }
 html[data-theme="dark"] .icon-moon { display: block; }
-
 .search-form { position: absolute; left: 0; right: 0; top: 100%; padding: 10px 20px; background: var(--nav-bg); border-bottom: 1px solid rgba(255,255,255,0.08); display: none; }
 .site-header.search-open .search-form { display: block; }
 .search-form input {
@@ -374,12 +323,8 @@ html[data-theme="dark"] .icon-moon { display: block; }
   color: var(--nav-fg); font-size: 0.95rem;
 }
 .search-form input::placeholder { color: var(--nav-fg-light); }
-
 .nav-toggle { display: inline-flex; }
-
 @media (min-width: 960px) {
-  /* min-width:0 lets the flex children shrink instead of pushing the search
-     bar and theme toggle past the right edge of the header bar. */
   .header-bar { gap: clamp(10px, 1.6vw, 18px); }
   .primary-nav { display: flex; min-width: 0; flex: 1 1 auto; }
   .primary-nav ul { gap: clamp(12px, 2vw, 28px); flex-wrap: nowrap; white-space: nowrap; min-width: 0; align-items: center; }
@@ -397,23 +342,16 @@ html[data-theme="dark"] .icon-moon { display: block; }
   .search-form input { background: #88888833; border: 1px solid var(--nav-fg-light); padding: 8px 12px; font-size: 0.9rem; width: 100%; max-width: none; box-sizing: border-box; }
   #search-toggle { display: none; }
 }
-
-/* Keep the masthead compact just above the drawer breakpoint. */
 @media (min-width: 960px) and (max-width: 1099.98px) {
   .brand-word.mh { font-size: clamp(1rem, 1.5vw, 1.35rem); padding: .12em .3em .1em; }
   .brand-word.mh::after { letter-spacing: .35em; padding-left: .35em; }
   .header-bar { padding: 6px 14px; }
 }
-
-
-/* Very small phones (under 350px): scale the masthead down so it still fits
-   beside the header icons without widening the page. */
 @media (max-width: 349.98px) {
   .brand-word.mh { font-size: .95rem; padding: .1em .22em .08em; }
   .brand-word.mh::after { font-size: .18em; letter-spacing: .2em; padding-left: .2em; }
   .header-bar { padding-inline: 12px; }
 }
-
 @media (max-width: 959.98px) {
   .brand-word.mh { font-size: 1.05rem; padding: .12em .3em .1em; }
   .brand-word.mh::after { letter-spacing: .3em; padding-left: .3em; }
@@ -423,7 +361,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
   }
   .site-header.nav-open .primary-nav { display: block; transform: translateX(0); }
   .primary-nav ul { flex-direction: column; align-items: stretch; gap: 4px; }
-
   .primary-nav > ul > li > a,
   .primary-nav .dropdown-toggle {
     color: var(--ink); width: 100%; padding: 12px 4px; font-weight: bold; font-size: 1.02rem; justify-content: space-between;
@@ -437,8 +374,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
   }
   .has-dropdown.is-open .dropdown-menu { display: block; }
   .dropdown-menu li a { color: var(--ink); }
-
-  /*  The nav's footer block. */
   .nav-footer-links {
     display: block;
     margin-top: 20px;
@@ -455,8 +390,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
   }
   .nav-footer-list a:hover { color: var(--amber-deep); }
 }
-
-/* ---------- 404 ---------- */
 .notfound-shell {
   max-width: 1180px; margin: 0 auto; padding: 90px 20px 70px; text-align: center;
 }
@@ -471,8 +404,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
   background: var(--amber); color: #0E1B2C; font-weight: 700; font-size: 0.9rem;
 }
 .notfound-home-link:hover { background: var(--amber-deep); }
-
-/* 404 suggestions: three latest stories, staggered entrance */
 .notfound-stories { max-width: 1180px; margin: 0 auto; padding: 0 20px 80px; }
 .notfound-stories-title {
   margin: 0 0 22px; text-align: center; font-size: clamp(1.3rem, 3vw, 1.8rem);
@@ -502,8 +433,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
 .nf-card-excerpt { margin: 0; color: var(--ink); font-size: 0.92rem; }
 .nf-card-by { margin-top: auto; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
 @keyframes nfRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-
-/* ---------- Guest gate popup (auth-gate.js) ---------- */
 .auth-gate {
   position: fixed; inset: 0; z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px;
   background: rgba(14, 27, 44, 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
@@ -538,14 +467,7 @@ html[data-theme="dark"] .icon-moon { display: block; }
   border: 3px solid var(--line); border-top-color: var(--brand-deep); border-radius: 50%; animation: authSpin .8s linear infinite;
 }
 html.auth-gate-locked { overflow: hidden; }
-
-/* ---------- Hero row: main carousel + side teaser ---------- */
-/* .hero and .hero-teaser are separate, sibling blocks - .hero-row only
-   exists to lay them out. Desktop: a 70/30 flex row with a divider between
-   them. Mobile: they detach completely (column, teaser gets margin-top)
-   and the advert rail becomes its own swipeable strip underneath the hero. */
 .hero-row { display: flex; align-items: stretch; width: 100%; }
-
 .hero { position: relative; overflow: hidden; background: var(--nav-bg); border-bottom-left-radius: 25px; width: 70vw; height: 70vh; min-height: 460px; max-height: 640px; }
 .hero-track { position: relative; height: 100%; background: var(--nav-bg); }
 .hero-empty { height: 100%; display: flex; flex-direction: column; justify-content: center; background: var(--nav-bg); }
@@ -567,13 +489,8 @@ html.auth-gate-locked { overflow: hidden; }
 }
 .hero-slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.9s ease, visibility 0s linear 0s; }
 .hero-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.62) 28%, rgba(0,0,0,0.30) 55%, rgba(0,0,0,0.08) 75%, rgba(0,0,0,0) 100%); }
-/* Real lead image on top of the slide's fallback background-image; hidden by
-   its own onerror handler if it fails, leaving the CSS background to show. */
 .hero-slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-content { position: relative; z-index: 2; padding: 32px 20px 84px; max-width: 720px; display: flex; flex-direction: column; gap: 12px; }
-/* whole slide (image included) is a link to the story: the overlay sits under
-   the text, the text lets clicks fall through to it, real links/buttons keep
-   working on their own */
 .hero-slide-link { position: absolute; inset: 0; z-index: 1; }
 .hero-content { pointer-events: none; }
 .hero-content a, .hero-content button { pointer-events: auto; }
@@ -583,7 +500,6 @@ html.auth-gate-locked { overflow: hidden; }
 .hero-headline a { color: inherit; }
 .hero-byline { color: rgba(250,248,243,0.75); font-size: 0.92rem; margin-bottom: 0; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
 .glass-btn {
   padding: 10px 20px; font-weight: 600; font-size: 0.92rem;
   background: rgba(255,255,255,0.16); color: #FAF8F3; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(10px);
@@ -593,13 +509,6 @@ html.auth-gate-locked { overflow: hidden; }
   border-bottom: 1px solid white;
    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
-/*  Hero buttons sit on a dark story photo, so their hover state must never
-    lean on whatever is behind them. A transparent fill with --ink text left
-    the "Read story" label and the share icon as near-black on near-black:
-    the button looked like it had vanished. On touch the hover state also
-    sticks after a tap, so it stayed blank until something else was tapped.
-    Now the hover gets a solid paper surface of its own, and only devices with
-    a real pointer get a hover state at all. */
 @media (hover: hover) {
   .glass-btn:hover { background: var(--paper); color: var(--ink); border-color: var(--amber); transform: translateY(-2px); }
 }
@@ -610,7 +519,6 @@ html.auth-gate-locked { overflow: hidden; }
   cursor: pointer; font: inherit;
 }
 .glass-btn-icon .share-icon { width: 20px; height: 20px; }
-
 .bookmark-chip {
   border: 1px solid rgba(255,255,255,0.3); background: rgba(14,27,44,0.35); backdrop-filter: blur(8px);
   color: #FAF8F3; width: 42px; height: 42px; border-radius: var(--radius-m); display: flex; align-items: center; justify-content: center;
@@ -619,23 +527,17 @@ html.auth-gate-locked { overflow: hidden; }
 .bookmark-chip:hover { transform: translateY(-2px); }
 .bookmark-chip.is-saved { color: var(--amber); border-color: var(--amber); }
 .bookmark-chip .bookmark-icon { width: 18px; height: 18px; }
-/* "Read later" text beside the icon so the button explains itself (home hero + story cards) */
 .bookmark-chip.has-label { width: auto; gap: 7px; padding: 0 13px; flex-shrink: 0; }
 .bookmark-chip .bookmark-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
 .hero-bookmark { position: absolute; top: 20px; right: 20px; z-index: 3; }
-
 .hero-empty { padding: 60px 20px; text-align: center; }
 .hero-empty .hero-headline-empty { color: #FAF8F3; }
 .hero-empty-copy { color: rgba(250,248,243,0.7); max-width: 420px; margin: 0 auto; }
-
 @media (max-width: 640px) {
   .hero-label { font-size: 0.75rem; margin-bottom: 6px; gap: 6px; }
   .hero-headline { font-size: clamp(1.15rem, 5.4vw, 1.45rem); line-height: 1.2; margin-bottom: 6px; }
   .hero-byline { font-size: 0.78rem; margin-bottom: 0; }
 }
-
-/* Featured-story selector: overlaid on the hero image bottom area. Replaces
-   arrows/dots with actual story previews. */
 .hero-selector {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
   padding: 0 20px 18px;
@@ -701,25 +603,14 @@ html.auth-gate-locked { overflow: hidden; }
   color: inherit;
 }
 .hero-selector-card.is-active .hero-selector-title { font-weight: 700; }
-
 @media (min-width: 900px) and (max-width: 1099.98px) {
   .hero-selector-thumb { flex-basis: 44px; width: 44px; height: 34px; }
   .hero-selector-card { gap: 8px; padding: 7px 8px; }
   .hero-selector-title { font-size: 0.72rem; }
 }
-
 @media (min-width: 900px) {
   .hero-content { padding: 40px 60px 86px; }
 }
-
-/* ---------- Hero advert rail ---------- */
-/* A separate block from .hero that shares .hero-row's flex line on desktop
-   and stands completely on its own on mobile. It is a horizontally scrollable
-   rail with scroll snapping: swipe, trackpad, shift+wheel, keyboard arrows or
-   the two buttons move one advert at a time. hero-teaser.js also advances it
-   on a timer, but pauses while the reader is interacting and then resumes.
-   The controls are only painted after the script has wired them up; without JS
-   the track still scrolls natively. */
 .hero-teaser {
   position: relative; width: 30vw; overflow: hidden;
   background: transparent; border-left: 2px solid var(--brand-deep);
@@ -750,9 +641,6 @@ html.auth-gate-locked { overflow: hidden; }
 .teaser-heading, .teaser-placeholder { color: #FAF8F3; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; margin: 0; }
 .teaser-body { color: rgba(250,248,243,0.75); font-size: 0.85rem; margin: 8px 0 0; }
 a.teaser-slide { color: inherit; text-decoration: none; }
-
-/* Image adverts. Desktop: the caption sits as a bar along the bottom of the
-   picture, paper as the background and ink as the text. Mobile: picture only. */
 .teaser-slide.has-image { align-items: flex-end; padding: 0; }
 .teaser-slide.has-image .teaser-slide-inner {
   width: 100%; text-align: left; padding: 14px 16px;
@@ -760,9 +648,6 @@ a.teaser-slide { color: inherit; text-decoration: none; }
 }
 .teaser-slide.has-image .teaser-heading { color: var(--ink); font-size: 1rem; }
 .teaser-slide.has-image .teaser-body { color: var(--ink-soft); margin-top: 4px; }
-
-/* Small pager. It stays hidden until the script has bound its buttons, so a
-   no-JS page never shows dead controls (the rail itself still works). */
 .teaser-controls {
   display: none;
   position: absolute; top: 12px; right: 12px; z-index: 3;
@@ -789,11 +674,9 @@ a.teaser-slide { color: inherit; text-decoration: none; }
 .teaser-arrow:focus-visible:not(:disabled) { background: var(--paper); color: var(--ink); }
 .teaser-arrow:disabled { opacity: 0.35; cursor: default; }
 .teaser-spacer { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
   .teaser-track { scroll-behavior: auto; }
 }
-
 @media (max-width: 899px) {
   .hero-teaser {
     width: 100%; height: auto; min-height: 0; max-height: none;
@@ -801,10 +684,6 @@ a.teaser-slide { color: inherit; text-decoration: none; }
   }
   .teaser-track { height: auto; align-items: stretch; gap: 12px; }
   .teaser-slide {
-    /* The focused advert is the main one; the rest sit small beside it. The
-       active width changes instantly (no flex transition) so the JS can read
-       the new offset and keep the chosen advert in view without fighting an
-       animation. */
     position: relative; inset: auto; height: 96px;
     flex: 0 0 32%; min-width: 110px;
     border-radius: var(--radius-m);
@@ -814,55 +693,33 @@ a.teaser-slide { color: inherit; text-decoration: none; }
     padding: 12px;
   }
   .teaser-slide.is-active { flex: 0 0 46%; opacity: 1; }
-  /* The final advert cannot start at the left edge without a lot of empty
-     scroll room, so snap its right edge instead. That keeps the whole focused
-     card visible when the reader reaches it with the next arrow. */
   .teaser-slide.is-last { scroll-snap-align: end; }
   .teaser-heading, .teaser-placeholder { font-size: 0.92rem; }
   .teaser-body { display: none; }
   .teaser-slide.has-image .teaser-slide-inner { display: none; }
-
-  /* Trailing room keeps a short advert strip scrollable instead of stopping
-     dead at the first card; the last card also gets an end snap above. */
   .teaser-spacer {
     display: block;
     flex: 0 0 calc(100% - 46%);
     pointer-events: none;
   }
-
-  /* Below the cards, not over the picture or its caption. */
   .teaser-controls {
     position: static;
     width: max-content;
     margin: 10px 0 0 auto;
   }
 }
-
-/* ---------- Home tickers ---------- */
-/* Two endless marquees share the same track/segment classes and the same
-   script (headline-ticker.js, which clones the segment until it is wider than
-   the bar, so the loop never shows a gap):
-   - .announcement-ticker: rectangular announcement bar at the very top of the
-     page, every item an underlined link passed from HomeView
-     (announcement_items).
-   - .headline-ticker: story headings scrolling in the "Headlines" row, right
-     beside the parallelogram "Headlines" label, taking the remaining space.
-   All ticker text is bold. */
 .announcement-ticker,
 .headline-ticker {
   overflow: hidden;
   white-space: nowrap;
   font-weight: 700;
 }
-/* TOP MOST TICKER */
 .announcement-ticker {
   background-color: var(--brand);
   background: linear-gradient(90deg, var(--brand), var(--brand-deep));
   color: #0E1B2C;
   padding: 8px 0;
 }
-
-/* HEADLINE TICKER */
 .headline-ticker {
   flex: 1 1 auto;
   min-width: 0;
@@ -889,7 +746,6 @@ a.teaser-slide { color: inherit; text-decoration: none; }
   pointer-events: none;
   z-index: 1;
 }
-
 .headline-ticker-track {
   height: 20px;
   display: inline-flex;
@@ -897,9 +753,7 @@ a.teaser-slide { color: inherit; text-decoration: none; }
   animation: headline-ticker-scroll 30s linear infinite;
   will-change: transform;
 }
-
 .headline-ticker-track:hover { animation-play-state: paused; }
-
 .headline-ticker-segment {
   display: inline-flex;
   align-items: center;
@@ -917,10 +771,8 @@ a.teaser-slide { color: inherit; text-decoration: none; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .ticker-sep { margin: 0 14px; font-weight: 700; }
 .announcement-ticker .ticker-sep { color: var(--amber); }
-
 .announcement-ticker-link {
   color: inherit;
   font-weight: 700;
@@ -928,23 +780,16 @@ a.teaser-slide { color: inherit; text-decoration: none; }
   text-underline-offset: 3px;
 }
 .announcement-ticker-link:hover { color: var(--amber); }
-
-/* shifts by exactly one group width (set from JS as --ticker-shift), so the
-   restart is invisible; -50% is only the fallback before the script runs */
 @keyframes headline-ticker-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(var(--ticker-shift, -50%)); }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .headline-ticker-track { animation: none; }
   .announcement-ticker, .headline-ticker { overflow-x: auto; }
 }
-
-/* ---------- Story grid ---------- */
 .story-grid-section {margin: 0 auto; padding: 30px 20px 12px; }
 .section-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-/* "Headlines" label: parallelogram, the marquee sits right beside it */
 .section-heading h1,
 .section-heading h2 {
   flex: 0 0 auto;
@@ -968,19 +813,14 @@ a.teaser-slide { color: inherit; text-decoration: none; }
     overflow-wrap: anywhere;
   }
 }
-
 .story-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
 @media (min-width: 640px) { .story-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .story-grid { grid-template-columns: repeat(3, 1fr); } }
-
 .story-card {
   background: transparent; border: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; box-shadow: none; transition: none;
 }
 .story-card:hover { transform: none; box-shadow: none; }
 .story-card-media { position: relative; aspect-ratio: 16/10; overflow: hidden; background: radial-gradient(120% 120% at 50% 0%, var(--surface) 0%, var(--paper-dim) 100%); }
-/* Branded stand-in behind a lazy photo: the box reads as a placeholder, not a
-   blank hole, until the image paints over it. Colours come from the theme
-   tokens, so paper/ink-soft follow light and dark automatically. */
 .story-card-ph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 .story-card-ph-bg { fill: var(--paper); }
 .story-card-ph-text { fill: var(--ink-soft); opacity: .55; font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 0.2em; }
@@ -988,7 +828,6 @@ a.teaser-slide { color: inherit; text-decoration: none; }
 .story-card:hover .story-card-media img { transform: scale(1.04); }
 .story-card-body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .story-card-meta { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink); }
-/* Category chip: sharp edged parallelogram in the fixed navy nav colours. */
 .tag {
   display: inline-block; background: var(--nav-bg); color: var(--nav-fg);
   padding: 4px 14px; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase;
@@ -1011,10 +850,7 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .story-card-footer .bookmark-chip.has-label { width: auto; padding: 0 11px; gap: 6px; }
 .story-card-footer .bookmark-chip .bookmark-label { font-size: 0.74rem; }
 .story-card-footer .bookmark-chip.is-saved { color: var(--amber-deep); border-color: var(--amber-deep); background: transparent; }
-
 .empty-state { text-align: center; color: var(--ink); padding: 40px 10px; }
-
-/* ---------- Search + category landing pages ---------- */
 .search-page-form { display: flex; gap: 10px; margin: 0 0 24px; max-width: 620px; }
 .search-page-search-sticky {
   position: sticky;
@@ -1024,25 +860,20 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   margin: 0 0 12px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-
 }
 .search-page-search-sticky .search-page-form { margin: 0; }
 .search-page-form input {
   flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--line);
   background: var(--input-fill); color: var(--ink); font: inherit; border-radius: var(--radius-s);
 }
-
 .search-page-form input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 .search-page-form button {
-  /* padding: 11px 24px;  */
   border: 10px solid transparent;border-radius: 40px;
    background: var(--nav-bg); color: var(--nav-fg);
   font: inherit; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
-  /* clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); */
 }
 .search-page-form button:hover { background: var(--ink-soft); }
 .search-page-form button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-
 .search-filter-bar {
   display: flex;
   align-items: center;
@@ -1102,11 +933,9 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   border-color: var(--ink);
 }
 .search-pill-input:focus-visible + .search-pill-ui { outline: 2px solid var(--amber); outline-offset: 2px; }
-
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator,
 .htmx-request.htmx-indicator { display: block; }
-
 .search-skeleton-wrap { margin: 0 0 16px; }
 .search-skeleton-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
 @media (min-width: 640px) { .search-skeleton-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -1130,8 +959,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   margin: 0 0 8px; color: var(--amber-deep); font-size: 0.72rem;
   font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
 }
-
-/* ---------- Category landing page ---------- */
 .category-hero-band {
   background: linear-gradient(180deg, var(--paper-dim) 0%, var(--paper) 100%);
   border-bottom: 1px solid var(--line);
@@ -1286,8 +1113,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   .category-nav-pill { font-size: 0.82rem; }
   .category-toolbar { align-items: flex-start; }
 }
-
-/* ---------- Load more (3D button) ---------- */
 .load-more-wrap { display: flex; justify-content: center; margin-top: 36px; }
 .load-more-nav {
   display: flex; align-items: center; justify-content: space-between; width: min(420px, 100%); gap: 14px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; box-shadow: var(--shadow-card);
@@ -1301,11 +1126,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   min-width: 52px; text-align: center; font-weight: 700; color: var(--ink); letter-spacing: 0.04em;
 }
 .load-more-wrap .btn-3d { display: none; }
-
-/* ---------- Footer ---------- */
-/* Uses the fixed --nav-bg/--nav-fg tokens (not --ink/--paper) on purpose: the
-   footer, like the desktop nav bar, must stay the same dark navy regardless of
-   the site's light/dark theme, on both mobile and desktop. */
 .site-footer {
   position: relative; z-index: 0; background-color: var(--nav-bg); color: var(--nav-fg-light); margin-top: 60px; overflow: hidden; isolation: isolate;
 }
@@ -1313,7 +1133,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   content: ""; position: absolute; inset: 0; background: transparent; z-index: -1;
 }
 .site-footer > * { position: relative; z-index: 1; }
-
 .footer-newsletter-inner { max-width: 1180px; margin: 0 auto; padding: 32px 20px 20px; text-align: center; }
 .footer-brand { justify-content: center; margin-bottom: 10px; }
 .footer-brand .brand-word.mh { color: #fff; }
@@ -1335,7 +1154,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .newsletter-status { min-height: 20px; font-size: 0.85rem; margin: 12px 0 0; }
 .newsletter-status.is-ok { color: #8fd6a8; }
 .newsletter-status.is-error { color: #e79c8a; }
-
 .footer-main {
   max-width: 1180px; margin: 0 auto; padding: 0;
 }
@@ -1356,7 +1174,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .footer-auth-link:hover { transform: translateY(-1px); }
 .footer-auth-link.primary { background: transparent; color: var(--nav-fg); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .footer-auth-link.secondary { background: rgba(246,243,237,0.06); border-color: rgba(246,243,237,0.2); color: var(--nav-fg); }
-
 .footer-columns {
   display: grid; gap: 24px; grid-template-columns: 1fr; border-top: 1px solid rgba(246,243,237,0.1); padding-top: 20px;
 }
@@ -1372,8 +1189,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .footer-col li { list-style: disc; margin-left: 18px; color: var(--amber); }
 .footer-col li::marker { color: var(--amber); }
-/* Categories band: a plain, scannable index of every news category, arranged
-   like a newspaper section list rather than a row of chips. */
 .footer-categories-block {
   border-top: 1px solid rgba(246,243,237,0.1);
   padding-top: 22px;
@@ -1409,7 +1224,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
 @media (min-width: 1040px) {
   .footer-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-
 .footer-promote {
   background-color: var(--nav-bg);
   max-width: 1180px;
@@ -1458,7 +1272,6 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
     border-left: none; border-top: 1px solid rgba(246,243,237,0.12);
   }
 }
-
 .footer-credit {
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 18px;
 }
@@ -1498,16 +1311,8 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
   .footer-socials .social-row { justify-content: flex-start; }
   .social-row li { width: 100%; }
 }
-
 .footer-bottom { border-top: 1px solid rgba(246,243,237,0.1); padding: 16px 20px 20px; text-align: center; font-size: 0.8rem; color: rgba(246,243,237,0.55); }
 .footer-bottom p { margin: 0; }
-
-/* ---------- Floating social buttons ---------- */
-/*  The stack is a corner anchor, not a list: every button is placed on its
-    own with its --i, so laying the buttons out as a row instead of a column
-    is a movement that can be animated. CSS cannot animate flex-direction,
-    and a re-flow of a column into a row looks like a glitch rather than a
-    switch. */
 .fab-stack {
   position: fixed; right: 16px; bottom: 24px; z-index: 200;
   width: 46px; height: 46px;
@@ -1520,28 +1325,18 @@ a.tag:hover, a.tag:focus-visible { opacity: 0.82; color: var(--nav-fg); }
               transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
 }
 .fab-stack > .fab-btn { bottom: calc(var(--i, 0) * 56px); }
-/* The row runs away from the corner the stack is anchored to, so the icons
-   spread leftwards and the toggle stays in the corner. */
 .fab-stack.is-horizontal > .fab-btn { bottom: 0; right: calc(var(--i, 0) * 56px); }
 .fab-btn {
   width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--ink); color: var(--paper); border: 1px solid rgba(12,18,24,0.15); box-shadow: 0 10px 24px rgba(15,27,40,0.18);
   transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
-/* :root[data-theme="dark"] .fab-btn,
-body.dark .fab-btn, */
-/* .dark .fab-btn {
-  background: rgba(17,25,34,0.9); color: #f6f3ed; border-color: rgba(246,243,237,0.18); box-shadow: 0 10px 24px rgba(0,0,0,0.32);
-} */
 .fab-btn svg { width: 22px; height: 22px; }
 .fab-btn:hover { transform: translateY(-3px) scale(1.05); }
 .fab-stack.is-horizontal > .fab-btn:hover { transform: translateX(-3px) scale(1.05); }
 .fab-whatsapp:hover { background: #25D366; color: #0E1B2C; }
 .fab-twitter:hover { background: #1D9BF0; color: #fff; }
 .fab-facebook:hover { background: #1877F2; color: #fff; }
-
-/* The layout toggle: the one control that sits in the corner of the stack
-   while the social icons fan out from it. */
 .fab-toggle {
   width: 46px; height: 46px; border-radius: 50%; padding: 0;
   display: flex; align-items: center; justify-content: center;
@@ -1554,7 +1349,6 @@ body.dark .fab-btn, */
 .fab-toggle-icon-row { display: none; }
 .fab-stack.is-horizontal .fab-toggle-icon-column { display: none; }
 .fab-stack.is-horizontal .fab-toggle-icon-row { display: inline; }
-
 @media (prefers-reduced-motion: reduce) {
   .fab-stack > .fab-btn,
   .fab-stack > .fab-toggle {
@@ -1564,21 +1358,12 @@ body.dark .fab-btn, */
 @media (min-width: 900px) {
   .fab-stack { right: 24px; bottom: 32px; }
 }
-
-/* ---------- Legal pages ---------- */
 .legal-page { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
-/* This is reused as the story-detail wrapper too, whose eyebrow (category/date)
-   and intro (byline) are plain <p> tags. The old blanket ".legal-page p" rule
-   beat their own smaller font-size on specificity, ballooning the byline to
-   the same size as the article body. Excluding those two classes here keeps
-   the large size for actual body copy only. */
 .legal-page p:not(.legal-eyebrow):not(.legal-intro) { font-size: 1.5rem; }
 .legal-wrap h1 { font-size: 36px; margin-bottom: 13px; }
 .legal-eyebrow { color: var(--slate); font-size: 0.85rem; margin-bottom: 6px; }
 .legal-intro { color: var(--ink); font-size: 1.02rem; font-weight: 600; }
 .legal-wrap h2 { font-size: 26px; margin-top: 26px; }
-
-/* ---------- Story article page ---------- */
 .story-article-shell {
   max-width: 1180px; margin: 0 auto; padding: 32px 20px 0;
 }
@@ -1610,11 +1395,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .story-bookmark-chip.is-saved { color: var(--amber-deep); border-color: var(--amber-deep); background: transparent; }
 .story-bookmark-chip.is-pending { opacity: 0.55; pointer-events: none; }
 .story-bookmark-chip .bookmark-icon { width: 14px; height: 14px; }
-
-/*  The "save it for later" nudge that introduces the bookmark chip on a story
-    page. interactions.js creates it, points it at the chip and takes it away
-    after a few seconds, so it must never sit in the way of a tap or a line of
-    text: no pointer events, no layout box of its own, and it only fades. */
 .bookmark-tip {
   position: fixed; left: 12px; top: 0; z-index: 65;
   max-width: min(280px, calc(100vw - 16px));
@@ -1648,7 +1428,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .bookmark-tip.is-on { transform: none; }
 }
 .story-header h1 {
-  /* Article headlines use the same restrained newsroom sans as the interface. */
   font-family: var(--font-body); font-weight: 700;
   font-size: clamp(1.75rem, 4.2vw, 2.35rem); line-height: 1.14; letter-spacing: 0; margin: 14px 0 18px; color: var(--ink);
   overflow-wrap: break-word; text-wrap: balance;
@@ -1672,7 +1451,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink); font-size: 0.83rem; font-weight: 500;
 }
 .story-metrics span { display: inline-flex; gap: 4px; align-items: center; background: var(--paper-dim); border: 1px solid none; border-radius: 20px; padding: 6px 10px; }
-/* .story-metrics span { display: inline-flex; gap: 4px; align-items: center; background: linear-gradient(var(--brand) 50%, var(--brand-deep)); border: 1px solid none; border-radius: 20px; padding: 6px 10px; } */
 .story-metrics strong { font-weight: 800; }
 .story-hero-figure {
   margin: 0 0 20px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-card);
@@ -1690,9 +1468,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .story-body p,
 .story-body li { text-align: justify; text-justify: inter-word; }
-/*  Inline imgl/imgr token image: floated, text wraps around it, and kept
-    noticeably smaller than the top-level hero (.story-hero-figure, which
-    caps at 720px wide / 420px tall). */
 .story-inline-img {
   max-width: min(50%, 300px); max-height: 260px; width: auto; height: auto;
   object-fit: cover; display: block; border-radius: 5px; border: 1px solid var(--line);
@@ -1701,12 +1476,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .story-inline-img-left { float: left; margin: 4px 18px 12px 0;}
 .story-inline-img-right { float: right; margin: 4px 0 12px 18px; }
-/*  imgc: centered and blocking -- unlike imgl/imgr it is never floated, so
-    text never wraps it, it just sits on its own line. Still kept
-    noticeably smaller than the top-level hero (.story-hero-figure), and
-    a little larger than the floated imgl/imgr variant since it has a full
-    line to itself. `clear: both` keeps it below any imgl/imgr float still
-    open above it instead of sitting beside one. */
 .story-inline-img-center {
   float: none; clear: both; display: block; margin: 14px auto;
   max-width: min(65%, 460px); max-height: 320px;
@@ -1715,11 +1484,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .story-inline-img { max-width: min(55%, 200px); max-height: 190px; }
   .story-inline-img-center { max-width: min(85%, 320px); max-height: 260px; }
 }
-/*  Inline image figure (imgl / imgr / imgc). The <figure> carries the float,
-    the frame and the width cap; the picture inside just fills it. The
-    <figcaption> shows the author's image description beneath the picture,
-    styled like the banner caption (.story-hero-figure figcaption). The plain
-    .story-inline-img-* rules above are still used by the edit page preview. */
 .story-inline-fig {
   margin: 4px 0 12px; width: fit-content; max-width: min(50%, 300px);
   border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
@@ -1742,14 +1506,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .story-inline-fig-center > .story-inline-img { max-height: 320px; }
 .story-inline-fig-center figcaption { text-align: center; }
-/*  vidl / vidr / vidc: an inline autoplaying video with a play/pause button
-    and a sound (mute/unmute) button, and no native control bar. Sound is off
-    by default and only plays while the video is on screen. The <figure>
-    reuses the .story-inline-fig float/frame/caption rules above; only the
-    <video> sizing, the black letterbox fill and the two overlay buttons are
-    new. Both buttons are wired in HOME/static/home/js/interactions.js
-    (data-video-toggle / data-video-sound); the `is-paused` and `is-muted`
-    classes it toggles swap the glyphs. */
 .story-inline-video-frame {
   position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto;
 }
@@ -1778,24 +1534,9 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .story-inline-video-icon-sound-on { display: none; }
 .story-inline-video:not(.is-muted) .story-inline-video-icon-sound-on { display: block; }
 .story-inline-video:not(.is-muted) .story-inline-video-icon-sound-off { display: none; }
-/*  A video token pointing at a provider PAGE (YouTube / Vimeo) is an <iframe>
-    embed: the provider draws its own controls, so the custom overlay buttons
-    are not used, and the frame is given a fixed 16:9 box instead of sizing
-    itself to the clip. See _video_embed_url in BLOG/views.py.
-
-    A video is watched, not skimmed, so -- unlike the imgl/imgr picture caps
-    it inherits -- these are deliberately generous: a floated embed takes a
-    clear majority of the reading column, and a centered one uses the whole
-    column (up to the same 720px the hero image caps at). max-width is set
-    here too: the base .story-inline-fig / -center cap is what actually
-    holds the box down, so overriding only `width` would change nothing. */
 .story-inline-video.is-embed { width: min(62%, 500px); max-width: min(62%, 500px); }
 .story-inline-video.is-embed.story-inline-fig-center { width: min(100%, 720px); max-width: min(100%, 720px); }
 .story-inline-video.is-embed .story-inline-video-frame { width: 100%; aspect-ratio: 16 / 9; }
-/*  Portrait providers (TikTok, Instagram Reels, YouTube Shorts): reserve a
-    9:16 box so the player is not letterboxed into a 16:9 strip. The widths
-    are capped so the 9:16 height never exceeds ~560px (560 * 9/16 = 315px);
-    clamping height alone would have widened the box and broken the ratio. */
 .story-inline-video.is-embed.is-vertical { width: min(42%, 280px); max-width: min(42%, 280px); }
 .story-inline-video.is-embed.is-vertical.story-inline-fig-center { width: min(80%, 315px); max-width: min(80%, 315px); }
 .story-inline-video.is-embed.is-vertical .story-inline-video-frame { aspect-ratio: 9 / 16; }
@@ -1807,8 +1548,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .story-inline-fig-center > .story-inline-img { max-height: 260px; }
   .story-inline-fig .story-inline-video-el { max-height: 247px; }
   .story-inline-fig-center .story-inline-video-el { max-height: 338px; }
-  /*  On a phone the inherited 200/320px picture caps would crush a video,
-     so the embed keeps the full column width on both variants. */
   .story-inline-video.is-embed,
   .story-inline-video.is-embed.story-inline-fig-left,
   .story-inline-video.is-embed.story-inline-fig-right,
@@ -1818,15 +1557,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .story-inline-video.is-embed.is-vertical.story-inline-fig-center { width: min(72%, 300px); max-width: min(72%, 300px); }
   .story-inline-fig figcaption { font-size: 0.72rem; padding: 6px 8px 7px; }
 }
-/*  filel: inline downloadable file link (never floated -- a file has no
-    picture to wrap text around, see DOCS/NEWS_CONTENT_CONVENTION.MD). Kept
-    here alongside the imgl/imgr/imgc rules above because both the
-    published story page (story_detail.html) and the Add News live preview
-    (add-news-editor.js) render the real story-body markup styled straight
-    from this file -- see the comment on .editor-preview-frame in
-    add-news.css. `.story-body a.story-inline-file` beats the plain
-    `.story-body a` link styling below (underline + amber color) on
-    specificity so this renders as its own pill-shaped button instead. */
 .story-inline-file,
 .story-body a.story-inline-file {
   display: inline-flex; align-items: center; gap: 8px;
@@ -1841,13 +1571,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateY(-1px);
 }
 .story-inline-file-icon { font-size: 1.05em; line-height: 1; }
-
-/*  filel preview card: the file itself sits above the download link. A PDF,
-    text file, picture, track or clip is shown in the browser first, so the
-    reader knows what the download contains. Types the browser cannot open
-    (Office documents, archives) get a file-sheet cover naming the extension.
-    Both the story page and the Add/Edit News live preview render this same
-    markup, so the author sees exactly what the reader will. */
 .story-inline-file-block {
   margin: 8px 0 22px; max-width: 100%;
   border: 1px solid var(--line); border-radius: var(--radius-s);
@@ -1893,14 +1616,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .story-inline-file-preview-frame { height: 52vh; min-height: 260px; }
   .story-inline-file-preview.is-unavailable { min-height: 150px; padding: 20px 14px; }
 }
-/*  btn: a block-level button link ("btn URL label" on its own line -- see
-    DOCS/NEWS_CONTENT_CONVENTION.MD). Filled with the theme's ink/paper pair
-    (dark on light, light on dark) so it stays high-contrast in both themes;
-    the brand colour is the hover/focus fill. `.story-body a.story-inline-btn`
-    beats the plain `.story-body a` link styling on specificity, the same
-    approach as `.story-inline-file` above. It flows with the reading column
-    and both the story page and the Add/Edit News live preview render it
-    straight from this file. */
 .story-inline-btn-row { margin: 6px 0 19px; }
 .story-inline-btn,
 .story-body a.story-inline-btn {
@@ -1909,8 +1624,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   background: var(--ink); color: var(--paper);
   font-weight: 800; font-size: 0.95rem; letter-spacing: 0.01em;
   text-decoration: none;
-  /* A resting shadow and a pressed state make it read as a real button on a
-     touch screen, where there is no hover to reveal the lift below. */
   box-shadow: 0 2px 6px rgba(14, 27, 44, 0.22);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
               transform 0.15s ease, box-shadow 0.15s ease;
@@ -1939,26 +1652,14 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   font-size: calc(25px * 0.82); line-height: 1.24; margin-top: 24px; margin-bottom: 12px; color: var(--ink);
 }
 .story-body h4 { font-size: calc(21px * 0.82); line-height: 1.28; margin-top: 20px; margin-bottom: 10px; color: var(--ink); }
-/*  Every heading is a jump target for the story's table of contents, so an
-    anchor scroll must leave the sticky .site-header (height --header-h) its
-    room instead of hiding the heading underneath it.
-    Headings must always remain block-level and clear floated inline images
-    (imgl/imgr) so they never wrap beside them. */
 .story-body h1, .story-body h2, .story-body h3, .story-body h4, .story-body h5, .story-body h6 {
   display: block;
   clear: both;
 }
 .story-body h2, .story-body h3, .story-body h4 {
   scroll-margin-top: calc(var(--header-h, 64px) + 14px);
-  /*  Lets the "you landed here" wash below fade back out after a table-of-
-      contents jump. Under prefers-reduced-motion the global rule shortens the
-      transition to nothing; the wash still shows for its full duration, it
-      just appears and clears without a fade. */
   transition: background-color 0.5s ease, box-shadow 0.5s ease;
 }
-/*  Briefly wash the heading a reader jumped to, so it is obvious where the
-    table of contents landed even when the page hardly had to move. story-
-    toc.js adds .story-toc-target on the link's target and clears it again. */
 .story-body .story-toc-target {
   background-color: rgba(34, 211, 238, 0.16);
   box-shadow: inset 4px 0 0 0 var(--toc-accent);
@@ -1970,24 +1671,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .story-body li { margin-bottom: 9px; }
 .story-body a { color: var(--amber-deep); text-decoration: underline; text-underline-offset: 3px; }
-
-/* ---------- story table of contents ----------
-   Built by BLOG.views.enhance_story_body and spliced in right after the
-   story's first paragraph, only when the author picked a Blog.toc_mode
-   other than "Off". A deliberate dark "content section" against the paper
-   page: a solid signal border, a clearly visible radius and a chevron
-   dropdown instead of the old + / - glyph.
-
-   Three collapse levels are chosen by the author:
-     1  title only   -- the outer disclosure starts closed
-     2  top sections -- outer open, every branch closed (# rows visible,
-                        each with a chevron for its ## / ### children)
-     3  fully open   -- outer open, every branch open
-
-   Lives in base.css (not blog/css/story-detail.css) because it is a
-   .story-body element: the news editor's live preview loads base.css too,
-   so author and reader see exactly the same list. Each row keeps
-   data-level (2/3/4) to show the #/##/### hierarchy the author wrote. */
 .story-toc {
   margin: 4px 0 28px;
   background: var(--toc-bg);
@@ -1995,15 +1678,9 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   border: 2px solid transparent;
   border-radius: 10px;
   overflow: hidden;
-  /*  Opening or closing a branch changes the section's height. Without this,
-      the browser's scroll anchoring re-anchors on whatever is below and yanks
-      the page up or down by the height that changed -- the "jump" a reader
-      sees. Opting the section out of anchoring keeps the page still. */
   overflow-anchor: none;
 }
 .story-toc > details { margin: 0; }
-
-/*  Head row: the fixed "TABLE OF CONTENT" label, always shown. */
 .story-toc summary {
   display: flex;
   align-items: center;
@@ -2024,9 +1701,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .story-toc summary::-webkit-details-marker { display: none; }
 .story-toc summary::marker { content: ""; }
 .story-toc details[open] > summary { border-bottom: 1px solid var(--toc-rule); }
-
-/*  Chevron dropdown icon; points down when its disclosure is closed and up
-    when it is open. No transition: the reader asked for no animation. */
 .story-toc-chevron {
   flex: none;
   width: 18px;
@@ -2035,7 +1709,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .story-toc details[open] > summary .story-toc-chevron { transform: rotate(180deg); }
 .story-toc-branch[aria-expanded="true"] .story-toc-chevron { transform: rotate(180deg); }
-
 .story-body .story-toc-list,
 .story-body .story-toc-children {
   margin: 0;
@@ -2052,10 +1725,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   border-top: 1px solid var(--toc-rule);
 }
 .story-body .story-toc-list > .story-toc-item:first-child > .story-toc-row { border-top: none; }
-
-/*  A nested row that still has its own children gets a bullet in front of it,
-    so a sub-section that opens further reads differently from a plain
-    sub-heading at a glance. Top-level # sections are left alone. */
 .story-body .story-toc-children > .story-toc-item--has-children > .story-toc-row::before {
   content: "";
   flex: none;
@@ -2064,10 +1733,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   border-radius: 50%;
   background: var(--toc-accent);
 }
-
-/*  The .story-body a rule colours every link amber and underlines it; the
-    TOC rows are scoped deeper so a contents row keeps its own colour until
-    it is hovered. */
 .story-body .story-toc-link {
   flex: 1 1 auto;
   display: block;
@@ -2089,7 +1754,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
 .story-toc-branch {
   flex: none;
   display: inline-flex;
@@ -2107,7 +1771,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .story-toc-branch:hover,
 .story-toc-branch:focus-visible { background: var(--toc-rule); }
 .story-toc-children[hidden] { display: none; }
-
 .article-actions {
   margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line);
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -2121,14 +1784,11 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   color: #fff; 
   box-shadow: 0 8px 16px rgba(224, 36, 71, 0.25); 
 }
-/* already liked: outlined, so the same button reads as "click to unlike" */
 .story-like-btn[data-liked="true"] {
   background: transparent; color: var(--danger); border-color: var(--danger); box-shadow: none;
 }
 .story-like-btn[data-liked="true"] .like-badge { background: rgba(179, 64, 42, 0.14); }
 .story-like-btn.is-pending, .story-metrics .metric-like-btn.is-pending { opacity: 0.6; cursor: progress; }
-
-/* ---------- Author follow ---------- */
 .follow-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 42px; border: 1px solid var(--nav-bg); border-radius: 0;
@@ -2155,7 +1815,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .follow-count strong { color: var(--ink); font-size: 0.86rem; }
 .follow-btn.is-pending { opacity: 0.6; pointer-events: none; }
 .follow-note { margin: 0; color: var(--ink); font-size: 0.78rem; }
-
 .story-like-btn:hover, .comment-submit-btn:hover, .comment-like-btn:hover {
   transform: translateY(-1px);
 }
@@ -2184,9 +1843,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .author-card-tags {
   display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px;
 }
-/*  Parallelogram tag, same slanted-cut look as .story-kicker above (the
-    category chip in the story header) for visual consistency between the
-    two -- clip-path replaces the plain rounded-pill shape. */
 .author-card-tag {
   display: inline-flex; padding: 4px 12px 4px 16px; background: var(--nav-bg);
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
@@ -2235,7 +1891,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .comment-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .comment-like-form, .comment-delete-form { display: inline-flex; }
-
 .comment-delete-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; padding: 0; margin: 0;
@@ -2258,8 +1913,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .comment-header { align-items: flex-start; flex-direction: column; }
   .comment-form textarea { min-height: 110px; }
 }
-
-/* ---------- Shared, accessible toast notifications ---------- */
 .site-toast-stack {
   position: fixed;
   z-index: 10000;
@@ -2338,8 +1991,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .site-toast__progress { animation: none; }
   .site-toast--info .site-toast__icon svg { animation: none; }
 }
-
-/* ---------- Quiet bottom toast (Android/iOS-style pill) ---------- */
 .site-bottomtoast-stack {
   position: fixed;
   z-index: 10000;
@@ -2376,11 +2027,7 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .site-bottomtoast--error {
   background: var(--danger);
 }
-/* The same quiet pill, but pinned to the top edge. Used for the "last
-   updated" notice when a reader opens a story that was edited. */
 .site-bottomtoast-stack--top {
-  /* Below the sticky site header, not on top of it: the "last updated"
-     notice is quiet, and it must not hide the story's own navigation. */
   top: calc(var(--header-h) + 12px + env(safe-area-inset-top, 0px));
   bottom: auto;
 }
@@ -2394,11 +2041,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .site-bottomtoast { transition: none; }
   .site-bottomtoast-stack { transform: none; }
 }
-
-/* ---------- Auth forms ---------- */
-/* Auth-page notices reuse the quiet bottom-toast pill, but pinned to the
-   top-centre so they never cover the submit button. The env() inset keeps
-   the pill clear of notches and dynamic islands. */
 #auth-toast {
   position: fixed;
   z-index: 10000;
@@ -2430,7 +2072,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 @media (prefers-reduced-motion: reduce) {
   #auth-toast { transition: none; }
 }
-
 .auth-shell {
   width: min(1200px, calc(100% - 32px)); margin: 24px auto 0; padding: 0 0 48px;
   display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 0; align-items: stretch; min-height: calc(100vh - 140px);
@@ -2449,9 +2090,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .auth-logo {
   width: min(68%, 220px); height: auto; object-fit: contain; filter: drop-shadow(0 18px 30px rgba(0,0,0,0.18));
-  /*  The logo sits on the auth-visual panel, which is always the dark navy
-      gradient above, independent of the page theme. Pin the SVG image to its
-      dark palette so the mark reads on that surface in light mode too. */
   color-scheme: dark;
 }
 .auth-panel {
@@ -2459,7 +2097,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   background: transparent; border: none; border-radius: 0; box-shadow: none;
 }
 .auth-header { margin-bottom: 18px; }
-
 .auth-header h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.8rem); color: var(--ink); }
 .auth-form { display: grid; gap: 16px; }
 .field-group { display: grid; gap: 8px; }
@@ -2522,7 +2159,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .auth-support-note p { margin: 0 0 6px; }
 .auth-support-note p:last-child { margin: 0; }
 .auth-support-note a { color: var(--ink); font-weight: 700; }
-
 @media (max-width: 899px) {
   .auth-shell {
     width: min(100%, calc(100% - 24px));
@@ -2541,8 +2177,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
     width: 100%; max-width: 280px;
   }
 }
-
-/* ---------- CSRF failure page ---------- */
 .csrf-fail-icon { color: var(--danger); margin-bottom: 12px; }
 .csrf-fail-icon svg { width: 40px; height: 40px; }
 .csrf-fail-steps { margin: 0 0 22px; padding-left: 21px; }
@@ -2556,12 +2190,9 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 .csrf-fail-btn:hover { background: var(--ink-soft); }
 .csrf-fail-btn-ghost { background: none; color: var(--ink); border-color: var(--line); }
 .csrf-fail-btn-ghost:hover { background: var(--paper-dim); }
-
-/* ---------- Navigation usability ---------- */
 .category-filter {
   padding: 2px 2px 8px;
 }
-
 .category-filter input {
   width: 100%;
   padding: 8px 10px;
@@ -2572,16 +2203,13 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   font: inherit;
   font-size: 0.86rem;
 }
-
 .category-filter input:focus {
   outline: 2px solid var(--amber);
   outline-offset: 1px;
 }
-
 @media (max-width: 899.98px) {
   .trending-section .section-heading h2 { display: none; }
 }
-
 @media (max-width: 959.98px) {
   .primary-nav {
     display: flex;
@@ -2593,7 +2221,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
     transform: translateX(100%);
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, visibility 0s linear 260ms;
   }
-
   .site-header.nav-open .primary-nav {
     display: flex;
     opacity: 1;
@@ -2602,33 +2229,22 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
     transform: translateX(0);
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
   }
-
   .primary-nav > ul {
     min-height: 100%;
   }
-
   .category-filter {
     padding: 8px 0;
   }
-
   .category-filter input {
     background: var(--paper);
   }
 }
-
-
-
-/* ---------- Newsletter popup (bottom sheet) ---------- */
-/* Anonymous-only, dismissible subscribe prompt. No full-screen backdrop on
-   purpose -- the rest of the page stays usable underneath, which is what
-   keeps this "not by force". Slides up from below the viewport and back
-   down again; JS only ever toggles the .is-visible class. */
 .newsletter-popup {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 260; /* above the fab-stack (200), below toast/auth layers (300+) */
+  z-index: 260;
   display: flex;
   justify-content: stretch;
   padding: 0;
@@ -2643,7 +2259,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   max-height: min(35vh, 320px);
   background: var(--surface);
   border-top: 4px double red;
-  /* border-radius: var(--radius-l) var(--radius-l) 0 0; */
   box-shadow: var(--shadow-raised);
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   position: relative;
@@ -2767,8 +2382,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 }
 .newsletter-popup-status.is-ok { color: var(--success); }
 .newsletter-popup-status.is-error { color: var(--danger); }
-
-/* Ensure ad containers span full width to edges when needed */
 .adsbygoogle,
 ins.adsbygoogle,
 .google-auto-placed {
@@ -2778,10 +2391,7 @@ ins.adsbygoogle,
   margin-right: 0 !important;
   display: block !important;
 }
-
 @media (min-width: 640px) {
-  /* Desktop keeps the prompt as a single compact card docked to the right,
-     not a full-width sheet. Only the narrow layout should span the viewport. */
   .newsletter-popup {
     left: auto;
     right: 20px;
@@ -2800,8 +2410,6 @@ ins.adsbygoogle,
   .newsletter-popup-form input { flex: 1 1 auto; min-width: 0; }
   .newsletter-popup-actions { flex: 0 0 auto; }
 }
-
-/* ---------- Pick up what you were reading ---------- */
 .continue-section { padding: 30px 20px 0; }
 .continue-rail {
   display: flex; gap: 14px; margin: 0 -20px; padding: 0 20px 6px;
@@ -2832,20 +2440,14 @@ ins.adsbygoogle,
   .continue-rail { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .continue-card { flex: 1 1 calc((100% - 28px) / 3); }
 }
-
-
-
-/* ---------- Headline feature: first headline (lead) + popular sidebar ---------- */
 .story-grid .headline-feature {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 15px;
 }
-
 .story-card--lead .story-card-title { font-size: 28px; line-height: 1.26; }
 .story-card--lead .story-card-excerpt { -webkit-line-clamp: 3; }
-
 @media (min-width: 900px) {
   .story-grid .headline-feature {
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -2854,11 +2456,8 @@ ins.adsbygoogle,
   .story-card--lead .story-card-media { aspect-ratio: 16 / 9; min-height: 340px; }
   .story-card--lead .story-card-title { font-size: 32px; line-height: 1.18; }
   .story-card--lead .story-card-excerpt { -webkit-line-clamp: 4; font-size: 1rem; }
-  /* sidebar: a vertical divider instead of the section's own top border */
   .headline-feature .trending-section { border-left: 1px solid var(--line); padding-left: 28px; }
 }
-
-/* ---------- Pick up what you were reading: its own full-width strip, right under the headline feature ---------- */
 .story-grid .continue-section { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--line); }
 .continue-rail {
   display: flex; gap: 14px; margin: 0; padding: 0 0 6px;
@@ -2886,8 +2485,6 @@ ins.adsbygoogle,
   .continue-rail { flex-wrap: wrap; overflow: visible; }
   .continue-card { flex: 1 1 calc((100% - 28px) / 3); }
 }
-
-/* ---------- popular: a plain vertical row list at every width, never a grid ---------- */
 .trending-section { padding: 0; }
 .trending-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); min-height: 100%;}
 .trending-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -2907,11 +2504,6 @@ ins.adsbygoogle,
 .trending-title a:hover { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 2px; }
 .trending-meta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--ink); }
 .trending-eye { width: 14px; height: 14px; flex: none; }
-
-/* Phones: popular rows slide in 1st, 2nd, 3rd whenever the list scrolls into view
-   (most-viewed.js toggles .is-inview). Out of view they snap back with no
-   transition, ready to replay. overflow-x: clip stops the off-screen start
-   position from creating sideways page scroll. */
 @media (max-width: 899.98px) {
   .trending-list { overflow-x: clip; }
   .trending-list .trending-item { opacity: 0; transform: translateX(40px); transition: none; }
@@ -2926,7 +2518,6 @@ ins.adsbygoogle,
 @media (max-width: 899.98px) and (prefers-reduced-motion: reduce) {
   .trending-list .trending-item { opacity: 1; transform: none; transition: none; }
 }
-/* ---------- Top like heart (mirrors the bottom like button) ---------- */
 .story-metrics .metric-like-btn {
   display: inline-flex; gap: 4px; align-items: center; cursor: pointer;
   background: var(--paper-dim); border: 1px solid transparent; border-radius: 20px;
@@ -2937,37 +2528,21 @@ ins.adsbygoogle,
 .story-metrics .metric-like-btn[data-liked="true"] { color: #e02447; }
 .story-metrics .metric-like-btn[data-liked="true"] .metric-icon { fill: #e02447; }
 .story-metrics .metric-like-btn span { background: none; padding: 0; border-radius: 0; }
-
-/* ---------- Comment like: unliked = outlined, liked = red ---------- */
 .comment-like-btn { background: transparent; color: var(--ink); border-color: var(--line); padding: 8px 14px; }
 .comment-like-btn .comment-like-icon { color: transparent; -webkit-text-stroke: 1.2px currentColor; }
 .comment-like-btn[data-liked="true"] { color: #e02447; border-color: #e02447; }
 .comment-like-btn[data-liked="true"] .comment-like-icon { color: #e02447; -webkit-text-stroke: 0; }
 .comment-toolbar { align-items: center; }
-
-/* =====================================================================
-   MOBILE NAVIGATION DRAWER -- keep at the END of this file so it wins over
-   the older mobile nav rules above. Desktop (>=960px) is untouched.
-   Plain text rows split by thin rules; the header bar stays visible and
-   usable above it.
-   ===================================================================== */
 .nav-backdrop { display: none; }
 .nav-auth { display: contents; }
-/* Lock only the root. Putting overflow:hidden on body as well makes body its
-   own scroll container, which breaks the sticky header and pushes it off
-   screen whenever the drawer opens below the top of the page. */
 html.nav-locked { overflow: hidden; }
-
 @media (max-width: 959.98px) {
-  /* dim only what is BELOW the header bar, so the bar keeps working */
   .nav-backdrop {
     display: block; position: fixed; inset: var(--header-h) 0 0 0; z-index: 1;
     background: rgba(6, 12, 20, 0.55);
     opacity: 0; pointer-events: none; transition: opacity 220ms ease; touch-action: none;
   }
   .site-header.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
-
-  /* plain rectangle: starts under the header, runs to the bottom, 83% of the screen wide */
   .site-header .primary-nav {
     inset: var(--header-h) 0 0 auto; z-index: 2;
     width: 83vw; max-width: 83vw; padding: 0; border-radius: 0;
@@ -2976,8 +2551,6 @@ html.nav-locked { overflow: hidden; }
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
   .site-header .primary-nav > ul { padding: 0; margin: 0; gap: 0; min-height: 0; flex: 0 0 auto; }
-
-  /* every row: text only, divided by a rule */
   .site-header .primary-nav > ul > li { border-bottom: 1px solid rgba(128, 128, 128, 0.45); }
   .site-header .primary-nav > ul > li > a,
   .site-header .primary-nav .dropdown-toggle {
@@ -2998,8 +2571,6 @@ html.nav-locked { overflow: hidden; }
   }
   .site-header .primary-nav a.soon { opacity: 0.6; }
   .site-header .primary-nav .soon-tag { margin-left: 8px; }
-
-  /* dropdown rows end with a text + / - instead of an icon */
   .site-header .primary-nav .dropdown-toggle { display: flex; align-items: center; justify-content: space-between; }
   .site-header .primary-nav .dropdown-toggle .chev { display: none; }
   .site-header .primary-nav .dropdown-toggle::after {
@@ -3010,8 +2581,6 @@ html.nav-locked { overflow: hidden; }
     transition: background-size 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .site-header .has-dropdown.is-open > .dropdown-toggle::after { background-size: 100% 2px, 2px 0; transform: rotate(180deg); }
-
-  /* closed = collapsed to zero height; --dd-h is measured by app.js on open */
   .site-header .primary-nav .dropdown-menu {
     position: static; display: block; margin: 0; padding: 0; min-width: 0;
     max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: none;
@@ -3022,7 +2591,6 @@ html.nav-locked { overflow: hidden; }
     max-height: var(--dd-h, 70vh); opacity: 1; visibility: visible;
     transition: max-height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease 40ms, visibility 0s;
   }
-  /* dropdown rows ease in one after another */
   .site-header .primary-nav .dropdown-menu li {
     opacity: 0; transform: translateX(-10px);
     transition: opacity 160ms ease, transform 160ms ease;
@@ -3040,8 +2608,6 @@ html.nav-locked { overflow: hidden; }
   .site-header .dropdown-menu li:nth-child(6) { --i: 5; }
   .site-header .dropdown-menu li:nth-child(7) { --i: 6; }
   .site-header .dropdown-menu li:nth-child(n+8) { --i: 7; }
-
-  /* top level rows ease in when the drawer opens */
   .site-header .primary-nav > ul > li {
     opacity: 0; transform: translateX(18px);
     transition: opacity 140ms ease, transform 140ms ease;
@@ -3067,11 +2633,8 @@ html.nav-locked { overflow: hidden; }
   .site-header .primary-nav .dropdown-menu li a:hover { background: var(--paper-dim); }
   .site-header .primary-nav .category-filter { padding: 4px 20px 14px; }
   .site-header .primary-nav .category-menu li[hidden] { display: none; }
-
-  /* sign up / log in: two plain rows split by a rule */
   .site-header .primary-nav .nav-auth { display: block; }
   .site-header .primary-nav .nav-auth > a:not(:last-child) { border-bottom: 1px solid rgba(128, 128, 128, 0.45); }
-
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-backdrop, .site-header .primary-nav,
@@ -3080,8 +2643,6 @@ html.nav-locked { overflow: hidden; }
   .site-header .primary-nav .dropdown-menu li,
   .site-header .primary-nav .dropdown-toggle::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 }
-
-/* ---------- Forgot password feedback ---------- */
 .auth-submit.is-pending::before {
   content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -3095,8 +2656,6 @@ html.nav-locked { overflow: hidden; }
 }
 .auth-success-icon svg { width: 24px; height: 24px; }
 .auth-inline-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-
-/* ---------- Footer contact column ---------- */
 .footer-contact-list { gap: 14px !important; }
 .footer-col .footer-contact-list li { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .footer-contact-list li::marker { content: ""; }
@@ -3112,12 +2671,6 @@ html.nav-locked { overflow: hidden; }
 }
 .footer-col .footer-contact-socials a:hover { background: var(--amber); color: #0E1B2C; transform: translateY(-1px); }
 .footer-contact-socials svg { width: 18px; height: 18px; }
-
-/* =====================================================================
-   COMMENT ACTIONS -- like and delete share one size, one shape and one
-   icon style (outline, currentColor), so they line up in the toolbar.
-   Square corners, no pill, no text-glyph heart.
-   ===================================================================== */
 .comment-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
 .comment-toolbar .comment-like-form, .comment-toolbar .comment-delete-form { display: flex; margin: 0; }
 .comment-toolbar .comment-like-btn,
@@ -3133,7 +2686,6 @@ html.nav-locked { overflow: hidden; }
 .comment-toolbar .comment-like-btn:hover, .comment-toolbar .comment-like-btn:focus-visible { transform: none; border-color: #e02447; color: #e02447; background: rgba(224, 36, 71, 0.07); }
 .comment-toolbar .comment-delete-btn:hover, .comment-toolbar .comment-delete-btn:focus-visible { border-color: var(--danger); background: rgba(179, 64, 42, 0.08); }
 .comment-toolbar .comment-like-btn:disabled { opacity: 0.6; cursor: progress; }
-
 .comment-toolbar .comment-like-icon,
 .comment-toolbar .comment-delete-btn svg {
   display: block; width: 18px; height: 18px; flex: none; pointer-events: none;
@@ -3142,29 +2694,13 @@ html.nav-locked { overflow: hidden; }
 }
 .comment-toolbar .comment-like-btn[data-liked="true"] { color: #e02447; border-color: #e02447; }
 .comment-toolbar .comment-like-btn[data-liked="true"] .comment-like-icon { fill: currentColor; }
-
-/* the count is plain text now, not a second pill inside the button */
 .comment-toolbar .comment-like-count {
   min-width: 0; height: auto; padding: 0; border-radius: 0; background: none;
   font-size: 0.86rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
 }
-
-/* keep author on the left and the actions on the right, even on phones */
 @media (max-width: 768px) {
   .comment-header { flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 }
-
-/* =====================================================================
-   MOBILE HARDENING + HOME BREATHING SPACE + DESKTOP NAV SAFETY
-   Kept at the end of the file so these overrides win regardless of order.
-   ===================================================================== */
-
-/* ---- Hero teaser (image adverts) on phones: real caption bar + AD chip.
-   Desktop already shows a paper caption bar under each advert picture;
-   mobile used to strip it to a bare 96px image. Now each picture keeps a
-   compact paper bar with an "AD" parallelogram label and a two-line heading,
-   so the ad block reads as a deliberate ad unit. The slides get a little
-   taller to fit picture + bar. */
 @media (max-width: 899.98px) {
   .hero{
     background-color: transparent;
@@ -3190,15 +2726,8 @@ html.nav-locked { overflow: hidden; }
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
   .teaser-slide.has-image .teaser-body { display: none; }
-
-  /* story grid: a touch more air below the cards */
   .story-grid-section { padding: 28px 20px 24px; }
 }
-
-/* ---- Desktop advert pictures carry the same "AD" chip the phone bar shows,
-   but here it sits on the divider between the picture and the caption: half
-   the chip rests on the image and half on the text, so the caption bar reads
-   as a deliberate ad unit rather than a stray line of copy. */
 @media (min-width: 900px) {
   .teaser-slide.has-image .teaser-slide-inner { position: relative; }
   .teaser-slide.has-image .teaser-slide-inner::before {
@@ -3210,22 +2739,14 @@ html.nav-locked { overflow: hidden; }
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   }
 }
-
-/* ---- Footer newsletter form: input and button sit side by side and only
-   wrap to two lines when the row cannot hold both. */
 @media (max-width: 719.98px) {
   .newsletter-form { flex-wrap: wrap; justify-content: center; }
   .newsletter-form input { flex: 1 1 170px; min-width: 0; }
   .newsletter-form button { flex: 0 0 auto; }
 }
-
-/* ---- Phones and small tablets: large, thumb-friendly tap targets across
-   the site. 44px is the comfortable minimum; the icon-only bookmark chips
-   become squares while the labelled ones stay pills but grow to 44px tall. */
 @media (max-width: 899.98px) {
   .icon-btn { width: 44px; height: 44px; }
   .search-form input { padding: 12px 14px; }
-
   .hero-selector { padding: 0 12px 10px; }
   .hero-selector-track {
     display: flex;
@@ -3255,11 +2776,9 @@ html.nav-locked { overflow: hidden; }
   .hero-bookmark { top: 12px; right: 12px; }
   .hero-bookmark .bookmark-chip { width: 34px; height: 34px; }
   .hero-bookmark .bookmark-icon { width: 15px; height: 15px; }
-
   .password-toggle { width: 44px; height: 44px; }
   .auth-submit { min-height: 46px; }
   .auth-form .field-group input { padding: 12px 2px 11px; }
-
   .tag { padding: 6px 14px; }
   .story-card-footer .bookmark-chip:not(.has-label) { width: 44px; height: 44px; }
   .story-card-footer .bookmark-chip.has-label { min-height: 44px; padding: 0 16px; }
@@ -3268,9 +2787,6 @@ html.nav-locked { overflow: hidden; }
   .comment-toolbar .comment-like-btn,
   .comment-toolbar .comment-delete-btn { height: 44px; min-width: 44px; }
   .comment-toolbar .comment-like-btn { padding: 0 14px; }
-
-  /* Phone: a true bottom sheet that goes all the way to the device edge.
-     Its content is short enough to fit, so it must never scroll inside. */
   .newsletter-popup-card {
     max-height: none;
     overflow: visible;
@@ -3287,22 +2803,14 @@ html.nav-locked { overflow: hidden; }
   .newsletter-form button { min-height: 46px; }
   .auth-gate-close { width: 44px; height: 44px; top: 8px; right: 8px; }
   .site-toast__close { width: 40px; height: 40px; }
-
   .footer-categories a { padding: 10px 10px; }
   .social-row a { width: 44px; height: 44px; }
   .footer-col .footer-contact-socials a { width: 44px; height: 44px; }
   .footer-auth-link { min-height: 44px; }
 }
-
-/* The docked desktop prompt is a card, not a sheet: it shows all of its copy
-   at once, so the phone height cap above must not leave an inner scrollbar. */
 @media (min-width: 640px) {
   .newsletter-popup-card { max-height: none; }
 }
-
-/* ---- Landscape phones: the fixed 45vh hero would be crushed, so let it
-   size to its content with a floor, clear its controls, and pull the
-   advert strip up a little. */
 @media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
   .hero { height: auto; min-height: 250px; }
   .hero-content { padding: 24px 20px 64px; }
@@ -3310,40 +2818,21 @@ html.nav-locked { overflow: hidden; }
   .hero-teaser { margin-top: 14px; }
   .teaser-slide { height: 116px; }
 }
-
-/* purposedly put at the bottom so it only clear when the base.css is fully loaded */
 .dummy-loading{display: none;}
-
-/* ============================================================
-   POST-LOAD POLISH (appended last so it wins by order):
-   - no default blue/grey "pressed link" blob on any tap target
-   - round the buttons that were still genuinely rectangular
-   - solid toast surface
-   - standalone "Popular Stories" rail on Home pages 2+
-   - slow-connection / FOUC hardening (content-visibility)
-   ============================================================ */
-
-/* --- 1. Pressing never flashes the browser's blue rectangle --- */
 *,
 *::before,
 *::after {
   -webkit-tap-highlight-color: transparent;
 }
-/* Click-focus must not draw a default blue ring either; keyboard users
-   keep the amber :focus-visible outline defined site-wide. */
 button:focus:not(:focus-visible),
 input[type="button"]:focus:not(:focus-visible),
 input[type="submit"]:focus:not(:focus-visible),
 a:focus:not(:focus-visible) {
   outline: none;
 }
-
-/* --- 2. Round the buttons that were still rectangular --- */
 .story-page-btn { border-radius: 4px; }
 .glass-btn { border-radius: 999px; }
 .glass-btn-icon { border-radius: 50%; }
-
-/* --- 3. Solid toast surface --- */
 .site-toast {
   border: 1px solid var(--line);
   border-left: 2px solid var(--toast-accent);
@@ -3375,30 +2864,14 @@ a:focus:not(:focus-visible) {
   background: var(--toast-accent);
 }
 .site-toast--error .site-toast__progress { background: var(--toast-accent-error); }
-
-/* --- 4. (teaser clones removed: the advert rail uses native scrolling) --- */
-
-/* --- 5. Standalone "Popular Stories" rail on Home pages 2+ ---------------
-   story_cards.html wraps the rail in .trending-wide outside the page-1
-   headline-feature; give it its own row and show its heading (mobile hides
-   it inside the page-1 layout where the rail is a compact sidebar). */
 .story-grid .trending-wide {
   grid-column: 1 / -1;
   margin: 6px 0 2px;
 }
 .story-grid .trending-wide .section-heading { margin-bottom: 4px; }
 .story-grid .trending-wide .section-heading h2 { display: block; font-size: 1.05rem; }
-
 .site-footer { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 #trending-section { content-visibility: auto; contain-intrinsic-size: auto 280px; }
-
-/* ============================================================
-   VIDEO THEATRE
-   Tapping a story inline video or an archive video tile opens the
-   clip in this wider overlay. The DOM is built and shown by the
-   video-theatre block in HOME/static/home/js/interactions.js, which
-   every page defers through base.html.
-   ============================================================ */
 .video-theatre {
   position: fixed;
   inset: 0;
@@ -3410,12 +2883,10 @@ a:focus:not(:focus-visible) {
   background: rgba(6, 10, 18, 0.94);
 }
 .video-theatre[hidden] { display: none; }
-
 .video-theatre-stage {
   position: relative;
   width: min(1200px, 96vw);
 }
-
 .video-theatre-el {
   display: block;
   width: 100%;
@@ -3423,11 +2894,6 @@ a:focus:not(:focus-visible) {
   background: #000;
   border-radius: 8px;
 }
-
-/*  Provider embeds in the theatre: a fixed 16:9 box, same backdrop blur /
-    feel as the inline embed but fills the stage. The inline .is-embed uses
-    the same styling in spirit, the theatre replaces its inner HTML so this
-    targets that container. */
 .video-theatre-media {
   position: relative;
   width: 100%;
@@ -3436,7 +2902,6 @@ a:focus:not(:focus-visible) {
   border-radius: 8px;
   overflow: hidden;
 }
-
 .video-theatre-embed {
   display: block;
   width: 100%;
@@ -3444,7 +2909,6 @@ a:focus:not(:focus-visible) {
   border: 0;
   background: #000;
 }
-
 .video-theatre-close {
   position: absolute;
   top: 8px;
@@ -3462,7 +2926,6 @@ a:focus:not(:focus-visible) {
   cursor: pointer;
 }
 .video-theatre-close:hover { background: rgba(0, 0, 0, 0.9); }
-
 .video-theatre-tools {
   display: flex;
   flex-wrap: wrap;
@@ -3470,7 +2933,6 @@ a:focus:not(:focus-visible) {
   justify-content: center;
   margin-top: 12px;
 }
-
 .video-theatre-speed {
   font: inherit;
   font-size: 0.85rem;
@@ -3482,35 +2944,21 @@ a:focus:not(:focus-visible) {
   color: #fff;
   cursor: pointer;
 }
-
 .video-theatre-speed:hover { background: rgba(255, 255, 255, 0.14); }
-
 .video-theatre-speed.is-active {
   background: #fff;
   border-color: #fff;
   color: #111;
 }
-
 body.video-theatre-open { overflow: hidden; }
-
 @media (max-width: 560px) {
   .video-theatre { padding: 10px; }
   .video-theatre-stage { width: 96vw; }
   .video-theatre-el { max-height: 78vh; }
   .video-theatre-speed { padding: 6px 14px; }
 }
-
-
-/* ======================================================================
-   NAV, SIMPLIFIED
-   One compact row on a desktop, one plain list in the responsive drawer.
-   Account actions and role-specific tools stay grouped in their own menus.
-   Declared last so it settles every earlier nav rule above.
-   ====================================================================== */
 .primary-nav a.is-current { color: var(--nav-fg-light); }
 .primary-nav > ul > li > a.is-current::after { transform: scaleX(1); }
-
-/* Desktop dropdowns stay compact and align logout with their other actions. */
 @media (min-width: 960px) {
   .primary-nav ul { gap: clamp(4px, 0.45vw, 8px); }
   .primary-nav .dropdown-menu { padding: 6px; min-width: 210px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
@@ -3523,9 +2971,7 @@ body.video-theatre-open { overflow: hidden; }
   }
   .primary-nav .dropdown-menu .nav-logout-btn:hover { background: rgba(246, 243, 237, 0.1); color: var(--danger); }
 }
-
 @media (max-width: 959.98px) {
-  /* rows: same height, one hairline between, no stagger or slide-in per row */
   .site-header .primary-nav > ul > li,
   .site-header.nav-open .primary-nav > ul > li,
   .site-header .primary-nav .dropdown-menu li,
@@ -3536,10 +2982,7 @@ body.video-theatre-open { overflow: hidden; }
   .site-header .primary-nav > ul > li > a,
   .site-header .primary-nav .dropdown-toggle { padding: 15px 20px; font-size: 1rem; font-weight: 600; }
   .site-header .primary-nav > ul > li > a.is-current { box-shadow: inset 2px 0 0 var(--ink-soft); }
-
-  /* sub rows sit indented under their parent */
   .site-header .primary-nav .dropdown-menu li a { padding: 12px 20px 12px 34px; font-size: 0.96rem; font-weight: 500; }
-
   .site-header .primary-nav .dropdown-menu .nav-logout-item {
     position: static; margin: 0; padding: 0; background: transparent; display: block;
   }
@@ -3551,20 +2994,12 @@ body.video-theatre-open { overflow: hidden; }
     letter-spacing: normal; font-size: 0.96rem; font-weight: 500;
   }
   .site-header .primary-nav .dropdown-menu .nav-logout-btn:hover { background: var(--paper-dim); color: var(--danger); }
-
-  /* quiet footer links: readable ink, small, two per row */
   .nav-footer-links { margin: 8px 20px 0; padding: 14px 0 24px; border-top: 1px solid var(--line); }
   .site-header .primary-nav > ul > li.nav-footer-links { border-bottom: 0; }
   .nav-footer-list { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; }
   .nav-footer-list a { padding: 8px 0; color: var(--ink); font-size: 0.88rem; font-weight: 500; opacity: 0.85; }
   .nav-footer-list a:hover { opacity: 1; color: var(--amber-deep); }
 }
-
-/* ---- Image loading shimmer -------------------------------------------------
-   While a photo is still on its way, its box shows a soft moving shimmer
-   instead of a flat dark block. The photo paints over it on arrival.
-   img_shimmer.js adds .is-loaded (stops the shimmer) or .is-failed (hides the
-   broken image so the branded stand-in underneath shows). */
 img.hero-slide-img:not(.is-loaded),
 img[loading="lazy"]:not(.is-loaded) {
   background-color: color-mix(in srgb, var(--ink) 8%, var(--paper));

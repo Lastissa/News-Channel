@@ -1,6 +1,5 @@
 (function () {
   "use strict";
-
   function watchAuthorLatest() {
     var list = document.querySelector(".author-latest-list");
     if (!list) return;
@@ -8,7 +7,6 @@
       list.classList.add("is-inview");
       return;
     }
-
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
@@ -20,12 +18,10 @@
     }, { threshold: [0, 0.2] });
     observer.observe(list);
   }
-
   function init() {
     watchAuthorLatest();
     var panel = document.querySelector("[data-read-also]");
     if (!panel) return;
-
     var list = panel.querySelector("[data-read-also-list]");
     var endpoint = panel.dataset.endpoint;
     var fallbackImage = panel.dataset.fallbackImage;
@@ -35,14 +31,11 @@
     var storyBody = document.querySelector("[data-story-body]");
     var mobileLayout = window.matchMedia("(max-width: 899.98px)");
     var railPlaceholder = rail ? document.createComment("read-also-rail") : null;
-
     if (rail && rail.parentNode && railPlaceholder) {
       rail.parentNode.insertBefore(railPlaceholder, rail);
     }
-
     function moveRailForViewport() {
       if (!rail || !storyBody || !railPlaceholder || !railPlaceholder.parentNode) return;
-
       if (mobileLayout.matches) {
         var firstParagraph = Array.prototype.find.call(storyBody.children, function (child) {
           return child.tagName === "P";
@@ -54,24 +47,20 @@
         railPlaceholder.parentNode.insertBefore(rail, railPlaceholder.nextSibling);
       }
     }
-
     moveRailForViewport();
     if (mobileLayout.addEventListener) {
       mobileLayout.addEventListener("change", moveRailForViewport);
     } else {
       mobileLayout.addListener(moveRailForViewport);
     }
-
     function makeStoryCard(story, index) {
       var card = document.createElement("li");
       card.className = "read-also-card";
       card.style.setProperty("--card-index", index);
-
       var imageLink = document.createElement("a");
       imageLink.className = "read-also-card-image";
       imageLink.href = story.url;
       imageLink.tabIndex = -1;
-
       var image = document.createElement("img");
       image.src = story.image || fallbackImage;
       image.alt = "";
@@ -82,10 +71,8 @@
       };
       imageLink.appendChild(image);
       card.appendChild(imageLink);
-
       var content = document.createElement("div");
       content.className = "read-also-card-content";
-
       var metadata = document.createElement("p");
       metadata.className = "read-also-card-meta";
       metadata.textContent = story.category || "";
@@ -97,44 +84,36 @@
         }
       }
       content.appendChild(metadata);
-
       var heading = document.createElement("h3");
       var link = document.createElement("a");
       link.href = story.url;
       link.textContent = story.heading;
       heading.appendChild(link);
       content.appendChild(heading);
-
       card.appendChild(content);
       return card;
     }
-
     function showError() {
       if (!list) return;
       list.replaceChildren();
-
       var message = document.createElement("p");
       message.className = "read-also-error";
       message.textContent = "Could not load these stories. Please try again.";
-
       var retry = document.createElement("button");
       retry.type = "button";
       retry.className = "read-also-retry";
       retry.dataset.readAlsoRetry = "";
       retry.textContent = "Try again";
-
       var item = document.createElement("li");
       item.className = "read-also-error-item";
       item.append(message, retry);
       list.appendChild(item);
       panel.setAttribute("aria-busy", "false");
     }
-
     function loadStories() {
       if (!endpoint || !list) return;
       list.innerHTML = skeletonMarkup;
       panel.setAttribute("aria-busy", "true");
-
       fetch(endpoint, {
         method: "GET",
         credentials: "same-origin",
@@ -157,7 +136,6 @@
             panel.setAttribute("aria-busy", "false");
             return;
           }
-
           list.replaceChildren();
           payload.stories.forEach(function (story, index) {
             list.appendChild(makeStoryCard(story, index));
@@ -167,7 +145,6 @@
         })
         .catch(showError);
     }
-
     if (list) {
       list.addEventListener("click", function (event) {
         if (event.target instanceof Element && event.target.closest("[data-read-also-retry]")) {
@@ -177,7 +154,6 @@
     }
     loadStories();
   }
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {

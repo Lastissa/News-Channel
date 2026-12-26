@@ -1,26 +1,16 @@
-/* PANEL page. Icon led, responsive, with scroll reveal + collapsible cards.
-   Icons are an inline SVG sprite (see panel.html) used as <svg class="ic">. */
-
 :root {
-  --panel-staff-bg: #FFF3D6;      /* Staff card background, light theme */
+  --panel-staff-bg: #FFF3D6;
   --panel-nav-h: 52px;
   --panel-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-
 html[data-theme="dark"] {
-  --panel-staff-bg: #17283F;      /* dark theme gets its own, the light one would glare */
+  --panel-staff-bg: #17283F;
 }
-
-/* ---------- Light-mode contrast ----------
-   In light mode the shared theme tokens resolve to a 12% hairline, near-white
-   fills and a light slate, so the panel washed out on white paper. Inside the
-   panel only (the site header and footer keep the originals) re-point those
-   faint tokens to solid, visible colours and give the controls a real surface. */
 html[data-theme="light"] .panel-shell {
-  --line: #D2D8E1;              /* solid rule, was rgba(14, 27, 44, 0.12) */
-  --paper-dim: #EDF1F6;         /* real hover fill, was #fefbff */
-  --paginator-bg: #E6EAF1;      /* solid chip / avatar fill, was rgba(15, 23, 42, 0.06) */
-  --slate: #45566B;             /* readable muted text, was #5B6B7C */
+  --line: #D2D8E1;
+  --paper-dim: #EDF1F6;
+  --paginator-bg: #E6EAF1;
+  --slate: #45566B;
   --input-fill: #FFFFFF;
 }
 html[data-theme="light"] .panel-card { background: var(--surface); }
@@ -40,10 +30,7 @@ html[data-theme="light"] .panel-icon-danger {
   border-color: #E7C3B9;
 }
 html[data-theme="light"] .panel-badge-danger { background: #F7E4DF; }
-
 html { scroll-behavior: smooth; }
-
-/* ---------- Icons ---------- */
 .panel-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ic {
   width: 18px; height: 18px; flex: 0 0 auto;
@@ -54,16 +41,10 @@ html { scroll-behavior: smooth; }
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-
-/* ---------- Shell + icon nav ---------- */
 .panel-shell {
   max-width: 1180px; margin: 0 auto; padding: 0 16px 56px;
 }
 .panel-aside { display: block; }
-
-/* The ANALYTICS buttons sit at the foot of the section sidebar on desktop
-   (below the icon + label links) and directly below the horizontal section
-   bar on phones -- never over it. All three chambers are stacked here. */
 .panel-analytics-group {
   display: flex; flex-direction: column; gap: 8px;
   margin: 0 0 16px;
@@ -78,9 +59,6 @@ html { scroll-behavior: smooth; }
 }
 .panel-analytics-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
 .panel-analytics-btn:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
-
-/* Mobile: a compact, horizontally scrolling icon bar pinned under the header.
-   Labels are hidden until the nav becomes the desktop sidebar. */
 .panel-nav {
   position: sticky; top: var(--header-h, 64px); z-index: 90;
   display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
@@ -89,7 +67,6 @@ html { scroll-behavior: smooth; }
   background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .panel-nav::-webkit-scrollbar { display: none; }
-
 .panel-nav-link {
   position: relative; flex: 0 0 auto;
   width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
@@ -106,9 +83,6 @@ html { scroll-behavior: smooth; }
 .panel-nav-link.is-active { color: var(--ink); }
 .panel-nav-link.is-active::after { transform: scaleX(1); }
 .panel-nav-link:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 1px; }
-
-/* Desktop: the section nav becomes a labelled, fixed sidebar and the cards
-   move into their own column on the right. */
 @media (min-width: 900px) {
   .panel-shell {
     display: grid; grid-template-columns: 236px minmax(0, 1fr);
@@ -135,21 +109,17 @@ html { scroll-behavior: smooth; }
     font-size: 0.9rem; font-weight: 600;
   }
   .panel-nav-text { display: inline; }
-  /* A vertical tick on the left replaces the mobile underline. */
   .panel-nav-link::after {
     left: 0; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto;
     transform: scaleY(0); transform-origin: top;
   }
   .panel-nav-link.is-active::after { transform: scaleY(1); }
 }
-
-/* ---------- Grid + cards ---------- */
 .panel-grid {
   display: grid; gap: 20px; align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
 }
 .panel-card-wide { grid-column: 1 / -1; }
-
 .panel-card {
   min-width: 0; background: transparent;
   border: 1px solid var(--line); border-radius: var(--radius-m);
@@ -160,21 +130,16 @@ html { scroll-behavior: smooth; }
 }
 .panel-card:focus-within { border-color: var(--brand-deep); }
 #panel-staff-gallery { background: var(--panel-staff-bg); }
-
-/* Scroll reveal. Only hidden once panel.js has run (class on .panel-shell),
-   so the page is never blank when JS fails. */
 .panel-js .panel-card { opacity: 0; transform: translateY(14px); }
 .panel-js .panel-card.is-in {
   opacity: 1; transform: none;
   transition: opacity .5s var(--panel-ease), transform .5s var(--panel-ease), border-color .25s var(--panel-ease);
 }
-
 .panel-card-header { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .panel-card-header h2 {
   margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 700;
   flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* The header is a handle: tapping the name opens the section. */
 .panel-card-header h2 { cursor: pointer; }
 .panel-card-header h2:hover { text-decoration: underline; text-underline-offset: 3px; }
 .panel-card-icon {
@@ -182,16 +147,12 @@ html { scroll-behavior: smooth; }
   background: var(--ink); color: var(--paper); border-radius: var(--radius-s);
 }
 .panel-card-header-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: 0 0 auto; }
-
-/* Parallelogram count label */
 .panel-eyebrow {
   flex: 0 0 auto; padding: 2px 14px 2px 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
   background: var(--paginator-bg); color: var(--ink);
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 .panel-eyebrow:empty { display: none; }
-
-/* Staff total, sitting next to the add-staff icon in the directory header */
 .panel-staff-count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 26px; height: 26px; padding: 0 8px;
@@ -199,19 +160,15 @@ html { scroll-behavior: smooth; }
   color: var(--ink); background: var(--paginator-bg);
   border: 1px solid var(--line); border-radius: 999px;
 }
-
-/* Collapse: animates height without measuring it (grid rows 1fr -> 0fr) */
 .panel-collapse {
   display: grid; grid-template-rows: 1fr; margin-top: 14px;
   transition: grid-template-rows .35s var(--panel-ease), margin-top .35s var(--panel-ease);
 }
-.panel-collapse-inner { min-height: 0; overflow: hidden; padding: 3px; margin: -3px; }  /* padding keeps focus rings from being clipped */
+.panel-collapse-inner { min-height: 0; overflow: hidden; padding: 3px; margin: -3px; }
 .panel-card.is-collapsed .panel-collapse { grid-template-rows: 0fr; margin-top: 0; }
 .panel-card.is-collapsed .panel-collapse-inner { visibility: hidden; transition: visibility 0s linear .35s; }
 .panel-collapse-btn .ic { transition: transform .3s var(--panel-ease); }
 .panel-card.is-collapsed .panel-collapse-btn .ic { transform: rotate(180deg); }
-
-/* ---------- Buttons ---------- */
 .panel-icon-btn {
   width: 34px; height: 34px; padding: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -224,7 +181,6 @@ html { scroll-behavior: smooth; }
 .panel-icon-btn:disabled { opacity: .5; cursor: not-allowed; }
 .panel-icon-danger { color: var(--danger); }
 .panel-icon-danger:hover:not(:disabled) { border-color: var(--danger); }
-
 .panel-primary-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-width: 44px; height: 40px; padding: 0 16px;
@@ -235,9 +191,7 @@ html { scroll-behavior: smooth; }
 .panel-primary-btn:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
 .panel-primary-btn:disabled { opacity: .5; cursor: not-allowed; }
 .panel-primary-btn[aria-busy="true"] .ic { animation: panelPulse .9s ease-in-out infinite; }
-
 .panel-empty { margin: 0; padding: 18px 12px; text-align: center; color: var(--ink); font-size: 0.86rem; border: 1px dashed var(--line); border-radius: var(--radius-s); }
-
 .archive-upload-table-wrap { max-width: 100%; overflow-x: auto; }
 .archive-upload-table { width: 100%; border-collapse: collapse; text-align: left; }
 .archive-upload-table th,
@@ -245,12 +199,9 @@ html { scroll-behavior: smooth; }
 .archive-upload-table thead th { font-size: .8rem; font-weight: 700; }
 .archive-upload-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .archive-upload-table td { font-variant-numeric: tabular-nums; }
-
-/* ---------- Staff gallery strip ---------- */
 .panel-gallery-viewport { overflow-x: auto; overflow-y: hidden; cursor: grab; scrollbar-width: thin; padding-bottom: 6px; }
 .panel-gallery-viewport.is-dragging { cursor: grabbing; scroll-behavior: auto; }
 .panel-gallery-track { display: flex; gap: 14px; width: max-content; min-width: 100%; }
-
 .panel-gallery-load-more {
   flex: 0 0 auto; align-self: center; width: 48px; height: 48px;
   display: flex; align-items: center; justify-content: center;
@@ -262,7 +213,6 @@ html { scroll-behavior: smooth; }
 .panel-gallery-load-more:disabled { opacity: .6; cursor: not-allowed; }
 .panel-gallery-load-more:disabled .ic { animation: panelPulse .9s ease-in-out infinite; }
 .panel-gallery-load-more[hidden] { display: none; }
-
 .panel-gallery-card {
   flex: 0 0 auto; width: 108px; display: flex; flex-direction: column; align-items: center; gap: 6px;
   text-align: center; text-decoration: none; color: var(--ink);
@@ -280,8 +230,6 @@ html { scroll-behavior: smooth; }
 .panel-gallery-initial { font-weight: 700; color: var(--ink); }
 .panel-gallery-name { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
 .panel-gallery-role { font-size: 0.68rem; color: var(--slate); }
-
-/* ---------- Forms ---------- */
 .panel-form { display: flex; flex-direction: column; gap: 14px; }
 .panel-field-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .panel-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -292,7 +240,6 @@ html { scroll-behavior: smooth; }
 .panel-field label small { text-transform: none; font-weight: 400; letter-spacing: 0; }
 .panel-field label .ic { width: 16px; height: 16px; }
 .panel-field label.panel-sr { position: absolute; }
-
 .panel-field input:not([type="checkbox"]):not([type="file"]),
 .panel-field textarea {
   width: 100%; border: 1px solid var(--line); border-radius: var(--radius-s);
@@ -304,16 +251,12 @@ html { scroll-behavior: smooth; }
 .panel-field input:focus, .panel-field textarea:focus {
   outline: none; border-color: var(--amber-alt-deep); box-shadow: 0 0 0 2px rgba(24, 100, 24, 0.18);
 }
-
 .panel-inline-form { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
 .panel-inline-form .panel-field { flex: 1 1 auto; }
 .panel-inline-form .panel-primary-btn { flex: 0 0 auto; }
-
 .panel-warning { color: var(--danger); font-size: 0.82rem; margin: 0 0 12px; }
 .panel-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .panel-sender-note { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--ink); min-width: 0; }
-
-/* Recipient chips */
 .panel-toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .panel-toggle-chip {
   display: inline-flex; align-items: center; justify-content: center; min-height: 34px;
@@ -324,7 +267,6 @@ html { scroll-behavior: smooth; }
 .panel-toggle-chip.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .panel-toggle-chip:disabled { opacity: .45; cursor: not-allowed; }
 .panel-toggle-add { border-style: dashed; padding: 6px 10px; }
-
 .panel-recipient-search { margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px; animation: panelIn .25s var(--panel-ease) both; }
 .panel-recipient-search[hidden] { display: none; }
 .panel-recipient-search input {
@@ -349,8 +291,6 @@ html { scroll-behavior: smooth; }
   border-radius: var(--radius-s); padding: 3px 4px 3px 10px; font-size: 0.76rem; animation: panelIn .2s var(--panel-ease) both;
 }
 .panel-recipient-pill button { display: inline-flex; border: none; background: transparent; color: var(--danger); cursor: pointer; padding: 2px; }
-
-/* ---------- Row lists ---------- */
 .panel-row-list { display: flex; flex-direction: column; }
 .panel-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -366,8 +306,6 @@ html { scroll-behavior: smooth; }
 .panel-row-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--paginator-bg); flex: 0 0 auto; overflow: hidden; }
 .panel-row-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .panel-row-avatar-initial { display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: var(--ink); text-transform: uppercase; }
-
-/* ---------- Active logins: one account per row, expandable to its sessions ---------- */
 .panel-session-row { flex-wrap: wrap; align-items: flex-start; }
 .panel-session-row .panel-row-main { flex: 1 1 auto; }
 .panel-session-email { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 600; }
@@ -383,7 +321,6 @@ html { scroll-behavior: smooth; }
 .panel-session-detail-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .panel-session-detail-row .panel-row-main { flex: 1 1 auto; }
 .panel-session-device { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 600; }
-
 .panel-pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--ink); }
 .panel-pager:empty { display: none; }
 .panel-pager button {
@@ -391,10 +328,8 @@ html { scroll-behavior: smooth; }
   border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: var(--radius-s); cursor: pointer;
 }
 .panel-pager button:disabled { opacity: .4; cursor: not-allowed; }
-
-/* ---------- Announcements + image adverts (shared layout) ---------- */
 .ta-layout { display: grid; grid-template-columns: 1fr; gap: 22px; }
-.ta-layout > * { min-width: 0; }  /* let the feed column shrink; without this a wide file input overflows and the Save button is clipped */
+.ta-layout > * { min-width: 0; }
 .ta-subhead { display: flex; align-items: center; margin: 0 0 12px; color: var(--slate); font-family: var(--font-body); }
 .ta-compose .panel-field textarea { min-height: 0; }
 .ta-add-btn { width: 100%; height: 42px; }
@@ -408,7 +343,6 @@ html { scroll-behavior: smooth; }
   clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 .ta-preview-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-
 .ta-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ta-item {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -436,14 +370,10 @@ html { scroll-behavior: smooth; }
 .ta-status-paused { background: var(--slate); }
 .ta-status-expired { background: var(--danger); }
 .ta-empty { margin: 0; padding: 22px 14px; text-align: center; color: var(--ink); font-size: 0.86rem; border: 1px dashed var(--line); border-radius: var(--radius-s); }
-
 .ta-editor { flex-direction: column; align-items: stretch; gap: 12px; border-left-color: var(--brand-deep); }
 .ta-pair { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .ta-check { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; cursor: pointer; }
 .ta-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-/* Image adverts: picture drop area with a live preview that mirrors the
-   desktop home slide (caption bar in paper / ink along the bottom). */
 .ad-drop {
   position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
   aspect-ratio: 4 / 3; cursor: pointer; color: var(--slate);
@@ -462,12 +392,10 @@ html { scroll-behavior: smooth; }
 .ad-drop-caption-heading { font-weight: 700; font-size: 0.9rem; }
 .ad-drop-caption-body { font-size: 0.78rem; color: var(--ink-soft); }
 .ad-drop-caption-heading:empty, .ad-drop-caption-body:empty { display: none; }
-
 .ad-thumb { width: 84px; height: 63px; flex: 0 0 auto; object-fit: cover; border-radius: var(--radius-s); background: var(--paginator-bg); }
 .ad-editor-file { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0; }
 .ad-editor-file .ad-thumb { width: 72px; height: 54px; }
 .ad-editor-file .panel-file-input { position: static; width: auto; height: auto; opacity: 1; font-size: 0.8rem; min-width: 0; max-width: 100%; flex: 1 1 180px; }
-
 @media (min-width: 860px) {
   .ta-layout { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 30px; }
   .ta-feed { padding-left: 30px; border-left: 1px solid var(--line); }
@@ -475,12 +403,8 @@ html { scroll-behavior: smooth; }
   .ta-pair { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
-  /* Phones: trim the page + card edges so inline editor action rows (Save /
-     Cancel) keep their button on screen, and let the feed column shrink
-     instead of pushing the Save button past the clip edge. */
   .panel-shell { padding: 0 0 48px; }
   .panel-nav { margin: 0 0 16px; padding: 6px 12px; }
-  /* Keep the lytics buttons off the screen edge. */
   .panel-analytics-group { margin: 0 5px 16px; }
   .panel-grid { gap: 14px; }
   .panel-card { padding: 12px; }
@@ -492,8 +416,6 @@ html { scroll-behavior: smooth; }
   .ta-item:not(.ta-editor) .ta-actions { margin-left: auto; }
   .ad-thumb { width: 64px; height: 48px; }
 }
-
-/* ---------- Label bubble (see panel.js) ---------- */
 .panel-tip {
   position: fixed; left: 0; top: 0; z-index: 3000; max-width: min(240px, calc(100vw - 16px));
   padding: 5px 11px; background: var(--ink); color: var(--paper);
@@ -504,19 +426,14 @@ html { scroll-behavior: smooth; }
 }
 .panel-tip[data-side="below"] { transform: translateY(-4px); }
 .panel-tip.is-on { opacity: 1; transform: none; }
-
-/* ---------- Motion ---------- */
 @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes panelPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .panel-js .panel-card { opacity: 1; transform: none; }
   .panel-card, .panel-collapse, .panel-collapse-btn .ic, .panel-nav-link::after,
   .ta-item, .panel-row, .panel-recipient-search, .panel-recipient-pill, .ad-drop-preview, .panel-tip { animation: none; transition: none; }
 }
-
-/* ---------- Image advert landing-page editor ---------- */
 .ta-landing-status {
   display: inline-flex; align-items: center; padding: 1px 7px;
   border: 1px solid currentColor; border-radius: 999px;
@@ -526,9 +443,7 @@ html { scroll-behavior: smooth; }
 .ta-landing-draft { color: #b45309; }
 .ta-landing-blocked { color: var(--danger); }
 .panel-icon-btn.is-landing-live { color: var(--success); border-color: color-mix(in srgb, var(--success) 38%, var(--line)); }
-
 body.ad-landing-open { overflow: hidden; }
-
 .ad-landing-modal {
   position: fixed; inset: 0; z-index: 5000;
   display: flex; align-items: stretch; justify-content: center;
@@ -561,7 +476,6 @@ body.ad-landing-open { overflow: hidden; }
   background: var(--paper-dim);
 }
 .ad-landing-view:hover { border-color: var(--ink); }
-
 .ad-landing-form {
   flex: 1 1 auto; min-height: 0;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
@@ -615,7 +529,6 @@ body.ad-landing-open { overflow: hidden; }
 .ad-landing-token-list li { display: flex; flex-direction: column; gap: 1px; }
 .ad-landing-token-list code { font-size: 0.74rem; color: #7c4a00; }
 .ad-landing-token-list span { color: var(--ink); opacity: .68; font-size: 0.72rem; line-height: 1.35; }
-
 .ad-landing-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); flex: 0 0 auto; font-size: 0.8rem; font-weight: 700; }
 .ad-landing-review { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 .ad-landing-review:hover:not(:disabled) { border-color: var(--ink); }
@@ -624,21 +537,16 @@ body.ad-landing-open { overflow: hidden; }
 .ad-landing-frame { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: #fff; }
 .ad-landing-preview-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--ink); opacity: .62; font-size: 0.82rem; }
 .ad-landing-preview-empty[hidden] { display: none; }
-
 .ad-landing-footer { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 20px; border-top: 1px solid var(--line); background: var(--surface); flex: 0 0 auto; }
 .ad-landing-status { color: var(--ink); opacity: .74; font-size: 0.76rem; font-weight: 600; overflow-wrap: anywhere; }
 .ad-landing-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .ad-landing-danger { display: inline-flex; align-items: center; gap: 5px; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); border-radius: var(--radius-s); background: transparent; color: var(--danger); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .ad-landing-danger:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); }
 .ad-landing-save { display: inline-flex; align-items: center; gap: 6px; }
-
 @media (max-width: 900px) {
   .ad-landing-dialog { height: calc(100dvh - 16px); border-radius: var(--radius-s); }
   .ad-landing-header { padding: 11px 13px; }
   .ad-landing-form { display: flex; flex-direction: column; overflow: hidden; }
-  /* Phone/tablet: one pane at a time. The metadata + code editor and the
-     rendered page used to stack, which left the preview far below the fold.
-     This is the same Write/Preview pattern the Add News editor uses. */
   .ad-landing-tabs {
     display: flex; flex: 0 0 auto; gap: 6px; padding: 9px 13px;
     border-bottom: 1px solid var(--line); background: var(--surface);
@@ -661,12 +569,9 @@ body.ad-landing-open { overflow: hidden; }
   .ad-landing-footer { position: relative; flex-wrap: wrap; padding: 10px 13px; }
   .ad-landing-actions { width: 100%; justify-content: flex-end; }
 }
-
 .panel-badge-staff { color: var(--ink); border: 1px solid var(--ink); background: transparent; font-weight: 700; }
 .panel-badge-user { color: inherit; border: 1px dashed var(--line); background: transparent; opacity: 0.75; }
 .panel-badge-advertiser { color: var(--brand-deep, #9a6b00); border: 1px solid var(--brand-deep, #9a6b00); background: rgba(246, 139, 30, 0.12); font-weight: 700; }
-
-/* Unknown Author card: stories left behind by deactivated accounts. */
 .panel-card-sub { margin: 0 0 12px; font-size: 0.85rem; color: var(--slate, #5B6B7C); }
 .panel-empty { margin: 0; font-size: 0.88rem; color: var(--slate, #5B6B7C); }
 .unknown-author-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -682,7 +587,6 @@ body.ad-landing-open { overflow: hidden; }
 .unknown-author-row-main a:hover { text-decoration: underline; }
 .unknown-author-row-meta,
 .unknown-author-row-from { font-size: 0.78rem; color: var(--slate, #5B6B7C); }
-
 .panel-wrap-control {
   display: flex; align-items: center; justify-content: space-between;
   gap: 20px; padding: 18px; border: 1px solid var(--line);

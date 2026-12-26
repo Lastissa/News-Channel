@@ -1,32 +1,24 @@
-// THEME SETTINGS AND OTHERS
-
 (function () {
   "use strict";
-
   var root = document.documentElement;
   var header = document.getElementById("site-header");
   var THEME_KEY = "abureport-theme";
-
-  /* Theme toggle */
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
-    /* keep the phone's address bar colour in step with the navbar colour of the theme */
     var bar = document.querySelector('meta[name="theme-color"]');
     if (bar) bar.setAttribute("content", theme === "dark" ? "#1C2E47" : "#0E1B2C");
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage unavailable, ignore */ }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {  }
     try {
       document.cookie = THEME_KEY + "=" + theme + "; path=/; max-age=31536000; SameSite=Lax";
-    } catch (e) { /* ignore */ }
+    } catch (e) {  }
   }
-
   var savedTheme = null;
-  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {  }
   if (savedTheme) {
     applyTheme(savedTheme);
   } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
     applyTheme("light");
   }
-
   var themeToggle = document.getElementById("theme-toggle");
   if (themeToggle) {
     themeToggle.addEventListener("click", function () {
@@ -34,13 +26,9 @@
       applyTheme(next);
     });
   }
-
-  /* Responsive nav drawer: slide-in panel + backdrop, scroll lock, swipe
-     right to close, closes on link tap / Escape / backdrop / desktop. */
   var navToggle = document.getElementById("nav-toggle");
   var navPanel = document.getElementById("primary-nav-mobile");
   var navBackdrop = document.querySelector("[data-nav-backdrop]");
-
   function setNav(open, restoreFocus) {
     if (!header) return;
     var wasOpen = header.classList.contains("nav-open");
@@ -56,7 +44,6 @@
       if (wasOpen && restoreFocus && navToggle) navToggle.focus({ preventScroll: true });
     }
   }
-
   if (navToggle && header) {
     navToggle.addEventListener("click", function () {
       setNav(!header.classList.contains("nav-open"), false);
@@ -66,12 +53,10 @@
   if (navPanel) {
     var closeButton = navPanel.querySelector("[data-nav-close]");
     if (closeButton) closeButton.addEventListener("click", function () { setNav(false, true); });
-
     navPanel.addEventListener("click", function (event) {
       var link = event.target.closest("a[href]");
       if (link && link.getAttribute("href") !== "#") setNav(false, false);
     });
-
     var touchX = null, touchY = null;
     navPanel.addEventListener("touchstart", function (event) {
       touchX = event.touches[0].clientX; touchY = event.touches[0].clientY;
@@ -90,8 +75,6 @@
     if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onDesktop);
     else if (desktopQuery.addListener) desktopQuery.addListener(onDesktop);
   }
-
-  /* Search toggle for compact headers; desktop keeps the input inline. */
   var searchToggle = document.getElementById("search-toggle");
   if (searchToggle && header) {
     searchToggle.addEventListener("click", function () {
@@ -103,7 +86,6 @@
       }
     });
   }
-
   function closeDropdowns() {
     var dropdowns = document.querySelectorAll(".has-dropdown");
     dropdowns.forEach(function (dropdown) {
@@ -112,8 +94,6 @@
       if (toggle) toggle.setAttribute("aria-expanded", "false");
     });
   }
-
-  /* Category dropdown */
   var dropdowns = document.querySelectorAll(".has-dropdown");
   dropdowns.forEach(function (dropdown) {
     var toggle = dropdown.querySelector(".dropdown-toggle");
@@ -127,7 +107,6 @@
         toggle.setAttribute("aria-expanded", "true");
       }
     });
-
     dropdown.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
         closeDropdowns();
@@ -135,7 +114,6 @@
       });
     });
   });
-
   document.addEventListener("click", function (event) {
     if (!event.target.closest(".has-dropdown")) {
       closeDropdowns();
@@ -147,8 +125,6 @@
       if (header) { header.classList.remove("search-open"); setNav(false, true); }
     }
   });
-
-  /* Category filtering works in the same dropdown at every breakpoint. */
   var categoryFilter = document.querySelector("[data-category-filter]");
   if (categoryFilter) {
     categoryFilter.addEventListener("input", function () {
@@ -157,20 +133,14 @@
         option.hidden = term !== "" && option.textContent.toLowerCase().indexOf(term) === -1;
       });
     });
-
     categoryFilter.addEventListener("click", function (event) {
       event.stopPropagation();
     });
   }
-
-  /* Floating social buttons: the reader lays them out as a column or as a
-     row. The choice is remembered on the device, and the buttons are moved
-     into place rather than re-flowed, so the switch is smooth. */
   var fabStacks = document.querySelectorAll("[data-fab-stack]");
   fabStacks.forEach(function (stack) {
     var toggle = stack.querySelector("[data-fab-toggle]");
     if (!toggle) return;
-
     function paint() {
       var horizontal = stack.classList.contains("is-horizontal");
       var label = horizontal
@@ -180,28 +150,24 @@
       toggle.setAttribute("aria-label", label);
       toggle.setAttribute("title", label);
     }
-
     paint();
     toggle.addEventListener("click", function () {
       stack.classList.toggle("is-horizontal");
       var horizontal = stack.classList.contains("is-horizontal");
       try {
         localStorage.setItem("abureport-fab-layout", horizontal ? "row" : "column");
-      } catch (e) { /* storage unavailable, ignore */ }
+      } catch (e) {  }
       paint();
     });
   });
-
   var logoutButtons = document.querySelectorAll("[data-logout-btn]");
   logoutButtons.forEach(function (button) {
     button.addEventListener("click", function (event) {
       event.preventDefault();
       var confirmed = window.confirm("Are you sure you want to log out?");
       if (!confirmed) return;
-
       var form = button.closest("form");
       if (!form) return;
-
       fetch(form.action, {
         method: "POST",
         headers: {
@@ -234,22 +200,15 @@
     });
   });
 })();
-
-/* Keep the visible content anchored when an HTMX fragment changes height.
-   Capture at the document so this covers async swaps across the whole site;
-   page-to-page navigation keeps its normal browser behavior. */
 (function () {
   "use strict";
-
   var swaps = new WeakMap();
-
   function currentScroll() {
     return {
       x: window.pageXOffset || 0,
       y: window.pageYOffset || 0
     };
   }
-
   function restoreScroll(position) {
     var documentElement = document.documentElement;
     var previousBehavior = documentElement.style.scrollBehavior;
@@ -257,7 +216,6 @@
     window.scrollTo(position.x, Math.max(0, position.y));
     documentElement.style.scrollBehavior = previousBehavior;
   }
-
   document.addEventListener("htmx:beforeSwap", function (event) {
     var target = event.detail && event.detail.target;
     if (!target || !target.getBoundingClientRect) return;
@@ -270,14 +228,12 @@
       id: target.id
     });
   }, true);
-
   document.addEventListener("htmx:afterSwap", function (event) {
     var target = event.detail && event.detail.target;
     if (!target) return;
     var position = swaps.get(target);
     if (!position) return;
     swaps.delete(target);
-
     var anchor = target;
     if (!anchor.isConnected && position.id) {
       anchor = document.getElementById(position.id);
@@ -289,19 +245,11 @@
     restoreScroll(position.scroll);
   }, true);
 })();
-
-/* Advert analytics charts.
-   The dashboard and the Ads desk reuse the same ApexCharts bundle and the same
-   JSON payloads, so this only draws what the server already calculated. It is
-   safe to load on every page: without a [data-advert-chart] mount it does
-   nothing. */
 (function () {
   "use strict";
-
   function reducedMotion() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
-
   function chartOptions(data, mount) {
     var height = mount.clientWidth < 420 ? 220 : 260;
     var common = {
@@ -316,7 +264,6 @@
       },
       stroke: { width: 0 },
     };
-
     if (data.kind === "pie") {
       return {
         chart: Object.assign({}, common.chart, { type: "pie" }),
@@ -332,7 +279,6 @@
         noData: { text: "No clicks yet" },
       };
     }
-
     if (mount.getAttribute("data-advert-chart-kind") === "bar") {
       return {
         chart: Object.assign({}, common.chart, { type: "bar" }),
@@ -355,7 +301,6 @@
         noData: { text: "No views yet" },
       };
     }
-
     return {
       chart: Object.assign({}, common.chart, { type: "line" }),
       series: [{ name: data.name || "Views", data: data.values || [] }],
@@ -378,7 +323,6 @@
       noData: { text: "No views yet" },
     };
   }
-
   function paintChart(mount) {
     var root = mount.closest("[data-advert-chart]");
     var script = root && root.querySelector('script[type="application/json"]');
@@ -400,18 +344,15 @@
     mount._advertChart = new window.ApexCharts(mount, chartOptions(data, mount));
     mount._advertChart.render();
   }
-
   function paintAll() {
     document.querySelectorAll("[data-advert-chart] .ads-dash-chart-canvas").forEach(function (mount) {
       paintChart(mount);
     });
   }
-
   function currentValue(panel, selector) {
     var field = panel.querySelector(selector);
     return field ? field.value : "";
   }
-
   function reload(panel, range, reference) {
     var url = panel.getAttribute("data-advert-analytics-url");
     if (!url) return;
@@ -426,7 +367,6 @@
       window.location.href = url;
     }
   }
-
   document.addEventListener("DOMContentLoaded", paintAll);
   document.addEventListener("htmx:afterSwap", paintAll);
   document.addEventListener("htmx:afterRequest", function () {
@@ -443,7 +383,6 @@
       }
     });
   });
-
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-advert-range]");
     if (!button) return;
@@ -455,7 +394,6 @@
       currentValue(panel, "[data-advert-reference]")
     );
   });
-
   document.addEventListener("change", function (event) {
     var select = event.target.closest("[data-advert-reference]");
     if (!select) return;

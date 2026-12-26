@@ -1,0 +1,72 @@
+<div class="analytics-viewer-activity">
+  <div class="analytics-viewer-activity-head">
+    <div>
+      <p class="analytics-reading-range">
+        {{ day|date:"M j, Y" }}{% if is_today %} &middot; today{% endif %}
+      </p>
+      <p class="analytics-viewer-summary">
+        {{ total }} signed-in view{{ total|pluralize }} recorded
+      </p>
+    </div>
+    <div class="analytics-viewer-date-controls">
+      <button type="button" class="analytics-apply"
+              hx-get="{{ viewer_url }}?day={{ previous_day|date:'Y-m-d' }}"
+              hx-target="#analytics-viewer-activity-body" hx-swap="innerHTML"
+              hx-indicator="#analytics-viewer-activity-skeleton"
+              aria-label="Previous day">Previous day</button>
+      <label class="analytics-select">
+        <span class="analytics-select-label">Date</span>
+        <input class="analytics-viewer-date" type="date" name="day"
+               value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+               hx-get="{{ viewer_url }}"
+               hx-target="#analytics-viewer-activity-body" hx-swap="innerHTML"
+               hx-trigger="change" hx-indicator="#analytics-viewer-activity-skeleton">
+      </label>
+      {% if not is_today %}
+      <button type="button" class="analytics-apply"
+              hx-get="{{ viewer_url }}?day={{ next_day|date:'Y-m-d' }}"
+              hx-target="#analytics-viewer-activity-body" hx-swap="innerHTML"
+              hx-indicator="#analytics-viewer-activity-skeleton"
+              aria-label="Next day">Next day</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% include "ADMIN/partials/analytics_viewer_skeleton.html" with skeleton_class="htmx-indicator" skeleton_id="analytics-viewer-activity-skeleton" %}
+
+  {% if events %}
+  <ol class="analytics-viewer-list">
+    {% for event in events %}
+    <li class="analytics-viewer-row">
+      <span class="analytics-viewer-story">
+        <a href="{% url 'blog:story_detail' event.story_slug %}">{{ event.story_heading }}</a>
+        <span class="analytics-viewer-name">{{ event.viewer_name }}</span>
+      </span>
+      <time datetime="{{ event.viewed_at|date:'c' }}">{{ event.viewed_at|date:"M j, Y, g:i:s A" }}</time>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="analytics-viewer-empty">No signed-in story views recorded for {{ day|date:"M j, Y" }}.</p>
+  {% endif %}
+
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="analytics-viewer-pagination" aria-label="Viewer activity pages">
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    <div>
+      {% if page.has_previous %}
+      <button type="button" class="analytics-apply"
+              hx-get="{{ viewer_url }}?day={{ day|date:'Y-m-d' }}&amp;page={{ page.previous_page_number }}"
+              hx-target="#analytics-viewer-activity-body" hx-swap="innerHTML"
+              hx-indicator="#analytics-viewer-activity-skeleton">Previous</button>
+      {% endif %}
+      {% if page.has_next %}
+      <button type="button" class="analytics-apply"
+              hx-get="{{ viewer_url }}?day={{ day|date:'Y-m-d' }}&amp;page={{ page.next_page_number }}"
+              hx-target="#analytics-viewer-activity-body" hx-swap="innerHTML"
+              hx-indicator="#analytics-viewer-activity-skeleton">Next</button>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+</div>

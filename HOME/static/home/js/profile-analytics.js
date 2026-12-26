@@ -1,9 +1,7 @@
 (function () {
   "use strict";
-
   var SVG_NS = "http://www.w3.org/2000/svg";
   var COLORS = ["#16794b", "#d18a1f"];
-
   function svgElement(name, attributes, text) {
     var node = document.createElementNS(SVG_NS, name);
     Object.keys(attributes || {}).forEach(function (key) {
@@ -12,7 +10,6 @@
     if (text !== undefined) node.textContent = text;
     return node;
   }
-
   function addText(svg, x, y, value, anchor) {
     svg.appendChild(svgElement("text", {
       x: x,
@@ -21,12 +18,10 @@
       class: "profile-chart-label"
     }, value));
   }
-
   function paintChart(mount) {
     var root = mount.closest("[data-profile-analytics]");
     var script = root && root.querySelector("#author-analytics-trend");
     if (!script) return;
-
     var data;
     try {
       data = JSON.parse(script.textContent);
@@ -34,14 +29,12 @@
       mount.textContent = "Chart unavailable. Use the data table below.";
       return;
     }
-
     var labels = Array.isArray(data.labels) ? data.labels : [];
     var series = Array.isArray(data.series) ? data.series : [];
     if (!labels.length || !series.length) {
       mount.textContent = "No activity recorded in this period.";
       return;
     }
-
     var width = 760;
     var height = 280;
     var left = 42;
@@ -62,7 +55,6 @@
       role: "img",
       "aria-label": "Daily or weekly story publishing and view totals"
     });
-
     for (var tick = 0; tick <= 4; tick += 1) {
       var y = top + chartHeight * tick / 4;
       var value = Math.round(axisMax * (4 - tick) / 4);
@@ -75,7 +67,6 @@
       }));
       addText(svg, left - 8, y + 4, String(value), "end");
     }
-
     var xFor = function (index) {
       return labels.length === 1
         ? left + chartWidth / 2
@@ -84,7 +75,6 @@
     var yFor = function (value) {
       return top + chartHeight - chartHeight * (Number(value) || 0) / axisMax;
     };
-
     series.forEach(function (item, seriesIndex) {
       var values = Array.isArray(item.values) ? item.values : [];
       var points = values.map(function (value, index) {
@@ -98,7 +88,6 @@
         "stroke-linejoin": "round",
         "stroke-linecap": "round"
       }));
-
       values.forEach(function (value, index) {
         var step = labels.length > 24 ? Math.ceil(labels.length / 12) : 1;
         if (index % step !== 0 && index !== labels.length - 1) return;
@@ -116,13 +105,11 @@
         svg.appendChild(point);
       });
     });
-
     var labelStep = Math.max(1, Math.ceil(labels.length / 7));
     labels.forEach(function (label, index) {
       if (index % labelStep !== 0 && index !== labels.length - 1) return;
       addText(svg, xFor(index), height - 12, label, "middle");
     });
-
     var legend = document.createElement("div");
     legend.className = "profile-analytics-chart-legend";
     series.forEach(function (item, index) {
@@ -133,16 +120,13 @@
       entry.appendChild(document.createTextNode(item.label || item.key));
       legend.appendChild(entry);
     });
-
     mount.textContent = "";
     mount.appendChild(svg);
     mount.appendChild(legend);
   }
-
   function paintAll(root) {
     (root || document).querySelectorAll("[data-author-trend-chart]").forEach(paintChart);
   }
-
   document.addEventListener("DOMContentLoaded", function () { paintAll(); });
   document.addEventListener("htmx:afterSwap", function (event) {
     paintAll(event.detail && event.detail.target);

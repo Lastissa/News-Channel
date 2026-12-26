@@ -1,7 +1,3 @@
-/* Editorial team front page (Template A). Scoped to .editorial-page so the
-   generic design class names cannot collide with base.css. The "How we report"
-   block at the bottom keeps its original .editorial-standards styling. */
-
 .editorial-page {
   --ef-ink: #0e1b2c;
   --ef-soft: #f2f5f7;
@@ -16,15 +12,11 @@
   font-family: var(--font-body), "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-
 .editorial-page *,
 .editorial-page *::before,
 .editorial-page *::after {
   box-sizing: border-box;
 }
-
-/* Intro ---------------------------------------------------------------- */
-
 .ef-intro {
   display: flex;
   flex-direction: column;
@@ -32,29 +24,23 @@
   justify-content: center;
   gap: 12px;
 }
-
 .ef-intro::before {
   width: 56px;
   height: 4px;
   background: var(--brand-deep);
   content: "";
 }
-
 .ef-intro h1 {
   color: var(--ink);
   margin: 0;
   font: 500 clamp(1.5rem, 3vw, 2rem)/1.1 Georgia, "Times New Roman", serif;
   letter-spacing: -.02em;
 }
-
 .ef-count {
   margin: 0;
   color: var(--ink);
   font-size: .9rem;
 }
-
-/* Hero ----------------------------------------------------------------- */
-
 .ef-hero {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -62,14 +48,12 @@
   background: var(--ef-soft);
   color: var(--ef-ink);
 }
-
 .ef-ph {
   display: block;
   position: relative;
   overflow: hidden;
   background: var(--ef-ink);
 }
-
 .ef-ph svg,
 .ef-ph img {
   position: absolute;
@@ -77,24 +61,20 @@
   width: 100%;
   height: 100%;
 }
-
 .ef-ph img {
   object-fit: cover;
   border: 0;
 }
-
 .ef-hero .ef-ph {
   min-height: 540px;
   max-height: 100vh;
 }
-
 .ef-tx {
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: clamp(24px, 4vw, 52px);
 }
-
 .ef-tag {
   align-self: flex-start;
   padding: 5px 20px;
@@ -104,7 +84,6 @@
   font-weight: 700;
   clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 }
-
 .ef-hero h2 {
   color: black;
   margin: 0;
@@ -115,7 +94,6 @@
   white-space: nowrap;
   max-width: 100%;
 }
-
 .ef-hero h2 a {
   color: inherit;
   text-decoration-color: transparent;
@@ -123,53 +101,44 @@
   text-underline-offset: 4px;
   transition: text-decoration-color 220ms ease;
 }
-
 .ef-hero h2 a:hover,
 .ef-hero h2 a:focus-visible {
   text-decoration-color: var(--ef-accent);
 }
-
 .ef-bio {
   max-width: 34ch;
   margin: 0;
   color: var(--ef-body);
 }
-
 .ef-fig {
   display: flex;
   gap: 36px;
   padding-top: 16px;
   border-top: 1px solid var(--ef-ink);
 }
-
 .ef-fig b {
   display: block;
   font: 500 2.3rem/1.1 Georgia, "Times New Roman", serif;
   font-variant-numeric: tabular-nums;
 }
-
 .ef-fig span {
   color: var(--ef-slate);
   font-size: .85rem;
 }
-
 .ef-latest {
   margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--ef-line);
 }
-
 .ef-latest small {
   color: var(--ef-slate);
 }
-
 .ef-latest a {
   display: block;
   color: inherit;
   text-decoration: none;
   font: 700 1.1rem/1.35 "IBM Plex Sans", system-ui, sans-serif;
 }
-
 .ef-latest a:hover,
 .ef-latest a:focus-visible {
   text-decoration: underline;
@@ -177,9 +146,6 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
-
-/* Grid ----------------------------------------------------------------- */
-
 .ef-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -188,30 +154,24 @@
   padding: 0;
   list-style: none;
 }
-
 .ef-card {
   min-width: 0;
 }
-
 .ef-card .ef-ph {
   aspect-ratio: 4/3;
 }
-
 .ef-card .ef-ph svg {
   transition: transform 900ms cubic-bezier(.2, .7, .2, 1);
 }
-
 .ef-card .ef-ph img {
   transition: transform 900ms cubic-bezier(.2, .7, .2, 1);
 }
-
 .ef-card:hover .ef-ph svg,
 .ef-card:hover .ef-ph img,
 .ef-card:focus-within .ef-ph svg,
 .ef-card:focus-within .ef-ph img {
   transform: scale(1.06);
 }
-
 .ef-card h3 {
   display: inline-block;
   max-width: 100%;
@@ -232,17 +192,14 @@
   display: inline-block;
   max-width: 100%;
 }
-
 .ef-card:hover h3,
 .ef-card:focus-within h3 {
   background-size: 100% 2px;
 }
-
 .ef-card h3 a {
   color: inherit;
   text-decoration: none;
 }
-
 .ef-card .ef-t {
   display: flex;
   flex-wrap: wrap;
@@ -251,19 +208,16 @@
   padding: 0;
   list-style: none;
 }
-
 .ef-card .ef-t li {
   color: var(--brand-deep);
   font-size: .78rem;
   font-weight: 700;
 }
-
 .ef-card .ef-t li + li::before {
   margin-right: 8px;
   color: var(--line);
   content: "/";
 }
-
 .ef-card > p {
   display: -webkit-box;
   overflow: hidden;
@@ -274,26 +228,22 @@
   -webkit-line-clamp: 4;
   line-clamp: 4;
 }
-
 .ef-contact {
   margin: 12px 0 0;
   padding-left: 1.25rem;
   list-style: disc;
   font-size: .82rem;
 }
-
 .ef-contact li {
   min-width: 0;
   margin: 8px 0;
   overflow-wrap: anywhere;
 }
-
 .ef-contact a {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
 .ef-contact-icon {
   display: inline-block;
   width: 17px;
@@ -301,12 +251,10 @@
   margin-right: 7px;
   vertical-align: -3px;
 }
-
 .ef-contact a:hover,
 .ef-contact a:focus-visible {
   text-decoration-thickness: 2px;
 }
-
 .ef-card .ef-m {
   display: flex;
   justify-content: space-between;
@@ -316,14 +264,10 @@
   color: var(--ink);
   font-size: .85rem;
 }
-
 .ef-card .ef-m b {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-
-/* Empty state ---------------------------------------------------------- */
-
 .ef-empty {
   margin-top: 36px;
   padding: 56px 24px;
@@ -331,19 +275,14 @@
   background: var(--paper-dim);
   text-align: center;
 }
-
 .ef-empty h2 {
   margin: 0 0 6px;
   font: 500 1.6rem/1.2 Georgia, "Times New Roman", serif;
 }
-
 .ef-empty p {
   margin: 0;
   color: var(--ink);
 }
-
-/* Shared eyebrow ------------------------------------------------------- */
-
 .ef-eyebrow {
   display: flex;
   align-items: center;
@@ -356,19 +295,14 @@
   line-height: 1.4;
   text-transform: uppercase;
 }
-
-/* How we report -------------------------------------------------------- */
-
 .editorial-standards {
   margin-top: clamp(74px, 10vw, 128px);
   padding-top: 26px;
   border-top: 2px solid var(--ink);
 }
-
 .editorial-standards > .ef-eyebrow {
   margin-bottom: 10px;
 }
-
 .editorial-standards h2 {
   margin: 0;
   color: var(--ink);
@@ -378,7 +312,6 @@
   letter-spacing: -.045em;
   line-height: 1;
 }
-
 .editorial-standards-lead {
   max-width: 680px;
   font-weight: 500;
@@ -388,25 +321,21 @@
   line-height: 1.65;
   white-space: pre-line;
 }
-
 .editorial-standards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
 }
-
 .editorial-standards-grid article {
   padding-top: 15px;
   border-top: 1px solid var(--line);
 }
-
 .editorial-standards-grid article > span {
   color: var(--brand-deep);
   font-size: .73rem;
   font-weight: 700;
   letter-spacing: .08em;
 }
-
 .editorial-standards-grid h3 {
   margin: 10px 0 7px;
   color: var(--brand-deep);
@@ -414,7 +343,6 @@
   font-size: 1.35rem;
   font-weight: 500;
 }
-
 .editorial-standards-grid p {
   max-width: 36ch;
   margin: 0;
@@ -422,42 +350,29 @@
   font-size: .9rem;
   line-height: 1.6;
 }
-
-/* Scroll-in (view timeline) ------------------------------------------- */
-
 @supports (animation-timeline: view()) {
   .ef-card .ef-ph {
     animation: ef-reveal linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 55%;
   }
-
   @keyframes ef-reveal {
     from { clip-path: inset(0 0 100% 0); }
     to { clip-path: inset(0); }
   }
 }
-
-/* Responsive ----------------------------------------------------------- */
-
 @media (max-width: 1000px) {
   .ef-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
   .ef-hero {
     grid-template-columns: 1fr;
   }
-
   .ef-hero .ef-ph {
     min-height: 0;
     aspect-ratio: 16/10;
   }
 }
-
-/*  Desktop masthead: the intro sits on the left and the author of the week
-    panel sits on the right. Below 1001px they stack, because the hero itself
-    is already single-column there. */
 @media (min-width: 1001px) {
   .ef-top {
     display: grid;
@@ -465,52 +380,39 @@
     gap: clamp(32px, 3.4vw, 56px);
     align-items: stretch;
   }
-
   .ef-top .ef-hero {
     margin-top: 0;
   }
-
   .ef-top .ef-hero .ef-ph {
     min-height: 480px;
   }
-
   .ef-top .ef-tx {
     gap: 16px;
     padding: clamp(20px, 2.4vw, 40px);
   }
-
   .ef-top .ef-hero h2 {
     font-size: clamp(1.9rem, 2.9vw, 3rem);
   }
-
   .ef-top .ef-fig {
     gap: 26px;
   }
 }
-
 @media (max-width: 700px) {
   .editorial-page {
     width: 100%;
     padding: 0 0 64px;
   }
-
-  /*  Match the "Meet our editorial team" strip to the hero panel directly
-      below it so the top of the page reads as one block. The rest of the page
-      keeps the normal paper background. */
   .ef-intro {
     gap: 6px;
     padding: 16px 16px 14px;
     background: var(--ef-ink);
   }
-
   .ef-intro h1 {
     color: #fff;
   }
-
   .ef-count {
     color: rgba(255, 255, 255, .75);
   }
-
   .ef-hero {
     position: relative;
     display: block;
@@ -519,23 +421,19 @@
     background: var(--ef-ink);
     color: #fff;
   }
-
   .ef-hero .ef-ph {
     position: absolute;
     inset: 0;
     aspect-ratio: auto;
   }
-
   .ef-hero .ef-ph svg {
     left: 34%;
     width: 66%;
   }
-
   .ef-hero .ef-ph img {
     left: 34%;
     width: 66%;
   }
-
   .ef-hero .ef-ph::after {
     position: absolute;
     inset: 0;
@@ -547,7 +445,6 @@
     );
     content: "";
   }
-
   .ef-hero .ef-tx {
     position: relative;
     width: 66%;
@@ -555,7 +452,6 @@
     justify-content: flex-end;
     padding: 24px 16px 28px;
   }
-
   .ef-hero h2 {
     color: white;
     font-size: 2.5rem;
@@ -564,50 +460,39 @@
     text-overflow: clip;
     max-width: 100%;
   }
-
   .ef-hero .ef-bio {
     display: none;
   }
-
   .ef-fig {
     gap: 20px;
     border-color: rgba(255, 255, 255, .4);
   }
-
   .ef-fig b {
     font-size: 1.7rem;
   }
-
   .ef-fig span {
     color: rgba(255, 255, 255, .75);
   }
-
   .ef-latest {
     border-color: rgba(255, 255, 255, .25);
   }
-
   .ef-latest small {
     color: rgba(255, 255, 255, .7);
   }
-
   .ef-latest a {
     font-size: .95rem;
   }
-
   .ef-grid {
     display: block;
     margin: 0;
     padding: 16px 12px 0;
   }
-
   .ef-cell {
     padding-bottom: 16svh;
   }
-
   .ef-cell:last-child {
     padding-bottom: 0;
   }
-
   .ef-card {
     position: sticky;
     top: calc(64px + 10px + var(--i) * 9px);
@@ -615,53 +500,43 @@
     background: var(--paper);
     border: 1px solid var(--line);
   }
-
   .ef-card > *:not(.ef-ph) {
     margin-left: 16px;
     margin-right: 16px;
   }
-
   .ef-card .ef-m {
     margin-top: 12px;
   }
-
   .ef-card .ef-ph {
     aspect-ratio: 3/2;
   }
-
   .ef-empty {
     margin: 16px 12px 0;
   }
-
   .editorial-standards {
     margin-top: 64px;
     padding-right: 16px;
     padding-left: 16px;
   }
-
   .editorial-standards-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-
   @supports (animation-timeline: view()) {
     .ef-card .ef-ph {
       animation: none;
     }
-
     .ef-card .ef-ph svg,
     .ef-card .ef-ph img {
       animation: ef-parallax linear both;
       animation-timeline: view();
     }
-
     @keyframes ef-parallax {
       from { transform: scale(1.2) translateY(-5%); }
       to { transform: scale(1) translateY(4%); }
     }
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .editorial-page *,
   .editorial-page *::before,

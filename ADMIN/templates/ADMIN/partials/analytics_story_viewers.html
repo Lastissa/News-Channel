@@ -1,0 +1,36 @@
+{% if viewer_page.total %}
+<p class="analytics-viewer-summary">
+  {{ viewer_page.total }} signed-in view{{ viewer_page.total|pluralize }} of
+  <strong>{{ viewer_page.story.heading }}</strong>
+</p>
+<ol class="analytics-viewer-list">
+  {% for event in viewer_page.events %}
+  <li class="analytics-viewer-row">
+    <span class="analytics-viewer-name">{{ event.viewer_name }}</span>
+    <time datetime="{{ event.viewed_at|date:'c' }}">{{ event.viewed_at|date:"M j, Y, g:i:s A" }}</time>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="analytics-viewer-empty">No signed-in views for this story in the selected period.</p>
+{% endif %}
+
+{% if viewer_page.page.paginator.num_pages > 1 %}
+<nav class="analytics-viewer-pagination" aria-label="Story viewer pages">
+  <span>Page {{ viewer_page.page.number }} of {{ viewer_page.page.paginator.num_pages }}</span>
+  <div>
+    {% if viewer_page.page.has_previous %}
+    <button type="button" class="analytics-apply"
+            hx-get="{{ viewer_url }}?{{ viewer_query }}&amp;page={{ viewer_page.page.previous_page_number }}"
+            hx-target="#analytics-story-viewers-body" hx-swap="innerHTML"
+            hx-indicator="#analytics-story-viewers-skeleton">Previous</button>
+    {% endif %}
+    {% if viewer_page.page.has_next %}
+    <button type="button" class="analytics-apply"
+            hx-get="{{ viewer_url }}?{{ viewer_query }}&amp;page={{ viewer_page.page.next_page_number }}"
+            hx-target="#analytics-story-viewers-body" hx-swap="innerHTML"
+            hx-indicator="#analytics-story-viewers-skeleton">Next</button>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

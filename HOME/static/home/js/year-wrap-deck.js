@@ -1,6 +1,5 @@
 (function () {
   "use strict";
-
   var soundtrack = document.querySelector("[data-wrap-audio]");
   var audioToggle = document.querySelector("[data-wrap-audio-toggle]");
   var manuallyPaused = false;
@@ -13,7 +12,6 @@
   var cssReady = !stylesheet || stylesheet.dataset.ready === "true";
   var imageReady = !heroImage || heroImage.complete;
   var audioReady = !soundtrack || soundtrack.readyState >= 2;
-
   function maybeHidePreloader(force) {
     if (
       !preloader
@@ -26,7 +24,6 @@
       preloader.hidden = true;
     }, 350);
   }
-
   if (preloader) {
     if (stylesheet && !cssReady) {
       stylesheet.addEventListener("load", function () {
@@ -42,7 +39,6 @@
         maybeHidePreloader(false);
       }, 2500);
     }
-
     if (heroImage && !imageReady) {
       heroImage.addEventListener("load", function () {
         imageReady = true;
@@ -57,7 +53,6 @@
         maybeHidePreloader(false);
       }, 1600);
     }
-
     if (soundtrack && !audioReady) {
       soundtrack.addEventListener("canplay", function () {
         audioReady = true;
@@ -72,16 +67,13 @@
         maybeHidePreloader(false);
       }, 1800);
     }
-
     window.setTimeout(function () {
       maybeHidePreloader(true);
     }, 4200);
     maybeHidePreloader(false);
   }
-
   if (soundtrack && audioToggle) {
     soundtrack.volume = 0.5;
-
     function setAudioState(isPlaying) {
       audioToggle.setAttribute("aria-pressed", String(isPlaying));
       audioToggle.setAttribute(
@@ -89,7 +81,6 @@
         isPlaying ? "Pause Wrap soundtrack" : "Play Wrap soundtrack"
       );
     }
-
     playSoundtrack = function () {
       try {
         var playback = soundtrack.play();
@@ -102,7 +93,6 @@
         setAudioState(false);
       }
     };
-
     soundtrack.addEventListener("playing", function () {
       setAudioState(true);
     });
@@ -127,13 +117,10 @@
         soundtrack.pause();
       }
     });
-
     soundtrack.load();
   }
-
   var deck = document.querySelector("[data-wrap-deck]");
   if (!deck) return;
-
   var slides = Array.prototype.slice.call(deck.querySelectorAll("[data-wrap-slide]"));
   var nextButtons = Array.prototype.slice.call(deck.querySelectorAll("[data-wrap-next]"));
   var progress = deck.querySelector("[data-wrap-progress]");
@@ -142,7 +129,6 @@
   var timerLabel = deck.querySelector("[data-wrap-duration]");
   var world = document.querySelector("[data-wrap-world]");
   if (!slides.length || !nextButtons.length || !progressFill || !timerTrack) return;
-
   var current = Math.max(0, slides.findIndex(function (slide) {
     return slide.classList.contains("is-current");
   }));
@@ -156,7 +142,6 @@
   var timerRemaining = timerDuration;
   var timerDeadline = 0;
   var slideshowPaused = false;
-
   function warmImage(index) {
     var slide = slides[index];
     if (!slide) return;
@@ -164,7 +149,6 @@
       if (image.loading === "lazy") image.loading = "eager";
     });
   }
-
   function updateControls() {
     if (progress) {
       progress.textContent = "Moment " + String(current + 1).padStart(2, "0") + " of " + String(slides.length).padStart(2, "0");
@@ -178,7 +162,6 @@
     }
     timerTrack.setAttribute("aria-valuenow", "0");
   }
-
   function updatePausePresentation() {
     if (progress) {
       progress.textContent = slideshowPaused
@@ -204,7 +187,6 @@
       slideshowPaused ? "Slideshow paused" : "Time until the next moment"
     );
   }
-
   function runTimer(duration) {
     timerRemaining = duration;
     timerDeadline = Date.now() + duration;
@@ -214,7 +196,6 @@
     window.requestAnimationFrame(function () {
       progressFill.style.width = "100%";
     });
-
     autoAdvanceTimer = window.setTimeout(function () {
       autoAdvanceTimer = null;
       timerRemaining = 0;
@@ -232,7 +213,6 @@
       show(current + 1, 1);
     }, duration);
   }
-
   function startTimer() {
     window.clearTimeout(autoAdvanceTimer);
     autoAdvanceTimer = null;
@@ -242,7 +222,6 @@
     progressFill.style.width = "0%";
     timerTrack.setAttribute("aria-valuenow", "0");
     void progressFill.offsetWidth;
-
     if (slides[current].hasAttribute("data-wrap-ending")) {
       timerRemaining = 0;
       progressFill.style.width = "100%";
@@ -250,17 +229,14 @@
       if (progress) progress.textContent = "Until next year";
       return;
     }
-
     if (slideshowPaused) {
       updatePausePresentation();
       return;
     }
     runTimer(timerDuration);
   }
-
   function toggleSlideshowPause() {
     if (slides[current].hasAttribute("data-wrap-ending")) return;
-
     if (slideshowPaused) {
       slideshowPaused = false;
       updatePausePresentation();
@@ -271,7 +247,6 @@
       }
       return;
     }
-
     slideshowPaused = true;
     timerRemaining = autoAdvanceTimer === null
       ? 0
@@ -289,11 +264,9 @@
     );
     updatePausePresentation();
   }
-
   function show(index, direction) {
     var nextIndex = Math.max(0, Math.min(index, slides.length - 1));
     if (nextIndex === current || isTransitioning) return;
-
     window.clearTimeout(autoAdvanceTimer);
     autoAdvanceTimer = null;
     var outgoing = slides[current];
@@ -301,12 +274,10 @@
     var transitionClass = direction < 0 ? "is-leaving-right" : "is-leaving-left";
     isTransitioning = true;
     window.clearTimeout(transitionTimer);
-
     outgoing.classList.remove("is-current", "is-leaving-left", "is-leaving-right");
     outgoing.classList.add(transitionClass);
     outgoing.setAttribute("aria-hidden", "true");
     outgoing.inert = true;
-
     incoming.hidden = false;
     incoming.scrollTop = 0;
     incoming.inert = false;
@@ -314,25 +285,21 @@
     incoming.dataset.transition = incoming.dataset.transition || transitionNames[nextIndex % transitionNames.length];
     void incoming.offsetWidth;
     incoming.classList.add("is-current");
-
     current = nextIndex;
     updateControls();
     warmImage(nextIndex + 1);
     startTimer();
-
     var heading = incoming.querySelector("h1, h2");
     if (heading) {
       heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
     }
-
     transitionTimer = window.setTimeout(function () {
       outgoing.classList.remove("is-leaving-left", "is-leaving-right");
       outgoing.hidden = true;
       isTransitioning = false;
     }, reduceMotion.matches ? 0 : 950);
   }
-
   nextButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       if (current === 0 && soundtrack && soundtrack.paused && !manuallyPaused) {
@@ -341,7 +308,6 @@
       show(current + 1, 1);
     });
   });
-
   document.addEventListener("click", function (event) {
     var target = event.target;
     if (!target || typeof target.closest !== "function") return;
@@ -352,27 +318,23 @@
     ) return;
     toggleSlideshowPause();
   });
-
   function formatCount(value) {
     if (window.Intl && window.Intl.NumberFormat) {
       return new window.Intl.NumberFormat().format(value);
     }
     return String(value);
   }
-
   var quizStages = {};
   deck.querySelectorAll("[data-wrap-quiz-stage]").forEach(function (scene) {
     var quizName = scene.dataset.wrapQuiz;
     if (!quizStages[quizName]) quizStages[quizName] = {};
     quizStages[quizName][scene.dataset.wrapQuizStage] = scene;
   });
-
   Object.keys(quizStages).forEach(function (quizName) {
     var stages = quizStages[quizName];
     var selectSlide = stages.select;
     var revealSlide = stages.reveal;
     if (!selectSlide || !revealSlide) return;
-
     var choices = Array.prototype.slice.call(
       selectSlide.querySelectorAll("[data-wrap-quiz-choice]")
     );
@@ -380,10 +342,8 @@
     var imageWindow = revealSlide.querySelector("[data-wrap-quiz-image-window]");
     var revealSculpture = revealSlide.querySelector("[data-wrap-quiz-reveal-sculpture]");
     var selected = null;
-
     function showQuizReveal() {
       if (!selected) return false;
-
       var answerLabel = revealSlide.dataset.answerLabel || "your top pick";
       var answerKind = revealSlide.dataset.answerKind || "pick";
       var answerCount = Number(revealSlide.dataset.answerCount);
@@ -395,11 +355,9 @@
       var feedback = revealSlide.querySelector("[data-wrap-quiz-feedback]");
       var caption = revealSlide.querySelector("[data-wrap-quiz-answer-caption]");
       var revealMark = revealSlide.querySelector("[data-wrap-quiz-reveal-mark]");
-
       if (!isFinite(answerCount) || !isFinite(selectedCount)) {
         return false;
       }
-
       if (answer) answer.textContent = answerLabel;
       if (count) {
         count.textContent = formatCount(answerCount)
@@ -426,7 +384,6 @@
             + answerLabel + " was your most-read " + answerKind + ".";
       }
       if (caption) caption.textContent = "TOP " + answerKind.toUpperCase();
-
       var answerImageUrl = revealSlide.dataset.answerImage || "";
       if (answerImage && imageWindow && answerImageUrl) {
         answerImage.src = answerImageUrl;
@@ -441,7 +398,6 @@
       }
       return true;
     }
-
     choices.forEach(function (choice) {
       choice.addEventListener("click", function () {
         choices.forEach(function (item) {
@@ -455,7 +411,6 @@
         show(slides.indexOf(revealSlide), 1);
       });
     });
-
     Array.prototype.forEach.call(
       selectSlide.querySelectorAll("[data-wrap-quiz-skip]"),
       function (button) {
@@ -465,7 +420,6 @@
       }
     );
   });
-
   deck.addEventListener("keydown", function (event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
@@ -477,7 +431,6 @@
       show(current + 1, 1);
     }
   });
-
   deck.addEventListener("touchstart", function (event) {
     if (event.changedTouches.length) {
       pointerStart = {
@@ -486,7 +439,6 @@
       };
     }
   }, { passive: true });
-
   deck.addEventListener("touchend", function (event) {
     if (!pointerStart || !event.changedTouches.length) return;
     var distanceX = event.changedTouches[0].clientX - pointerStart.x;
@@ -500,7 +452,6 @@
     }
     pointerStart = null;
   }, { passive: true });
-
   function returnToPreviousPage(event) {
     var returnUrl = "";
     try {
@@ -509,7 +460,6 @@
     } catch (error) {
       returnUrl = "";
     }
-
     if (returnUrl) {
       try {
         var savedUrl = new URL(returnUrl, window.location.href);
@@ -522,7 +472,6 @@
         returnUrl = "";
       }
     }
-
     if (window.history.length > 1 && document.referrer) {
       try {
         var referrerUrl = new URL(document.referrer);
@@ -538,18 +487,14 @@
       }
     }
   }
-
   Array.prototype.forEach.call(document.querySelectorAll("[data-wrap-close]"), function (link) {
     link.addEventListener("click", returnToPreviousPage);
   });
-
   warmImage(current + 1);
-
   if (world && !reduceMotion.matches && window.matchMedia("(pointer: fine)").matches) {
     var layers = Array.prototype.slice.call(world.querySelectorAll("[data-room-depth]"));
     var art = Array.prototype.slice.call(deck.querySelectorAll(".wrap-scene-art, .wrap-scene-copy"));
     var frame = null;
-
     world.addEventListener("pointermove", function (event) {
       var bounds = world.getBoundingClientRect();
       var x = (event.clientX - bounds.left) / bounds.width - 0.5;
@@ -569,7 +514,6 @@
       });
     });
   }
-
   slides.forEach(function (slide, index) {
     var active = index === current;
     slide.hidden = !active;

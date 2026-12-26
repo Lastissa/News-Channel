@@ -1,9 +1,7 @@
 (function () {
   "use strict";
-
   var feed = document.getElementById("portfolio-feed");
   if (!feed) return;
-
   var items = feed.querySelector("[data-feed-items]");
   var sentinel = feed.querySelector("[data-feed-sentinel]");
   var skeleton = feed.querySelector("[data-feed-skeleton]");
@@ -12,7 +10,6 @@
   var nextPage = feed.dataset.nextPage;
   var loading = false;
   var observer = null;
-
   var popularList = document.querySelector(".portfolio-popular-list");
   var popularRail = document.querySelector(".portfolio-popular-rail");
   var mobileLayout = window.matchMedia("(max-width: 899.98px)");
@@ -20,10 +17,8 @@
   if (popularRail && popularRail.parentNode && popularRailPlaceholder) {
     popularRail.parentNode.insertBefore(popularRailPlaceholder, popularRail);
   }
-
   function placePopularRail() {
     if (!popularRail || !popularRailPlaceholder || !popularRailPlaceholder.parentNode) return;
-
     if (mobileLayout.matches) {
       var firstStory = items && items.querySelector("[data-feed-story]");
       if (firstStory) firstStory.insertAdjacentElement("afterend", popularRail);
@@ -31,14 +26,12 @@
       popularRailPlaceholder.parentNode.insertBefore(popularRail, popularRailPlaceholder.nextSibling);
     }
   }
-
   placePopularRail();
   if (mobileLayout.addEventListener) {
     mobileLayout.addEventListener("change", placePopularRail);
   } else {
     mobileLayout.addListener(placePopularRail);
   }
-
   if (popularList && "IntersectionObserver" in window) {
     var popularObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -53,7 +46,6 @@
   } else if (popularList) {
     popularList.classList.add("is-inview");
   }
-
   if (!items) return;
   if (!sentinel) sentinel = document.createElement('div');
   if (!sentinel.classList.contains('portfolio-feed-sentinel')) sentinel.className = 'portfolio-feed-sentinel';
@@ -72,7 +64,6 @@
   }
   if (!endMessage) { endMessage = document.createElement('p'); endMessage.className = 'portfolio-feed-end'; endMessage.textContent = 'No more stories'; endMessage.hidden = true; }
   if (!status) { status = document.createElement('p'); status.className = 'portfolio-feed-status'; status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true'); }
-
   if (!nextPage) {
     if (skeleton) skeleton.hidden = true;
     if (endMessage) endMessage.hidden = false;
@@ -82,13 +73,11 @@
   if (items.parentNode && !items.parentNode.contains(skeleton)) items.parentNode.appendChild(skeleton);
   if (items.parentNode && !items.parentNode.contains(endMessage)) items.parentNode.appendChild(endMessage);
   if (items.parentNode && !items.parentNode.contains(status)) items.parentNode.appendChild(status);
-
   function showToast(message, tone) {
     if (typeof window.AbuToast === "function") {
       window.AbuToast(message, tone);
     }
   }
-
   function requestNextPage() {
     if (loading || !nextPage || sentinel.hidden) return;
     loading = true;
@@ -96,8 +85,6 @@
     skeleton.hidden = false;
     feed.setAttribute("aria-busy", "true");
     if (status) status.textContent = "Loading more stories.";
-    // showToast("Please wait while more stories load.", "info");
-
     fetch(feed.dataset.feedUrl + "?page=" + encodeURIComponent(nextPage), {
       credentials: "same-origin",
       headers: { "X-Requested-With": "XMLHttpRequest" },
@@ -110,7 +97,6 @@
             var payload = JSON.parse(body);
             if (payload.detail) detail = payload.detail;
           } catch (error) {
-            // Keep the user-facing message generic for non-JSON server errors.
           }
           throw new Error(detail);
         });
@@ -119,7 +105,6 @@
         items.insertAdjacentHTML("beforeend", html);
         nextPage = response.headers.get("X-Portfolio-Next-Page") || "";
         feed.dataset.nextPage = nextPage;
-
         if (nextPage) {
           sentinel.hidden = false;
           if (observer) observer.observe(sentinel);
@@ -134,7 +119,6 @@
       if (status) status.textContent = "More stories could not be loaded.";
       sentinel.hidden = false;
       if (observer) observer.unobserve(sentinel);
-
       var retryOnScroll = function () {
         if (nextPage && !sentinel.hidden && observer) observer.observe(sentinel);
       };
@@ -145,7 +129,6 @@
       feed.removeAttribute("aria-busy");
     });
   }
-
   if ("IntersectionObserver" in window) {
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

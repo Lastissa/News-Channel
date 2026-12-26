@@ -20,6 +20,13 @@
        aria-label="Views, likes and comments over time for {{ chart.story.heading }}"></div>
   {{ chart|json_script:"analytics-story-performance-data" }}
 </div>
+<section class="analytics-story-viewers" aria-labelledby="analytics-story-viewers-title">
+  <h3 id="analytics-story-viewers-title">Signed-in viewers</h3>
+  {% include "ADMIN/partials/analytics_viewer_skeleton.html" with skeleton_class="htmx-indicator" skeleton_id="analytics-story-viewers-skeleton" %}
+  <div id="analytics-story-viewers-body" aria-live="polite">
+    {% include "ADMIN/partials/analytics_story_viewers.html" %}
+  </div>
+</section>
 {% else %}
 <p class="analytics-chart-empty"
    data-guide-title="Performance chart"

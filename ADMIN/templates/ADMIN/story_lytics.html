@@ -9,7 +9,7 @@
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'control/css/panel.css' %}">
   <link rel="stylesheet" href="{% static 'control/css/analytics-tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261204-1">
+  <link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261226-1">
 {% endblock %}
 
 {% block content %}
@@ -445,6 +445,27 @@
              hx-swap="innerHTML"
              aria-live="polite" aria-busy="true">
           <p class="analytics-loading">Loading chart&hellip;</p>
+        </div>
+      </div></div>
+    </section>
+
+    <hr class="analytics-divider">
+
+    <section class="analytics-card is-collapsed" aria-labelledby="analytics-viewers-title"
+             data-guide-title="Signed-in story viewers"
+             data-guide-text="Choose a local calendar date to see each signed-in story view, including repeated opens, with the story, viewer and exact time.">
+      <header class="analytics-card-header">
+        <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+        <h2 id="analytics-viewers-title">Signed-in story viewers</h2>
+        <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Signed-in story viewers" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </header>
+      <div class="analytics-collapse"><div class="analytics-collapse-inner">
+        <div class="analytics-chart-body" id="analytics-viewer-activity-body"
+             hx-get="{% url 'control:analytics_story_viewer_activity' %}"
+             hx-trigger="load"
+             hx-swap="innerHTML"
+             aria-live="polite" aria-busy="true">
+          {% include "ADMIN/partials/analytics_viewer_skeleton.html" with skeleton_class="htmx-request" %}
         </div>
       </div></div>
     </section>

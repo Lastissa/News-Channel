@@ -2186,6 +2186,8 @@ class AnalyticsStoryPerformanceTests(TestCase):
 
         self.url = reverse("control:analytics_story_performance")
         self.search_url = reverse("control:analytics_story_search")
+        self.viewers_url = reverse("control:analytics_story_viewers")
+        self.activity_url = reverse("control:analytics_story_viewer_activity")
         self.story = self.make_story("Performance story")
 
     def make_story(self, heading, age_days=0):
@@ -2198,13 +2200,13 @@ class AnalyticsStoryPerformanceTests(TestCase):
         )
         return story
 
-    def add_view(self, story, age_days=0):
-        view = StoryView.objects.create(blog=story)
+    def add_view(self, story, age_days=0, user=None):
+        view = StoryView.objects.create(blog=story, user=user)
         StoryView.objects.filter(pk=view.pk).update(created_at=timezone.now() - timedelta(days=age_days))
 
     #   ------------------------------------------------------------ access
     def test_both_endpoints_are_admin_only(self):
-        for url in [self.url, self.search_url]:
+        for url in [self.url, self.search_url, self.viewers_url, self.activity_url]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 403)
                 self.client.force_login(self.writer)
@@ -2232,6 +2234,66 @@ class AnalyticsStoryPerformanceTests(TestCase):
         )
         totals = {s["key"]: sum(s["values"]) for s in chart["series"]}
         self.assertEqual(totals, {"views": 2, "likes": 1, "comments": 1})
+
+    def test_story_performance_shows_each_signed_in_view_with_private_identity(self):
+        StaffProfile.objects.create(
+            auth=self.writer, gender="M", full_name="Performance Writer"
+        )
+        self.add_view(self.story, user=self.member)
+        self.add_view(self.story, user=self.member)
+        self.add_view(self.story, user=self.writer)
+        self.add_view(self.story, user=self.admin)
+        self.client.force_login(self.admin)
+
+        response = self.client.get(self.url, {"story": self.story.pk})
+        body = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(body.count("p***r@example.com"), 2)
+        self.assertIn("Performance Writer", body)
+        self.assertIn("perf-admin", body)
+        self.assertNotIn("perf-member@example.com", body)
+        self.assertEqual(body.count("<time datetime="), 4)
+        #   Four views fit on one page, so no pager is drawn.
+        self.assertNotIn('aria-label="Story viewer pages"', body)
+
+    def test_daily_signed_in_viewer_feed_preserves_duplicates_and_pages_five_events(self):
+        for _ in range(6):
+            self.add_view(self.story, user=self.member)
+        self.client.force_login(self.admin)
+        today = timezone.localdate().isoformat()
+
+        first_page = self.client.get(self.activity_url, {"day": today})
+        second_page = self.client.get(
+            self.activity_url, {"day": today, "page": "2"}
+        )
+
+        self.assertEqual(first_page.status_code, 200)
+        self.assertEqual(first_page.content.decode().count('class="analytics-viewer-row"'), 5)
+        self.assertContains(first_page, "Page 1 of 2")
+        self.assertContains(first_page, "Performance story")
+        self.assertEqual(second_page.content.decode().count('class="analytics-viewer-row"'), 1)
+        self.assertContains(second_page, "Page 2 of 2")
+
+    def test_story_viewer_pager_returns_the_next_five_events(self):
+        for _ in range(7):
+            self.add_view(self.story, user=self.member)
+        self.client.force_login(self.admin)
+
+        response = self.client.get(self.viewers_url, {"story": self.story.pk, "page": "2"})
+
+        self.assertEqual(response.content.decode().count('class="analytics-viewer-row"'), 2)
+        self.assertContains(response, "Page 2 of 2")
+
+    def test_daily_viewer_feed_falls_back_to_today_on_a_bad_date(self):
+        self.add_view(self.story, user=self.member)
+        self.client.force_login(self.admin)
+
+        for day in ["2026-02-30", "0001-01-01", "not-a-date"]:
+            with self.subTest(day=day):
+                self.assertContains(
+                    self.client.get(self.activity_url, {"day": day}), "p***r@example.com"
+                )
 
     def test_only_the_chosen_series_are_drawn(self):
         self.add_view(self.story)

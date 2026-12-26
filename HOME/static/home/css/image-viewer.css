@@ -1,11 +1,8 @@
-/* Picture focus view (home/js/image-viewer.js). Dark in both themes. */
 [data-image-viewer-zone] img:not(a img, button img, aside img),
 img[data-image-viewer] { cursor: zoom-in; }
 [data-image-viewer-zone] img:focus-visible,
 img[data-image-viewer]:focus-visible { outline: 3px solid var(--brand-deep); outline-offset: 2px; }
-
 html.image-viewer-open { overflow: hidden; }
-
 .image-viewer {
   position: fixed;
   inset: 0;
@@ -21,7 +18,6 @@ html.image-viewer-open { overflow: hidden; }
   overscroll-behavior: contain;
 }
 .image-viewer::backdrop { background: transparent; }
-
 .image-viewer-stage {
   box-sizing: border-box;
   display: flex;
@@ -49,7 +45,6 @@ html.image-viewer-open { overflow: hidden; }
   max-height: 100%;
 }
 .image-viewer [hidden] { display: none; }
-
 .image-viewer-caption {
   margin: 0;
   max-width: 60ch;
@@ -59,7 +54,6 @@ html.image-viewer-open { overflow: hidden; }
   color: #fff;
   overflow-wrap: anywhere;
 }
-
 .image-viewer-close {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top, 0px));
@@ -74,7 +68,6 @@ html.image-viewer-open { overflow: hidden; }
   line-height: 1;
   cursor: pointer;
 }
-
 .image-viewer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .image-viewer-action {
   display: inline-flex;

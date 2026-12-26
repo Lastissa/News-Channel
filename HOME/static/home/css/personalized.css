@@ -1,10 +1,3 @@
-/* ======================================================================
-   PERSONALIZED FEED
-   The feed is deliberately uncached, so every block ships as a skeleton and
-   swaps itself out independently.
-   ====================================================================== */
-
-/* ---------- Shell ---------- */
 .personalized-page { padding-top: 0; }
 .personalized-intro-kicker {
   margin: 0 0 6px;
@@ -25,14 +18,7 @@
   line-height: 1.5;
 }
 .personalized-hero-row { margin-bottom: 26px; }
-
-/* The hero fills from a fetched partial. The stage wrapper must not become a
-   box of its own, or .hero-track loses its 100% height and the hero collapses
-   differently from the landing page one. */
 .personalized-hero [data-hero-stage]:not([hidden]) { display: contents; }
-
-/* Phones: the intro stays in the page for screen readers (it carries the h1)
-   but takes no space. The advert rail below the hero is left as it is. */
 .personalized-hero-intro {
   position: absolute;
   width: 1px;
@@ -43,8 +29,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* Desktop: the adverts are gone; the intro takes their 30% column. */
 @media (min-width: 900px) {
   .personalized-page .hero-teaser { display: none; }
   .personalized-hero-intro {
@@ -64,8 +48,6 @@
     border-left: 2px solid var(--brand-deep);
   }
 }
-
-/* ---------- Shared skeleton shimmer ---------- */
 @keyframes personalizedShimmer {
   from { background-position: 180% 0; }
   to { background-position: -80% 0; }
@@ -87,7 +69,6 @@
 .personalized-skeleton-line--title { width: 92%; height: 20px; }
 .personalized-skeleton-line--title-short { width: 68%; }
 .personalized-skeleton-line--meta { width: 46%; height: 10px; }
-
 .personalized-hero-skeleton {
   position: relative;
   height: 100%;
@@ -114,7 +95,6 @@
   background: linear-gradient(90deg, rgba(255,255,255,.12) 20%, rgba(255,255,255,.28) 45%, rgba(255,255,255,.12) 70%);
   background-size: 220% 100%;
 }
-
 .personalized-skeleton-row { align-items: center; }
 .personalized-skeleton-thumb {
   flex: none;
@@ -129,17 +109,11 @@
   flex-direction: column;
   gap: 9px;
 }
-
-/* ---------- Lead card + Last 5 reads (same layout as the home headline feature) ---------- */
 .personalized-feature.is-solo { grid-template-columns: minmax(0, 1fr); }
-/* base.css hides a rail heading on phones because home's Popular rail is
-   self-evident; this one is not, so keep its title. */
 .headline-feature .personalized-last-reads .section-heading h2 { display: block; }
 @media (max-width: 899.98px) {
   .trending-list .trending-item.personalized-skeleton-row { opacity: 1; transform: none; }
 }
-
-/* ---------- Feed grid ---------- */
 .personalized-feed-grid .personalized-feed-item { min-width: 0; }
 .personalized-feed-grid .personalized-feed-item .story-card { height: 100%; }
 .personalized-feed-skeleton {
@@ -157,7 +131,6 @@
 .personalized-skeleton-card { display: flex; flex-direction: column; gap: 10px; }
 .personalized-skeleton-card-media { width: 100%; aspect-ratio: 16 / 10; }
 .personalized-skeleton-card-body { display: flex; flex-direction: column; gap: 9px; }
-
 .personalized-general-separator {
   grid-column: 1 / -1;
   display: flex;
@@ -178,7 +151,6 @@
   background: var(--line);
 }
 .personalized-general-separator span { max-width: 520px; }
-
 .personalized-feed-sentinel { height: 1px; }
 .personalized-feed-end {
   margin: 22px 0 4px;
@@ -199,8 +171,6 @@
   line-height: 1.5;
 }
 .personalized-not-enough p { margin: 0; }
-
-/* ---------- Most-read authors ---------- */
 .personalized-authors-slot { grid-column: 1 / -1; }
 .personalized-authors {
   margin: 12px 0 8px;
@@ -279,8 +249,6 @@
   border-color: var(--line);
 }
 .personalized-follow-btn.is-pending { opacity: .6; cursor: wait; }
-
-/* ---------- Signed-out landing card ---------- */
 .personalized-guest {
   max-width: 720px;
   margin: 0 auto;
@@ -310,19 +278,12 @@
   font-weight: 700;
 }
 .personalized-guest-cta:hover { opacity: .9; color: var(--nav-fg); }
-
 @media (prefers-reduced-motion: reduce) {
   .personalized-skeleton-line,
   .personalized-skeleton-thumb,
   .personalized-hero-skeleton-media,
   .personalized-skeleton-card-media { animation: none; }
 }
-
-/* ---------- Mobile: header bar reaches the right edge ----------
-   Something on a phone can be a few pixels wider than the screen, which makes
-   the browser lay the page out wider than the visible area and leaves the
-   sticky header (logo, name, search, theme, menu) short on the right. Clip the
-   sideways overflow on the page and pin the header to the full width. */
 html, body { max-width: 100%; overflow-x: clip; }
 .site-header { width: 100%; max-width: 100%; box-sizing: border-box; }
 .site-header .header-bar { width: 100%; box-sizing: border-box; }

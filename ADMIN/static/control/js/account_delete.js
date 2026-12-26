@@ -1,9 +1,6 @@
-/* Deactivation controls: open the confirmation dialog and, where the dialog
-   carries steps, walk through them. Plain buttons and <dialog>. */
 (function () {
   if (window.__acctDeleteBound) return;
   window.__acctDeleteBound = true;
-
   function resetSteps(box) {
     var steps = box.querySelectorAll("[data-step]");
     steps.forEach(function (step, index) { step.hidden = index !== 0; });
@@ -12,10 +9,6 @@
     if (next) next.hidden = false;
     if (submit) submit.hidden = true;
   }
-
-  /* Deactivated-accounts notice: tap the bar to open it in place, Dismiss/X
-     closes it back to the bar. Delegated, so it survives HTMX swaps of the
-     profile page. */
   function setNotice(box, open) {
     var bar = box.querySelector("[data-acct-notice-toggle]");
     var body = box.querySelector(".acct-notice-body");
@@ -24,7 +17,6 @@
     bar.setAttribute("aria-expanded", open ? "true" : "false");
     if (!open) bar.focus({ preventScroll: true });
   }
-
   document.addEventListener("click", function (event) {
     var toggle = event.target.closest("[data-acct-notice-toggle]");
     if (toggle) {
