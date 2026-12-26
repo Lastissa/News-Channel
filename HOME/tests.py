@@ -2485,15 +2485,13 @@ class PersonalizedFeedTests(QuietTestCase):
             f'data-auth-redirect="{reverse("home:personalized")}"',
         )
 
-    def test_home_popup_is_disabled_by_default_but_story_popup_is_unchanged(self):
+    def test_home_has_no_personalized_prompt(self):
         home = self.client.get(reverse("home:home"))
 
         self.assertNotContains(home, "data-continue-popup")
-        self.assertContains(home, "data-personalized-prompt")
-        self.assertContains(home, "No")
-        self.assertContains(home, "Sure, let's see")
-        self.assertContains(home, "Get exactly your taste on what you like reading.")
+        self.assertNotContains(home, "data-personalized-prompt")
 
+    def test_story_popup_is_unchanged(self):
         self.client.force_login(self.reader)
         story = self.client.get(reverse("blog:story_detail", args=[self.reads[0].slug]))
         self.assertContains(story, "data-continue-popup")

@@ -1,34 +1,6 @@
 (function () {
   "use strict";
 
-  /* Landing-page prompt: small, non-blocking, shown every visit. "No"
-     only closes it for this page load; there is deliberately no storage. */
-  function initPrompt() {
-    var prompt = document.querySelector("[data-personalized-prompt]");
-    if (!prompt) return;
-    var timer = window.setTimeout(function () {
-      prompt.hidden = false;
-      window.requestAnimationFrame(function () {
-        prompt.classList.add("is-visible");
-      });
-    }, 6000);
-
-    function hidePrompt() {
-      window.clearTimeout(timer);
-      prompt.classList.remove("is-visible");
-      window.setTimeout(function () { prompt.hidden = true; }, 220);
-    }
-
-    prompt.addEventListener("click", function (event) {
-      if (event.target.closest("[data-personalized-dismiss]")) {
-        event.preventDefault();
-        hidePrompt();
-        return;
-      }
-      if (event.target.closest("[data-personalized-open]")) hidePrompt();
-    });
-  }
-
   function showToast(message, tone) {
     if (!message || typeof window.bottomtoast !== "function") return;
     window.bottomtoast(message, tone || "success");
@@ -411,7 +383,6 @@
   });
 
   function init() {
-    initPrompt();
     initAutoGate();
     initPage();
   }

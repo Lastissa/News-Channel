@@ -1,95 +1,8 @@
 /* ======================================================================
-   PERSONALIZED FEED + LANDING PROMPT
+   PERSONALIZED FEED
    The feed is deliberately uncached, so every block ships as a skeleton and
-   swaps itself out independently. The prompt is intentionally small and
-   non-blocking: no backdrop, no modal takeover, no forced scroll lock.
+   swaps itself out independently.
    ====================================================================== */
-
-/* ---------- Landing-page prompt ---------- */
-.personalized-prompt {
-  position: fixed;
-  top: var(--header-h, 64px);
-  right: 0;
-  margin: 0;
-  padding: 0;
-  z-index: 270;
-  width: min(360px, 100%);
-  box-sizing: border-box;
-  opacity: 0;
-  transform: translateX(24px);
-  pointer-events: none;
-  transition: opacity .22s ease, transform .22s ease;
-}
-.personalized-prompt[hidden] { display: none; }
-.personalized-prompt.is-visible {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-.personalized-prompt-card {
-  margin: 0;
-  box-sizing: border-box;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--amber);
-  box-shadow: var(--shadow-raised);
-  padding: 15px 16px 16px;
-}
-.personalized-prompt-kicker {
-  margin: 0 0 5px;
-  color: var(--amber-deep);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.personalized-prompt-title {
-  margin: 0 0 7px;
-  font-size: 1.05rem;
-  line-height: 1.28;
-}
-.personalized-prompt-copy {
-  margin: 0 0 13px;
-  color: var(--ink);
-  font-size: .88rem;
-  line-height: 1.45;
-}
-.personalized-prompt-actions {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.personalized-prompt-dismiss,
-.personalized-prompt-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.personalized-prompt-dismiss {
-  background: var(--paper-dim);
-  color: var(--ink);
-}
-.personalized-prompt-cta {
-  background: var(--nav-bg);
-  border-color: var(--nav-bg);
-  color: var(--nav-fg);
-}
-.personalized-prompt-dismiss:hover { background: var(--paper); }
-.personalized-prompt-cta:hover { opacity: .9; color: var(--nav-fg); }
-
-@media (max-width: 899.98px) {
-  .personalized-prompt { width: 100vw; }
-  .personalized-prompt-card { width: 100%; padding: 13px 14px 14px; }
-}
 
 /* ---------- Shell ---------- */
 .personalized-page { padding-top: 0; }
@@ -403,7 +316,6 @@
   .personalized-skeleton-thumb,
   .personalized-hero-skeleton-media,
   .personalized-skeleton-card-media { animation: none; }
-  .personalized-prompt { transition: none; }
 }
 
 /* ---------- Mobile: header bar reaches the right edge ----------
