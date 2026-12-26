@@ -119,6 +119,15 @@ class HomeHeadingSemanticsTests(QuietTestCase):
         super().setUp()
         self.author = make_staff()
 
+    def test_editorial_team_is_a_standalone_primary_nav_item(self):
+        response = self.client.get(reverse("home:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'<li class="editorial-team-tag"><a href="{reverse("editorial_team")}">Editorial team</a></li>',
+        )
+
     def test_home_carousel_has_one_h1_for_its_lead_story(self):
         make_story(self.author, heading="Lead story headline")
         make_story(self.author, heading="Second featured headline")
@@ -949,25 +958,8 @@ class PromotePageViewTests(QuietTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Advertiser")
         self.assertContains(response, reverse("home:advertise_dashboard"))
-
-    @override_settings(
-        STORAGES={
-            "staticfiles": {
-                "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-            },
-        }
-    )
-    def test_advertiser_can_still_open_the_regular_profile(self):
-        advertiser = Auth.objects.create_user(
-            email="advertiser@example.com", is_advertiser=True
-        )
-        self.client.force_login(advertiser)
-
-        response = self.client.get(reverse("home:profile"), {"view": "profile"})
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, reverse("home:advertise_dashboard"))
-        self.assertContains(response, "Advertiser")
+        profile_url = reverse("home:profile")
+        self.assertContains(response, f'href="{profile_url}">Reader profile</a>')
 
     def test_dashboard_shows_only_this_advertisers_enquiries(self):
         advertiser = Auth.objects.create_user(
@@ -3045,6 +3037,17 @@ class AdvertiserReferenceDashboardTests(QuietTestCase):
             reverse("home:advertise_dashboard"),
             fetch_redirect_response=False,
         )
+
+    def test_dashboard_profile_link_uses_the_profile_route(self):
+        owner = Auth.objects.create_user(email="profile-link-owner@example.com")
+        self._reference(owner)
+        self.client.force_login(owner)
+
+        dashboard = self.client.get(reverse("home:advertise_dashboard"))
+
+        self.assertEqual(dashboard.status_code, 200)
+        profile_url = reverse("home:profile")
+        self.assertContains(dashboard, f'href="{profile_url}">Profile</a>')
 
     def test_dashboard_only_counts_the_signed_in_owners_references(self):
         owner = Auth.objects.create_user(email="owner@example.com")

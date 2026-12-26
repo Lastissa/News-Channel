@@ -2777,7 +2777,7 @@ class AdvertiserDashboardView(View):
                 "latest_lead": latest_lead,
                 "lead_count": lead_count,
                 "leads": list(leads[:6]),
-                "profile_url": f"{reverse('home:profile')}?view=profile",
+                "profile_url": reverse("home:profile"),
                 "promote_url": reverse("home:promote"),
                 "references": reference_rows,
                 "reference_count": len(reference_rows),
@@ -4055,7 +4055,7 @@ class AuthorStudioView(View):
                 "slot", "heading", "category", "updated_at"
             )[:3],
             "published_stories_url": (
-                f"{reverse('home:profile')}?view=profile#publish-stories"
+                f"{reverse('home:profile')}#publish-stories"
             ),
             "analytics_url": reverse("home:studio_analytics"),
             "analytics_page_url": (

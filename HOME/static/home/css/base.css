@@ -325,7 +325,6 @@ button { font-family: inherit; cursor: pointer; }
     menu items. On a desktop the page footer already carries them, so this
     block is hidden there. */
 .nav-footer-links { display: none; }
-.nav-panel-mobile { display: none; }
 /* Scoped above .primary-nav ul (0,1,1) so the menu stacks vertically instead
    of inheriting the navbar's display:flex row layout. */
 .primary-nav .dropdown-menu {
@@ -361,7 +360,7 @@ button { font-family: inherit; cursor: pointer; }
   width: 38px; height: 38px; border-radius: var(--radius-s); border: none; background: transparent;
   color: var(--paper-dim); display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;
 }
-.icon-btn:hover { background: rgba(246, 243, 237, 0.1); color: var(--ink); }
+
 .icon-btn svg { width: 19px; height: 19px; color:  var(--nav-fg);}
 .icon-moon { display: none; }
 html[data-theme="dark"] .icon-sun { display: none; }
@@ -378,28 +377,29 @@ html[data-theme="dark"] .icon-moon { display: block; }
 
 .nav-toggle { display: inline-flex; }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   /* min-width:0 lets the flex children shrink instead of pushing the search
      bar and theme toggle past the right edge of the header bar. */
   .header-bar { gap: clamp(10px, 1.6vw, 18px); }
   .primary-nav { display: flex; min-width: 0; flex: 1 1 auto; }
   .primary-nav ul { gap: clamp(12px, 2vw, 28px); flex-wrap: nowrap; white-space: nowrap; min-width: 0; align-items: center; }
+  .primary-nav > ul { flex: 1 1 0; }
   .primary-nav > ul > li > a,
   .primary-nav .dropdown-toggle { font-size: clamp(0.88rem, 0.9vw + 0.25rem, 0.98rem); padding: 9px 4px; }
   .nav-logout-form { width: auto; }
   .nav-logout-btn { width: auto; padding: 8px 14px; }
   .nav-toggle { display: none; }
   .header-actions { flex-shrink: 0; gap: 8px; }
-  .search-form { position: static; padding: 0; background: none; border: none; display: block; width: clamp(150px, 16vw, 240px); min-width: 120px; flex-shrink: 0; }
-  .site-header.search-open .search-form,
-  .search-form { display: block; }
-  .search-form input { background: #88888833; border: 1px solid var(--nav-fg-light); padding: 8px 12px; font-size: 0.9rem; width: 100%; box-sizing: border-box; }
+  .search-form {
+    position: static; width: clamp(120px, 13vw, 180px); min-width: 110px; flex-shrink: 1;
+    padding: 0; background: none; border: 0; display: block;
+  }
+  .search-form input { background: #88888833; border: 1px solid var(--nav-fg-light); padding: 8px 12px; font-size: 0.9rem; width: 100%; max-width: none; box-sizing: border-box; }
   #search-toggle { display: none; }
 }
 
-/* Narrow desktops (900px to 1099px): keep the full masthead visible but
-   scale it down so it fits beside the link row and search bar. */
-@media (min-width: 900px) and (max-width: 1099.98px) {
+/* Keep the masthead compact just above the drawer breakpoint. */
+@media (min-width: 960px) and (max-width: 1099.98px) {
   .brand-word.mh { font-size: clamp(1rem, 1.5vw, 1.35rem); padding: .12em .3em .1em; }
   .brand-word.mh::after { letter-spacing: .35em; padding-left: .35em; }
   .header-bar { padding: 6px 14px; }
@@ -414,26 +414,13 @@ html[data-theme="dark"] .icon-moon { display: block; }
   .header-bar { padding-inline: 12px; }
 }
 
-@media (max-width: 899.98px) {
+@media (max-width: 959.98px) {
   .brand-word.mh { font-size: 1.05rem; padding: .12em .3em .1em; }
   .brand-word.mh::after { letter-spacing: .3em; padding-left: .3em; }
   .primary-nav {
     position: fixed; inset: var(--header-h) 0 0 0; background: var(--paper);
     padding: 20px; overflow-y: auto; transform: translateX(100%); transition: transform 0.24s ease;
   }
-  .nav-logout-btn {
-    font-family: var(--font-body);
-    background-color: var(--danger);
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 5px;
-    max-width: 30ch;
-    border: none;
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: var(--paper);
-  }
-
   .site-header.nav-open .primary-nav { display: block; transform: translateX(0); }
   .primary-nav ul { flex-direction: column; align-items: stretch; gap: 4px; }
 
@@ -450,11 +437,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
   }
   .has-dropdown.is-open .dropdown-menu { display: block; }
   .dropdown-menu li a { color: var(--ink); }
-
-  /*  On a phone the Panel is a row of its own; the copy inside the Profile
-      dropdown is the desktop's. */
-  .nav-panel-mobile { display: block; }
-  .nav-panel-desktop { display: none; }
 
   /*  The nav's footer block. */
   .nav-footer-links {
@@ -2598,7 +2580,9 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
 
 @media (max-width: 899.98px) {
   .trending-section .section-heading h2 { display: none; }
+}
 
+@media (max-width: 959.98px) {
   .primary-nav {
     display: flex;
     flex-direction: column;
@@ -2622,16 +2606,6 @@ a.story-kicker:hover, a.story-kicker:focus-visible { opacity: 0.82; color: var(-
   .primary-nav > ul {
     min-height: 100%;
   }
-
-  .nav-logout-item {
-    margin-top: auto;
-    position: sticky;
-    bottom: 0;
-    padding-top: 16px;
-    background: var(--paper);
-  }
-
- 
 
   .category-filter {
     padding: 8px 0;
@@ -2973,7 +2947,7 @@ ins.adsbygoogle,
 
 /* =====================================================================
    MOBILE NAVIGATION DRAWER -- keep at the END of this file so it wins over
-   the older mobile nav rules above. Desktop (>=900px) is untouched.
+   the older mobile nav rules above. Desktop (>=960px) is untouched.
    Plain text rows split by thin rules; the header bar stays visible and
    usable above it.
    ===================================================================== */
@@ -2984,7 +2958,7 @@ ins.adsbygoogle,
    screen whenever the drawer opens below the top of the page. */
 html.nav-locked { overflow: hidden; }
 
-@media (max-width: 899.98px) {
+@media (max-width: 959.98px) {
   /* dim only what is BELOW the header bar, so the bar keeps working */
   .nav-backdrop {
     display: block; position: fixed; inset: var(--header-h) 0 0 0; z-index: 1;
@@ -3098,19 +3072,6 @@ html.nav-locked { overflow: hidden; }
   .site-header .primary-nav .nav-auth { display: block; }
   .site-header .primary-nav .nav-auth > a:not(:last-child) { border-bottom: 1px solid rgba(128, 128, 128, 0.45); }
 
-  /* logout: sits right after the links (NOT pinned), centred, no fill, red text with a red underline */
-  .site-header .nav-logout-item {
-    position: static; margin: 0; padding: 30px 20px 36px; background: transparent;
-    display: flex; justify-content: center; border-bottom: 0;
-  }
-  .site-header .nav-logout-form { width: auto; justify-content: center; }
-  .site-header .nav-logout-btn {
-    width: auto; max-width: none; padding: 6px 4px; border-radius: 0; background: none;
-    border: none; border-bottom: 2px solid var(--danger);
-    color: var(--danger); text-align: center; text-transform: uppercase;
-    letter-spacing: 0.14em; font-size: 1rem; font-weight: 800;
-  }
-  .site-header .nav-logout-btn:hover { background: none; color: var(--danger); border-bottom-color: var(--danger); }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-backdrop, .site-header .primary-nav,
@@ -3197,19 +3158,6 @@ html.nav-locked { overflow: hidden; }
    MOBILE HARDENING + HOME BREATHING SPACE + DESKTOP NAV SAFETY
    Kept at the end of the file so these overrides win regardless of order.
    ===================================================================== */
-
-/* ---- Desktop: keep the nav link row from ever painting over the search.
-   At 900-1100px the full row is too wide for the header bar, so spacing
-   tightens there (gap + row padding) and the decorative "Soon" chip on the
-   disabled Services link steps aside. The row itself stays intact -- every
-   link, including Logout, remains visible and clickable, and dropdown menus
-   are never clipped because no overflow container is created. */
-@media (min-width: 900px) and (max-width: 1099.98px) {
-  .primary-nav ul { gap: 8px; }
-  .primary-nav > ul > li > a,
-  .primary-nav .dropdown-toggle { padding: 6px 2px; }
-  .primary-nav a.soon .soon-tag { display: none; }
-}
 
 /* ---- Hero teaser (image adverts) on phones: real caption bar + AD chip.
    Desktop already shows a paper caption bar under each advert picture;
@@ -3555,35 +3503,28 @@ body.video-theatre-open { overflow: hidden; }
 
 /* ======================================================================
    NAV, SIMPLIFIED
-   One quiet row on a desktop, one plain list in the phone drawer.
-   Order for staff: ... Profile, Panel, + News, Logout.
+   One compact row on a desktop, one plain list in the responsive drawer.
+   Account actions and role-specific tools stay grouped in their own menus.
    Declared last so it settles every earlier nav rule above.
    ====================================================================== */
 .primary-nav a.is-current { color: var(--nav-fg-light); }
 .primary-nav > ul > li > a.is-current::after { transform: scaleX(1); }
 
-/* + News is the one call to action: a solid amber button, never a pill */
-.primary-nav > ul > li.nav-news-link > a {
-  background: var(--amber); color: #1a1205; font-weight: 700;
-  padding: 7px 14px; border-radius: var(--radius-s);
-}
-.primary-nav > ul > li.nav-news-link > a::after { display: none; }
-.primary-nav > ul > li.nav-news-link > a:hover { background: var(--amber-deep); color: #ff0000; }
-
-/* desktop: logout is a plain text link at the end of the row, not a bordered box */
-@media (min-width: 900px) {
-  .primary-nav ul { gap: clamp(10px, 1.6vw, 26px); }
+/* Desktop dropdowns stay compact and align logout with their other actions. */
+@media (min-width: 960px) {
+  .primary-nav ul { gap: clamp(4px, 0.45vw, 8px); }
   .primary-nav .dropdown-menu { padding: 6px; min-width: 210px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
   .dropdown-menu li a { padding: 9px 12px; }
-  .nav-logout-item { margin-left: auto; }
-  .nav-logout-btn {
-    border: 0; background: none; padding: 8px 2px; font-weight: 600; font-size: 0.92rem;
-    color: var(--nav-fg); text-align: left;
+  .primary-nav .dropdown-menu .nav-logout-item { margin: 0; }
+  .primary-nav .dropdown-menu .nav-logout-form { width: 100%; }
+  .primary-nav .dropdown-menu .nav-logout-btn {
+    display: block; width: 100%; border: 0; background: none; padding: 9px 12px;
+    font-weight: 500; font-size: 0.92rem; color: var(--nav-fg); text-align: left;
   }
-  .nav-logout-btn:hover { background: none; color: var(--danger); }
+  .primary-nav .dropdown-menu .nav-logout-btn:hover { background: rgba(246, 243, 237, 0.1); color: var(--danger); }
 }
 
-@media (max-width: 899.98px) {
+@media (max-width: 959.98px) {
   /* rows: same height, one hairline between, no stagger or slide-in per row */
   .site-header .primary-nav > ul > li,
   .site-header.nav-open .primary-nav > ul > li,
@@ -3599,12 +3540,17 @@ body.video-theatre-open { overflow: hidden; }
   /* sub rows sit indented under their parent */
   .site-header .primary-nav .dropdown-menu li a { padding: 12px 20px 12px 34px; font-size: 0.96rem; font-weight: 500; }
 
-  /* + News: a full width button row inside the list */
-  .site-header .primary-nav > ul > li.nav-news-link { border-bottom: 0; padding: 14px 20px 6px; }
-  .site-header .primary-nav > ul > li.nav-news-link > a {
-    display: block; width: 100%; padding: 13px 16px; text-align: center; border-radius: var(--radius-s);
-    background: var(--amber); color: #1a1205; font-weight: 700;
+  .site-header .primary-nav .dropdown-menu .nav-logout-item {
+    position: static; margin: 0; padding: 0; background: transparent; display: block;
   }
+  .site-header .primary-nav .dropdown-menu .nav-logout-form { width: 100%; justify-content: flex-start; }
+  .site-header .primary-nav .dropdown-menu .nav-logout-btn {
+    display: block; width: 100%; max-width: none; padding: 12px 20px 12px 34px;
+    border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3); border-radius: 0;
+    background: transparent; color: var(--ink); text-align: left; text-transform: none;
+    letter-spacing: normal; font-size: 0.96rem; font-weight: 500;
+  }
+  .site-header .primary-nav .dropdown-menu .nav-logout-btn:hover { background: var(--paper-dim); color: var(--danger); }
 
   /* quiet footer links: readable ink, small, two per row */
   .nav-footer-links { margin: 8px 20px 0; padding: 14px 0 24px; border-top: 1px solid var(--line); }

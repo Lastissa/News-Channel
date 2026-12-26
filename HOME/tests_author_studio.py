@@ -66,6 +66,10 @@ class AuthorStudioTests(TestCase):
         self.assertNotContains(response, "Another author's story")
         self.assertNotContains(response, "Another author's private draft")
         self.assertContains(response, reverse("home:author_studio"))
+        self.assertContains(
+            response,
+            f'href="{reverse("home:profile")}#publish-stories">Manage stories</a>',
+        )
 
     def test_empty_dashboard_keeps_story_management_and_draft_guidance(self):
         author = Auth.objects.create_staff(email="studio-empty@example.com")

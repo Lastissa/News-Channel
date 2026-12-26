@@ -21,14 +21,14 @@
         {% comment %} <li><a href="{{ home_url }}"{% if request.path == home_url %} class="is-current" aria-current="page"{% endif %}>Home</a></li> {% endcomment %}
         <li><a href="{{ site_domain }}"{% if request.path == home_url %} class="is-current" aria-current="page"{% endif %}>Home</a></li>
         <li><a href="{{ personalized_url }}"{% if request.path == personalized_url %} class="is-current" aria-current="page"{% endif %}{% if not request.user.is_authenticated %} data-auth-gate="personalized" data-auth-redirect="{{ personalized_url }}"{% endif %}>Personalized</a></li>
-        <li><a href="{{ archive_url }}"{% if request.path == archive_url %} class="is-current" aria-current="page"{% endif %}>Archive</a></li>
         <li class="editorial-team-tag"><a href="{% url 'editorial_team' %}"{% if request.resolver_match.url_name == "editorial_team" %} class="is-current" aria-current="page"{% endif %}>Editorial team</a></li>
         <li><a href="{{ services_url }}"{% if request.path == services_url %} class="is-current" aria-current="page"{% endif %}>Services</a></li>
         <li class="has-dropdown">
-          <button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">News category
+          <button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">Explore
             <svg viewBox="0 0 16 16" class="chev" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <ul class="dropdown-menu category-menu">
+            <li><a href="{{ archive_url }}"{% if request.path == archive_url %} class="is-current" aria-current="page"{% endif %}>Archive</a></li>
             <li class="category-filter">
               {% comment %} <label class="visually-hidden" for="category-filter">Filter news categories</label> {% endcomment %}
               <input id="category-filter" type="search" placeholder="Filter categories" autocomplete="off" data-category-filter>
@@ -40,37 +40,41 @@
         </li>
         {% if request.user.is_authenticated %}
         <li class="has-dropdown">
-          <button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">Profile
+          <button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">Account
             <svg viewBox="0 0 16 16" class="chev" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <ul class="dropdown-menu">
             {% if request.user.is_advertiser %}
             <li><a href="{% url 'home:advertise_dashboard' %}">Advertiser dashboard</a></li>
-            <li><a href="{% url 'home:profile' %}?view=profile">Reader profile</a></li>
+            <li><a href="{% url 'home:profile' %}">Reader profile</a></li>
             {% else %}
             <li><a href="{% url 'home:profile' %}">Profile home</a></li>
             {% endif %}
-            {% if request.user.is_ads_staff or request.user.is_admin %}<li><a href="{% url 'control:advert_references' %}">Ads desk</a></li>{% endif %}
-            {% if request.user.is_staff %}<li><a href="{% url 'home:profile' %}?view=profile#publish-stories">Published stories</a></li>{% endif %}
-            <li><a href="{% url 'home:profile' %}?view=profile#recent-bookmarks">Bookmarks</a></li>
-            <li><a href="{% url 'home:profile' %}?view=profile#reading-history">Stories history</a></li>
-            <li><a href="{% url 'home:profile' %}?view=profile#recent-comments">Comment history</a></li>
+            <li><a href="{% url 'home:profile' %}#recent-bookmarks">Bookmarks</a></li>
+            <li><a href="{% url 'home:profile' %}#reading-history">Stories history</a></li>
+            <li><a href="{% url 'home:profile' %}#recent-comments">Comment history</a></li>
+            <li class="nav-logout-item">
+              <form method="post" action="{% url 'auth:logout' %}" class="nav-logout-form" data-logout-form>
+                {% csrf_token %}
+                <button type="submit" class="nav-logout-btn" data-logout-btn>Logout</button>
+              </form>
+            </li>
           </ul>
         </li>
-        {% comment %}
-          Panel (admins) comes right before + News (staff), on desktop and on a
-          phone alike. It is a link of its own, not an item in the Profile menu.
-        {% endcomment %}
-        {% if request.user.is_admin %}<li class="nav-panel-link"><a href="{% url 'control:panel' %}"{% if request.resolver_match.namespace == 'control' %} class="is-current" aria-current="page"{% endif %}>Panel</a></li>{% endif %}
-        {% if request.user.is_staff or request.user.is_admin or request.user.is_superuser %}<li class="nav-panel-link"><a href="{% url 'home:author_studio' %}"{% if request.resolver_match.url_name == "author_studio" %} class="is-current" aria-current="page"{% endif %}>Studio</a></li>{% endif %}
-        {% if request.user.is_staff %}<li class="nav-panel-link"><a href="{% url 'home:add_news' %}">+ News</a></li>{% endif %}
-        {% comment %} {% if request.user.is_staff %}<li class="nav-news-link"><a href="{% url 'home:add_news' %}">+ News</a></li>{% endif %} {% endcomment %}
-        <li class="nav-logout-item">
-          <form method="post" action="{% url 'auth:logout' %}" class="nav-logout-form" data-logout-form>
-            {% csrf_token %}
-            <button type="submit" class="nav-logout-btn" data-logout-btn>Logout</button>
-          </form>
+        {% if request.user.is_ads_staff or request.user.is_admin or request.user.is_staff or request.user.is_superuser %}
+        <li class="has-dropdown">
+          <button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">Workspace
+            <svg viewBox="0 0 16 16" class="chev" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="dropdown-menu">
+            {% if request.user.is_admin %}<li><a href="{% url 'control:panel' %}"{% if request.resolver_match.namespace == 'control' %} class="is-current" aria-current="page"{% endif %}>Panel</a></li>{% endif %}
+            {% if request.user.is_ads_staff or request.user.is_admin %}<li><a href="{% url 'control:advert_references' %}">Ads desk</a></li>{% endif %}
+            {% if request.user.is_staff or request.user.is_admin or request.user.is_superuser %}<li><a href="{% url 'home:author_studio' %}"{% if request.resolver_match.url_name == "author_studio" %} class="is-current" aria-current="page"{% endif %}>Studio</a></li>{% endif %}
+            {% if request.user.is_staff %}<li><a href="{% url 'home:profile' %}#publish-stories">Published stories</a></li>{% endif %}
+            {% if request.user.is_staff %}<li><a href="{% url 'home:add_news' %}">+ News</a></li>{% endif %}
+          </ul>
         </li>
+        {% endif %}
         {% else %}
         <li class="nav-auth">
           <a href="{{ auth_signup_path|default:default_signup_path }}?to={{ request.get_full_path|urlencode }}" class="nav-auth-signup" rel="nofollow">Sign up</a>
@@ -91,8 +95,6 @@
             {% if request.user.is_staff %}<li><a href="{% url 'home:author_handbook' %}">Author handbook</a></li>{% endif %}
           </ul>
         </li>
-        {% if request.user.is_authenticated and request.user.is_staff == True %}
-        {% endif %}
       </ul>
     </nav>
     <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>

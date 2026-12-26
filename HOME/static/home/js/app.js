@@ -35,8 +35,8 @@
     });
   }
 
-  /* Mobile nav drawer: slide-in panel + backdrop, scroll lock, swipe right
-     to close, closes on link tap / Escape / backdrop / resize to desktop. */
+  /* Responsive nav drawer: slide-in panel + backdrop, scroll lock, swipe
+     right to close, closes on link tap / Escape / backdrop / desktop. */
   var navToggle = document.getElementById("nav-toggle");
   var navPanel = document.getElementById("primary-nav-mobile");
   var navBackdrop = document.querySelector("[data-nav-backdrop]");
@@ -85,13 +85,13 @@
     }, { passive: true });
   }
   if (window.matchMedia) {
-    var desktopQuery = window.matchMedia("(min-width: 900px)");
+    var desktopQuery = window.matchMedia("(min-width: 960px)");
     var onDesktop = function (e) { if (e.matches) setNav(false, false); };
     if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onDesktop);
     else if (desktopQuery.addListener) desktopQuery.addListener(onDesktop);
   }
 
-  /* Search toggle (mobile) */
+  /* Search toggle for compact headers; desktop keeps the input inline. */
   var searchToggle = document.getElementById("search-toggle");
   if (searchToggle && header) {
     searchToggle.addEventListener("click", function () {
