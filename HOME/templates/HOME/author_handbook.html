@@ -14,25 +14,8 @@
 
 {% block content %}
 <main class="doc" data-doc>
-  <div class="doc-slidebar" data-doc-slidebar hidden>
-    <button type="button" class="doc-slidebar-btn" data-doc-prev aria-label="Previous slide">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
-    <p class="doc-slidebar-status" data-doc-status aria-live="polite"></p>
-    <button type="button" class="doc-slidebar-btn" data-doc-next aria-label="Next slide">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-    <button type="button" class="doc-slidebar-close" data-doc-close>Close</button>
-  </div>
-
   <header class="doc-hero">
     <h1>Author handbook</h1>
-    <p class="doc-hero-lead">Publishing rules, editor tools and review checks.</p>
-    <p class="doc-hero-actions">
-      <a class="doc-btn doc-btn--primary" href="{% url 'home:add_news' %}">Write a story</a>
-      <a class="doc-btn doc-btn--secondary" href="{% url 'home:profile' %}#publish-stories">Open my stories</a>
-      <button type="button" class="doc-mode-toggle" data-doc-toggle aria-pressed="false">Read as slides</button>
-    </p>
   </header>
 
   <nav class="doc-toc" aria-label="On this page">
@@ -366,8 +349,4 @@
     <p class="doc-foot">Ask an admin before publishing if you are unsure about a rule.</p>
   </article>
 </main>
-{% endblock %}
-
-{% block extra_scripts %}
-  <script src="{% static 'home/js/author-handbook.js' %}?v=20261013-1" defer></script>
 {% endblock %}

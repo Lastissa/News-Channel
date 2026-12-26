@@ -1887,6 +1887,8 @@ class AuthorHandbookViewTests(QuietTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Author handbook")
         self.assertContains(response, "Using AI")
+        self.assertNotContains(response, "Read as slides")
+        self.assertNotContains(response, "author-handbook.js")
 
     def test_handbook_tells_authors_to_avoid_unverifiable_claims(self):
         self.client.force_login(make_staff())

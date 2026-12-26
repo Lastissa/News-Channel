@@ -63,9 +63,8 @@ Text must stay dark and readable. `--slate` is not a body-text colour.
 - This is why early pages looked grey: `--slate` had been adopted as a general secondary text token across components. When in doubt, use `--ink`. A short label may still use `--slate`, but nothing longer than a few words.
 
 ### AUTHOR HANDBOOK (`/author-handbook/`)
-Template `HOME/templates/HOME/author_handbook.html`, styles `HOME/static/home/css/doc-reader.css` plus `HOME/static/home/css/author-handbook.css`, script `HOME/static/home/js/author-handbook.js`.
+Template `HOME/templates/HOME/author_handbook.html`, styles `HOME/static/home/css/doc-reader.css` plus `HOME/static/home/css/author-handbook.css`.
 - The default view is one plain vertical document: masthead, a short Contents list, then hairline-ruled sections.
-- A `Read as slides` button in the masthead switches to a horizontal, snap-scrolling deck, one section per slide, for authors who prefer to page through it. A sticky bar with Previous, Next, the slide name and a Close button sits at the top while the deck is open. Arrow keys move, Escape closes. The script only adds this mode; without it the page is still a complete document.
 
 ### AUTHOR PORTFOLIO (`/portfolio/<id>/`)
 Template `STAFF/templates/staff/portfolio.html`, styles `STAFF/static/staff/css/portfolio.css`, numbers computed in `STAFF/views.py`.
