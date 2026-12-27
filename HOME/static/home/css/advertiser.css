@@ -13,7 +13,6 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-.ads-dash a { color: inherit; }
 .ads-eyebrow {
   margin: 0;
   color: var(--slate);
@@ -142,7 +141,7 @@
   border: 1px solid var(--nav-bg);
   border-radius: 11px;
   background: var(--nav-bg);
-  color: var(--nav-fg);
+  color: red;
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
@@ -150,11 +149,7 @@
 }
 .ads-primary:hover,
 .ads-primary:focus-visible,
-.ads-primary:visited {
-  background: var(--nav-bg-dynamic, var(--nav-bg));
-  border-color: var(--nav-fg);
-  color: var(--nav-fg);
-}
+
 .ads-hero-links {
   display: flex;
   flex-wrap: wrap;
@@ -464,6 +459,7 @@
   background: var(--surface);
   color: var(--ink);
   border-bottom-color: var(--ink);
+  border-radius: 0;
 }
 .ads-chart-caption {
   margin: 0 0 18px;

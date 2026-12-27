@@ -2,6 +2,7 @@
 {% block adsense %}{% endblock %}
 {% load static %}
 
+{% block show_Wrap %}{% endblock show_Wrap %}
 {% block title %}Ads desk | {{ project_name }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
@@ -10,11 +11,7 @@
 
   <header class="ads-desk-hero">
     <div class="ads-desk-hero-copy">
-      <p class="ads-desk-kicker">Ads desk</p>
       <h1>Advert references and traffic.</h1>
-      <p class="ads-desk-lede">
-        Issue one permanent reference per advert, keep the paid period separate, and pause a campaign without losing its history.
-      </p>
     </div>
     <div class="ads-desk-hero-actions">
       <a class="ads-desk-button ads-desk-button--quiet" href="{% url 'home:profile' %}">Back to profile</a>
@@ -238,3 +235,5 @@
 <script src="{% static 'control/js/vendor/apexcharts.min.js' %}" defer></script>
 <script src="{% static 'control/js/advert_references.js' %}?v=20261126-1" defer></script>
 {% endblock %}
+
+{% block footer %}{% endblock footer %}

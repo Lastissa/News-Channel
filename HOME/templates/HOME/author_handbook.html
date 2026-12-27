@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block adsense %}{% endblock %}
+{% block show_Wrap %}{% endblock show_Wrap %}
 {% block title %}Author handbook | {{ project_name }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block meta_description %}The {{ project_name }} author handbook: how publishing works, the do's and don'ts, and the rules for using AI.{% endblock %}
@@ -44,15 +45,15 @@
       <h2>The publishing workflow</h2>
       <p class="doc-lead">Follow these steps before publishing.</p>
       <ol class="hb-steps">
-        <li><strong>Check what we have already published:</strong> Open <a href="https://abureport.com.ng" target="_blank" rel="noopener noreferrer">abureport.com.ng</a>. If we have not published that story yet, go ahead and write it. Do not repeat a story we have already published. Clearly identify updates to an older report.</li>
-        <li><strong>Open the editor:</strong> Use <strong>Write a story</strong> in Studio or <strong>+ News</strong> in the navigation.</li>
+        <li><strong>Check what we have already published:</strong> Open <a href="https://abureport.com.ng" target="_blank" rel="noopener noreferrer">abureport.com.ng</a>. If we have not published the story yet, go ahead and write it. Do not repeat a story we have already published and if this your new story is an update to an already publish once? Clearly identify it e.g <a href="https://abureport.com.ng/story/asuu-strike-sparks-fresh-fears-in-nigeria-as-students-demand-urgent-resolution-370/?utm_source=abureport">Asuu strike sparks fresh fears in Nigeria as students demand urgent resolution</a> was an update and stories inside it were linked to its older version using the READ ALSO.</li>
+        <li><strong>Open the editor:</strong> Use <strong>+ News</strong> in the navigation under the workspace dropdown.</li>
         <li><strong>Write a headline:</strong> The headline is limited to 100 characters and cannot be changed after publishing.</li>
-        <li><strong>Add a banner:</strong> Paste an image link, upload a file or choose one from the archive. Add a clear description if you can.</li>
-        <li><strong>Write the story:</strong> Start with a concise overview, then add the details. Use headings for longer sections. A story needs at least 100 words to publish; 300 words is the preferred minimum.</li>
-        <li><strong>Choose a category:</strong> Select the closest match. If the right category is missing{% if support_email and "@" in support_email %}, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %} or ask an admin.</li>
-        <li><strong>Choose a table of contents:</strong> This is optional. If the story uses headings, readers can use the contents to move between sections.</li>
+        <li><strong>Add a banner:</strong> Paste an image link, upload an image from device or choose one from the archive. Add a clear description if you can and if you cannot, just leave it blank though sometimes repeating the headline in the image description is allowed but this should not be promoted.</li>
+        <li><strong>Write the story:</strong> The first paragraph should be a concise overview and not a generic "The university of xxx....", rather it should be a compelling summary that captures the essence of the story without revealing too muchh. if the story need sectioning avoid using long paragraph and section in into mulitiple folds, note that sectioning is saying each sub section can pass as article alone and therefore each section name should be treated like choosing an headline too as they are important. Regarding word lenght, write at least 100 words to publish though 300 words is the preferred minimum.</li>
+        <li><strong>Choose a category:</strong> Select the closest match. If the right category is missing{% if support_email and "@" in support_email %}, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %} or ask an admin in the group before proceding to publish that story.</li>
+        <li><strong>Choose a table of contents:</strong> This is optional but can give more ease to user to easily move between stories that have section headings,readers can use the contents to move between sections .</li>
         <li><strong>Review:</strong> The editor blocks stories that break publishing rules and warns about issues that need confirmation.</li>
-        <li><strong>Publish:</strong> The story goes live immediately and is sent to subscribers and followers.</li>
+        <li><strong>Publish:</strong> The story goes live immediately and is sent to subscribers and followers if receive notification is clicked. Unless the story is scholarship or articles that our reader need to see, do not send notifications emails.</li>
       </ol>
     </section>
 
@@ -69,21 +70,20 @@
 
     <section class="doc-section" id="preview">
       <h2>Previewing your story</h2>
-      <p class="doc-lead">The Preview tab shows the article as readers will see it. It uses the same published-story stylesheet and the same parser as the live page, so headings, links, pictures and section order match exactly.</p>
+      <p class="doc-lead">The Preview tab shows the article as readers will see it so headings, links, pictures, section, etc order match exactly.</p>
       <ul class="doc-list">
-        <li>Empty headlines, categories and banners are shown as honest placeholder labels. They are never filled with sample news so do not think the editor will help you write.</li>
+        <li>Empty headlines, categories and banners are shown as honest placeholder labels and they will never be filled with sample news so do not think the editor will help you write.</li>
         <li>The only number in the preview is the live word count. Others like Views, likes, shares, bookmarks and follower counts are left out because they do not exist until the story is published.</li>
-        <li>Reading controls, story rails, adverts and comments are also left out. They belong to the published page and are not part of your draft.</li>
+        <li>Reading controls, story rails, adverts and comments are also left out. They belong to the published page.</li>
       </ul>
     </section>
 
     <section class="doc-section" id="clearing">
       <h2>Clearing or reverting a write-up</h2>
-      <p class="doc-lead">Use the bin button beside the image actions. It asks for confirmation before changing the story.</p>
+      <p class="doc-lead">Use the bin button beside the image actions. It asks for confirmation before making permanent changes to the story.</p>
       <ul class="doc-list">
-        <li><strong>Add story:</strong> Confirm twice to clear the headline, picture, caption, body, category and contents choice.</li>
-        <li><strong>Edit story:</strong> Confirm twice to restore the published values in every editable field.</li>
-        <li>Choose <strong>No</strong>, press Escape or close the dialog to keep the current editor unchanged.</li>
+        <li><strong>Writing a story:</strong> Confirm twice to wipe the whole page clean as it will delete all content.</li>
+        <li><strong>Editing a story:</strong> Confirm twice to restore the published values in every editable field to how it was before you started editing.</li>
       </ul>
     </section>
 
@@ -95,15 +95,15 @@
           <h3>Do</h3>
           <ul class="hb-check">
             <li>Check today's news on <a href="https://abureport.com.ng" target="_blank" rel="noopener noreferrer">abureport.com.ng</a> before you write. If we have not published that news yet, go ahead. If we already have, do not publish it again. If it is an update to the older one, say so clearly.</li>
-            <li>Check every fact, name, date and figure before you publish.</li>
+            <li>Check every fact, name, date and figures before you publish.</li>
             <li>Avoid claims we cannot independently verify while writing news.</li>
-            <li>Write at least 300 words of real content, and always name your source with a <span class="hb-code">Source:</span> line or a link at the bottom of your story. Anything under 100 words is blocked.</li>
-            <li>Open with new information. The first paragraph should not repeat the headline AND the first paragraph should be a quick overview of the entire report.</li>
-            <li>Say each fact once, then move on. Repetition affects trust and reach.</li>
-            <li>Use headings to make a longer story easier to scan.</li>
-            <li>Give the banner a clear description. It appears beneath the picture.</li>
-            <li>Credit another outlet when the story relies on its reporting.</li>
-            <li>Write for people first, then for search engines.</li>
+            <li>Write at least 300 words of real content and always name your source with a <span class="hb-code">Source:</span> line or a link at the bottom of your story. Note that any article under 100 words is blocked.</li>
+            <li>The first paragraph should not repeat the headline AND the first paragraph should be a quick summary of the entire report, it does not have to always go linear, some stories can start from the middle as the first paragraph and then connect the dots later as sometimes some information have to be released to catch attention early.</li>
+            <li>Say each fact once then move on. Repetition affects trust and reach.</li>
+            <li>Use simple english headings to make a longer story easier to scan.</li>
+            <li>Give the banner a clear description that tally to what the image is about.</li>
+            <li>Credit another outlet when the story relies on its reporting but always try to avoid writing another outlet as your source istead find the root source and then credit theme e.g crediting punch over a school news when you can just find the bulletin on the school site and credit it.</li>
+            <li>Write for people first then for search engines meaning human friendly vocabulary choice is important.</li>
           </ul>
         </div>
 
@@ -115,10 +115,9 @@
             <li>Do not publish a story that is only a rewrite of a single tweet or Facebook post. Develop it with facts and context.</li>
             <li>Do not file self-promotion or "about us" pieces under a news category.</li>
             <li>Do not start the body with a heading that repeats the headline.</li>
-            <li>Keep the first paragraph short and summarize the whole report.</li>
-            <li>Do not separate sections with lines of symbols such as <span class="hb-code">------</span> or <span class="hb-code">=====</span>. Use a blank line or a real heading.</li>
+            <li>Do not separate sections with lines of symbols such as <span class="hb-code">------</span> or <span class="hb-code">=====</span>. Use a blank line or a n actual heading.</li>
             <li>Do not leave empty headings such as a lone <span class="hb-code">#</span>.</li>
-            <li>Do not pass off an AI generated image as a real news photograph unless there is a real cause for it.</li>
+            <li>Do not pass off an AI generated image as a real news photograph unless there is a real cause for it and an admin aprove it.</li>
           </ul>
         </div>
       </div>
@@ -137,7 +136,7 @@
             <tr><td data-label="You type"><span class="hb-code">#</span> Text</td><td data-label="You get">A heading</td></tr>
             <tr><td data-label="You type"><span class="hb-code">##</span> Text</td><td data-label="You get">A smaller heading</td></tr>
             <tr><td data-label="You type"><span class="hb-code">###</span> Text</td><td data-label="You get">The smallest heading</td></tr>
-            <tr><td data-label="You type"><span class="hb-code">*</span> Text</td><td data-label="You get">A bullet point. Use <span class="hb-code">*</span> only; <span class="hb-code">-</span>, <span class="hb-code">+</span> or any other bullet marker is not allowed</td></tr>
+            <tr><td data-label="You type"><span class="hb-code">*</span> Text</td><td data-label="You get">A bullet point. Use <span class="hb-code">*</span> only; <span class="hb-code">-</span>, <span class="hb-code">+</span> or any other bullet marker is strictly not allowed</td></tr>
             <tr><td data-label="You type"><span class="hb-code">1.</span> Text</td><td data-label="You get">A numbered point, then 2., 3. and so on</td></tr>
             <tr><td data-label="You type"><span class="hb-code">**text**</span></td><td data-label="You get"><strong>Bold</strong></td></tr>
             <tr><td data-label="You type"><span class="hb-code">__text__</span></td><td data-label="You get"><em>Italic</em></td></tr>
@@ -254,23 +253,20 @@
       <p class="doc-lead">Deleting a story removes it from the site for good. Do it from your profile's published list, and treat it as final.</p>
       <ul class="doc-list">
         <li>The story page, its comments and its bookmarks go with it.</li>
-        <li>An <strong>uploaded banner is released from storage</strong> at the same time.</li>
-        <li>A <strong>pasted external link is never touched.</strong> The file was never ours to delete.</li>
+        <li>An <strong>uploaded banner is also deleled from storage</strong> at the same time.</li>
+        <li>A <strong>pasted external image url will not be touched as</strong> The file was never ours to delete.</li>
         <li>If <strong>another story still shares</strong> the same uploaded picture, the picture is kept so the surviving story does not lose its banner.</li>
-        <li>Deleting your whole account cleans up every story banner the same way.</li>
       </ul>
     </section>
 
     <section class="doc-section" id="analytics">
       <h2>Reading your analytics</h2>
-      <p class="doc-lead">Open <strong>Studio</strong> from the signed-in menu, then choose its <strong>Analytics</strong> tab. The panel loads when you first open it, and its filters update the analytics panel without reloading or moving the page. The older <code>/profile/analytics/</code> link now opens the same Studio tab.</p>
+      <p class="doc-lead">Open <strong>Studio</strong> from the signed-in menu under the workspace dropdown, then choose its <strong>Analytics</strong> tab.<p>
       <ul class="doc-list">
         <li><strong>Period and trend:</strong> choose 7, 30 or 90 days, then switch the chart between daily and weekly totals.</li>
-        <li><strong>Numbers:</strong> stories, views, likes, comments, bookmarks and stories read come from real engagement records. Nothing is estimated or invented.</li>
-        <li><strong>Ranks:</strong> compare stories written, views received and stories read with active authors who have a staff profile. Overall is the rounded average of those positions, with views and then stories used to break ties.</li>
+        <li><strong>Numbers:</strong> stories, views, likes, comments, bookmarks and stories read come from real engagement records.</li>
+        <li><strong>Ranks:</strong> compare stories written, views received and stories read with active authors. Overall is the rounded average of those positions, with views and then stories used to break ties.</li>
         <li><strong>Categories:</strong> see your most-used category and your story and view rank in each category, compared with other active authors.</li>
-        <li><strong>Admins:</strong> an admin can pick another active author from the dropdown inside the panel. The choice stays in that browser session and is not part of the link.</li>
-        <li>Story views are queued in cache and written by the site health probe. The panel includes still-pending views, so a new open is counted before it is written to the database. Author analytics do not track where readers came from.</li>
       </ul>
     </section>
 
@@ -313,12 +309,8 @@
       <ol class="hb-steps">
         <li><strong>Verify every fact independently.</strong> If AI says a meeting happened on a date, confirm that date against a real source. Remove anything you cannot confirm.</li>
         <li><strong>Edit it into our voice.</strong> Rewrite the parts that read like a machine. Make sure the story leads with what actually happened.</li>
-        <li><strong>Be transparent.</strong> If a story was written largely by AI, say so when you send it. It is not a secret, and hiding it is a breach of trust.</li>
       </ol>
 
-      <div class="doc-callout">
-        <p><strong>Do not publish</strong> a claim you cannot defend or verify.</p>
-      </div>
 
       <div class="hb-panel hb-panel--do">
         <h3>Before you publish anything AI helped with</h3>
@@ -341,10 +333,6 @@
         <li>If nobody publishes in a given week, the slot stays open and shows <strong>"Yet to decide"</strong></li>
         <li>When you are the author of the week, your picture, your bio and your latest story are shown at the top of the page, and every reader who opens it can tap through to your portfolio.</li>
       </ul>
-      <div class="doc-callout">
-        <p><strong>One deadline that matters:</strong> a story only counts once it is actually published. A draft still in the editor does not count toward the week.</p>
-      </div>
-    </section>
 
     <p class="doc-foot">Ask an admin before publishing if you are unsure about a rule.</p>
   </article>
