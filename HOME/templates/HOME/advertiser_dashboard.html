@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block splash_head %}{% endblock splash_head %}
 {% load static %}
 
 {% block show_Wrap %}{% endblock show_Wrap %}
@@ -20,7 +21,6 @@
 
   <header class="ads-hero">
     <div class="ads-hero-copy">
-      <p class="ads-eyebrow">Advertiser dashboard</p>
       <div class="ads-hero-identity">
         <span class="ads-dash-avatar" aria-hidden="true">
           {% if account_avatar %}
