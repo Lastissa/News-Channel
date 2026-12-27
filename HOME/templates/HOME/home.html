@@ -89,7 +89,7 @@
           </button>
         </div>
         <div class="hero-text-bottom">
-          <p class="hero-label"><span class="dot"></span>Latest Story</p>
+          <a class="hero-label" href="{% url 'home:latest' %}"><span class="dot"></span>Latest Story</a>
           {% if forloop.first %}
           <h1 class="hero-headline"><a href="{% url 'blog:story_detail' post.slug %}">{{ post.heading }}</a></h1>
           {% else %}

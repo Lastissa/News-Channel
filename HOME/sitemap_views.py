@@ -135,6 +135,17 @@ class AllNewsSitemapView(View):
         return render(request, 'HOME/news_sitemap.xml', {'urls': urls}, content_type='application/xml')
 
 
+def _newest_story_date(**filters):
+    """Date of the newest story, so <lastmod> only moves when content does."""
+    newest = (
+        Blog.objects.filter(**filters)
+        .order_by('-date_created')
+        .values_list('date_created', flat=True)
+        .first()
+    )
+    return (timezone.localtime(newest).date() if newest else timezone.localdate()).isoformat()
+
+
 class StoryCategoriesSitemapView(View):
     """Sitemap containing all news categories in the project."""
     
@@ -150,7 +161,7 @@ class StoryCategoriesSitemapView(View):
             if name in published_categories:
                 urls.append({
                     'loc': f"{domain}{reverse('home:category', args=[slugify(name)])}",
-                    'lastmod': today.isoformat(),
+                    'lastmod': _newest_story_date(category=name),
                     'changefreq': 'daily',
                     'priority': '0.7',
                 })
@@ -195,7 +206,8 @@ class PagesSitemapView(View):
             )
         
         urls = [
-            {"loc": f"{domain}/", "lastmod": today.isoformat(), "changefreq": "hourly", "priority": "1.0"},
+            {"loc": f"{domain}/", "lastmod": _newest_story_date(), "changefreq": "hourly", "priority": "1.0"},
+            {"loc": f"{domain}{reverse('home:latest')}", "lastmod": _newest_story_date(), "changefreq": "hourly", "priority": "0.9"},
             {"loc": f"{domain}{reverse('home:about')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.5"},
             {"loc": f"{domain}{reverse('home:services')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.6"},
             {"loc": f"{domain}{reverse('editorial_team')}", "lastmod": today.isoformat(), "changefreq": "monthly", "priority": "0.5"},

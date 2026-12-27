@@ -333,6 +333,7 @@ class LlmsTxtView(View):
             "## Key pages",
             "",
             f"- [Home]({domain}/): latest stories and the day's headlines.",
+            f"- [Latest stories]({domain}/latest/): every story, newest first.",
             f"- [Archive]({domain}/archive/): every published story plus the image and file gallery.",
             f"- [Editorial team]({domain}/editorial/): who reports for {name} and how we work.",
             f"- [About us]({domain}{reverse('home:about')}): what we cover and how we report it.",
@@ -4014,6 +4015,142 @@ class ProfileAnalyticsView(View):
         return redirect(_studio_analytics_page_url(request))
 
 
+def _studio_lytics_context(request):
+    """Settings for the Author lytics sections under the studio analytics.
+
+    Admins get the same roster-wide view as the control panel. Everyone else
+    is limited to their own stories, readers and portfolio.
+    """
+    from ADMIN.analytics import AUTHOR_DEFAULT_RANGE, AUTHOR_RANGE_CHOICES, author_choices
+
+    context = {
+        "own_only": not admin_only(request.user),
+        "author_ranges": AUTHOR_RANGE_CHOICES,
+        "default_author_range": AUTHOR_DEFAULT_RANGE,
+        #   fetched when the analytics tab is first seen, not on page load
+        "load_trigger": "studio:lytics from:body",
+    }
+    if context["own_only"]:
+        context.update(
+            {
+                "detail_url": reverse("home:studio_author_detail"),
+                "likes_url": reverse("home:studio_author_likes"),
+                "portfolio_url": reverse("home:studio_portfolio_views"),
+            }
+        )
+    else:
+        context["compare_choices"] = author_choices()
+    return context
+
+
+class _StudioAuthorFragment(View):
+    """Base for the author's own lytics fragments: staff only, and always
+    scoped to request.user whatever the querystring says."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return HttpResponse("Sign in to view author analytics.", status=401)
+        if not staff_only(request.user):
+            return HttpResponseForbidden("Staff access is required to view author analytics.")
+        return super().dispatch(request, *args, **kwargs)
+
+
+class StudioAuthorDetailView(_StudioAuthorFragment):
+    def get(self, request):
+        from ADMIN.views import author_detail_context
+
+        context = author_detail_context(request, request.user.pk)
+        context["own_only"] = True
+        context["performance_url"] = reverse("home:studio_author_performance")
+        return render(request, "ADMIN/partials/analytics_author_detail.html", context)
+
+
+class StudioAuthorPerformanceView(_StudioAuthorFragment):
+    def get(self, request):
+        from ADMIN.views import author_performance_context
+
+        return render(
+            request,
+            "ADMIN/partials/analytics_author_performance.html",
+            author_performance_context(request, request.user.pk),
+        )
+
+
+class StudioAuthorLikesView(_StudioAuthorFragment):
+    def get(self, request):
+        from ADMIN.analytics import author_likes
+        from ADMIN.views import _author_window_args
+
+        selected_range, since = _author_window_args(request)
+        page_number = _resolve_page_number(request.GET.get("page"), default=1)
+        context = author_likes(selected_range, page_number, since, author_id=request.user.pk)
+        if page_number > context["page"].paginator.num_pages:
+            raise Http404("Page not found.")
+        context["likes_url"] = reverse("home:studio_author_likes")
+        return render(request, "ADMIN/partials/analytics_author_likes.html", context)
+
+
+class StudioPortfolioViewsView(_StudioAuthorFragment):
+    def get(self, request):
+        from ADMIN.analytics import portfolio_views
+
+        context = {
+            "visits": portfolio_views(request.GET.get("day"), author_id=request.user.pk),
+            "endpoint": reverse("home:studio_portfolio_views"),
+            "target": "analytics-portfolio-views-body",
+            "chart_data_id": "analytics-portfolio-chart-data",
+        }
+        return render(request, "ADMIN/partials/analytics_daily_visits.html", context)
+
+
+class LatestStoriesView(View):
+    """/latest/: every story newest first, on its own indexable URL."""
+
+    def get(self, request):
+        page_number = _resolve_page_number(request.GET.get("page"), default=1)
+        paginator = Paginator(_home_blog_queryset().order_by("-date_created", "-pk"), PAGE_SIZE)
+        if page_number > paginator.num_pages:
+            raise Http404("Page not found.")
+        page = paginator.get_page(page_number)
+
+        domain = About.domain.rstrip("/")
+        canonical_url = f"{domain}{reverse('home:latest')}"
+        if page.number > 1:
+            canonical_url = f"{canonical_url}?{urlencode({'page': page.number})}"
+
+        schema = {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": f"{About.project_name} latest stories",
+            "url": canonical_url,
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListOrder": "https://schema.org/ItemListOrderDescending",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": position,
+                        "url": f"{domain}{reverse('blog:story_detail', args=[post.slug])}",
+                        "name": post.heading,
+                    }
+                    for position, post in enumerate(page.object_list, page.start_index())
+                    if post.slug
+                ],
+            },
+        }
+        return render(
+            request,
+            "HOME/latest.html",
+            {
+                "canonical_url": canonical_url,
+                #   "<" escaped so a headline can never close the script tag
+                "latest_schema_json": json.dumps(schema).replace("<", "\\u003c"),
+                "page_range": list(paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)),
+                **_page_context(page, request.user),
+            },
+        )
+
+
 class AuthorStudioView(View):
     """A staff-only overview of the signed-in author's publishing activity."""
 
@@ -4062,6 +4199,7 @@ class AuthorStudioView(View):
                 f"{reverse('home:author_studio')}?tab=analytics#studio-analytics"
             ),
         }
+        context.update(_studio_lytics_context(request))
         if active_tab == "analytics":
             context.update(
                 _author_analytics_context(

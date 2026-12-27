@@ -495,6 +495,8 @@ html.auth-gate-locked { overflow: hidden; }
 .hero-content { pointer-events: none; }
 .hero-content a, .hero-content button { pointer-events: auto; }
 .hero-label {display: flex; align-items: center; gap: 8px; color: var(--amber); font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; }
+a.hero-label { display: inline-flex; align-self: flex-start; width: fit-content; min-height: 32px; }
+a.hero-label:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
 .hero-headline { color: #FAF8F3; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.14; margin-bottom: 10px; overflow-wrap: break-word; text-wrap: balance; }
 .hero-headline a { color: inherit; }

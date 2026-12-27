@@ -6,6 +6,7 @@
   point of the card. Newest first and paged, so the whole run for the window can
   be read. Returned by control:analytics_author_likes.
 {% endcomment %}
+{% url 'control:analytics_author_likes' as admin_likes_url %}
 <p class="analytics-list-summary">
   <strong>{{ total }}</strong> like{{ total|pluralize }}
   &middot; {{ relative_label }}
@@ -56,7 +57,7 @@
      hx-include="#analytics-authors-form">
   {% if page.has_previous %}
   <button type="button" class="story-page-btn page-nav"
-          hx-get="{% url 'control:analytics_author_likes' %}?page={{ page.previous_page_number }}">Prev</button>
+          hx-get="{{ likes_url|default:admin_likes_url }}?page={{ page.previous_page_number }}">Prev</button>
   {% endif %}
 
   {% for number in page_range %}
@@ -64,7 +65,7 @@
   <span class="story-page-btn is-ellipsis" aria-hidden="true">{{ number }}</span>
     {% else %}
   <button type="button" class="story-page-btn{% if number == page.number %} is-active{% endif %}"
-          hx-get="{% url 'control:analytics_author_likes' %}?page={{ number }}"
+          hx-get="{{ likes_url|default:admin_likes_url }}?page={{ number }}"
           aria-label="Go to page {{ number }}"
           {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</button>
     {% endif %}
@@ -72,7 +73,7 @@
 
   {% if page.has_next %}
   <button type="button" class="story-page-btn page-nav"
-          hx-get="{% url 'control:analytics_author_likes' %}?page={{ page.next_page_number }}">Next</button>
+          hx-get="{{ likes_url|default:admin_likes_url }}?page={{ page.next_page_number }}">Next</button>
   {% endif %}
 </nav>
 {% endif %}

@@ -1808,10 +1808,76 @@ class AuthorLyticsView(View):
             {
                 "author_ranges": AUTHOR_RANGE_CHOICES,
                 "default_author_range": AUTHOR_DEFAULT_RANGE,
-                "author_choices": author_choices(),
+                "compare_choices": author_choices(),
                 "active_chamber": "author",
             },
         )
+
+
+def author_detail_context(request, author_id):
+    """Template context for one author's detail, here and in Author Studio."""
+    selected_range, since = _author_window_args(request)
+    try:
+        author_id = int(author_id)
+    except (TypeError, ValueError):
+        author_id = None
+
+    story_page = _resolve_page_number(request.GET.get("stories_page"), default=1)
+    like_page = _resolve_page_number(request.GET.get("likes_page"), default=1)
+    detail = (
+        author_detail(author_id, selected_range, since, story_page, like_page)
+        if author_id
+        else None
+    )
+    #   Ship the first performance chart with the detail rather than asking
+    #   htmx to fetch it after a fetch-inserted fragment: the chart is then
+    #   painted by the same render pass as the rest of the panel, and only
+    #   later control changes need another request.
+    performance_chart = (
+        author_performance(
+            author_id,
+            DEFAULT_TREND_BUCKET,
+            selected_range,
+            set(DEFAULT_AUTHOR_PERFORMANCE_SERIES),
+        )
+        if detail
+        else None
+    )
+    return {
+            "detail": detail,
+            "range": selected_range,
+            "since": since,
+            "performance_chart": performance_chart,
+            "trend_buckets": TREND_BUCKET_CHOICES,
+            "default_trend_bucket": DEFAULT_TREND_BUCKET,
+            "trend_ranges": TREND_RANGE_CHOICES,
+            "trend_sub_ranges": TREND_SUB_RANGE_CHOICES,
+            "default_trend_range": selected_range,
+            "author_performance_series": AUTHOR_PERFORMANCE_SERIES,
+            "default_author_performance_series": DEFAULT_AUTHOR_PERFORMANCE_SERIES,
+    }
+
+
+def author_performance_context(request, author_id):
+    """The performance chart for one author over the requested window."""
+    bucket = (request.GET.get("bucket") or DEFAULT_TREND_BUCKET).strip()
+    selected_range = (request.GET.get("range") or AUTHOR_DEFAULT_RANGE).strip()
+    start_iso = (request.GET.get("start") or "").strip()
+    end_iso = (request.GET.get("end") or "").strip()
+    if "submitted" in request.GET:
+        series_keys = set(request.GET.getlist("series"))
+    else:
+        series_keys = set(DEFAULT_AUTHOR_PERFORMANCE_SERIES)
+    return {
+        "chart": author_performance(
+            author_id,
+            bucket,
+            selected_range,
+            series_keys,
+            start_iso,
+            end_iso,
+        )
+    }
 
 
 class AnalyticsAuthorKpisView(View):
@@ -1872,50 +1938,10 @@ class AnalyticsAuthorDetailView(View):
         if not admin_only(request.user):
             return JsonResponse({"detail": "Admin access is required."}, status=403)
 
-        selected_range, since = _author_window_args(request)
-        author_id = request.GET.get("author")
-        try:
-            author_id = int(author_id)
-        except (TypeError, ValueError):
-            author_id = None
-
-        story_page = _resolve_page_number(request.GET.get("stories_page"), default=1)
-        like_page = _resolve_page_number(request.GET.get("likes_page"), default=1)
-        detail = (
-            author_detail(author_id, selected_range, since, story_page, like_page)
-            if author_id
-            else None
-        )
-        #   Ship the first performance chart with the detail rather than asking
-        #   htmx to fetch it after a fetch-inserted fragment: the chart is then
-        #   painted by the same render pass as the rest of the panel, and only
-        #   later control changes need another request.
-        performance_chart = (
-            author_performance(
-                author_id,
-                DEFAULT_TREND_BUCKET,
-                selected_range,
-                set(DEFAULT_AUTHOR_PERFORMANCE_SERIES),
-            )
-            if detail
-            else None
-        )
         return render(
             request,
             "ADMIN/partials/analytics_author_detail.html",
-            {
-                "detail": detail,
-                "range": selected_range,
-                "since": since,
-                "performance_chart": performance_chart,
-                "trend_buckets": TREND_BUCKET_CHOICES,
-                "default_trend_bucket": DEFAULT_TREND_BUCKET,
-                "trend_ranges": TREND_RANGE_CHOICES,
-                "trend_sub_ranges": TREND_SUB_RANGE_CHOICES,
-                "default_trend_range": selected_range,
-                "author_performance_series": AUTHOR_PERFORMANCE_SERIES,
-                "default_author_performance_series": DEFAULT_AUTHOR_PERFORMANCE_SERIES,
-            },
+            author_detail_context(request, request.GET.get("author")),
         )
 
 
@@ -1933,28 +1959,10 @@ class AnalyticsAuthorPerformanceView(View):
 
         raw_id = (request.GET.get("author") or "").strip()
         author_id = int(raw_id) if raw_id.isdigit() else None
-        bucket = (request.GET.get("bucket") or DEFAULT_TREND_BUCKET).strip()
-        selected_range = (request.GET.get("range") or AUTHOR_DEFAULT_RANGE).strip()
-        start_iso = (request.GET.get("start") or "").strip()
-        end_iso = (request.GET.get("end") or "").strip()
-        if "submitted" in request.GET:
-            series_keys = set(request.GET.getlist("series"))
-        else:
-            series_keys = set(DEFAULT_AUTHOR_PERFORMANCE_SERIES)
-
         return render(
             request,
             "ADMIN/partials/analytics_author_performance.html",
-            {
-                "chart": author_performance(
-                    author_id,
-                    bucket,
-                    selected_range,
-                    series_keys,
-                    start_iso,
-                    end_iso,
-                )
-            },
+            author_performance_context(request, author_id),
         )
 
 

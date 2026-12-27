@@ -2135,7 +2135,7 @@ def author_kpis(selected_range, since=None):
     }
 
 
-def author_likes(selected_range, page_number=1, since=None):
+def author_likes(selected_range, page_number=1, since=None, author_id=None):
     """Non-anonymous likes, newest first, with the reader's name.
 
     A like can only ever come from a signed-in account (BlogLike.user is a
@@ -2149,6 +2149,8 @@ def author_likes(selected_range, page_number=1, since=None):
         .select_related("user", "blog", "blog__author")
         .order_by("-created_at")
     )
+    if author_id is not None:
+        queryset = queryset.filter(blog__author_id=author_id)
     paginator = Paginator(queryset, AUTHOR_LIKES_PAGE_SIZE)
     page = paginator.get_page(page_number)
     likes = list(page.object_list)
@@ -2663,7 +2665,7 @@ def personalized_visits(day_iso=None):
     )
 
 
-def portfolio_views(day_iso=None):
+def portfolio_views(day_iso=None, author_id=None):
     """Author portfolio views on one day, plus a daily line chart.
 
     Same day-by-day layout as personalized_visits(). Each row also carries the
@@ -2675,6 +2677,11 @@ def portfolio_views(day_iso=None):
     day, today = _visit_day(day_iso)
     window = day_window(day, VISIT_WINDOW_DAYS)
     totals = daily_totals(PortfolioViewDay, "author", KIND_PORTFOLIO, window[0], window[-1])
+    if author_id is not None:
+        #   Author Studio: keep only this author's own figures.
+        for moment, slot in list(totals.items()):
+            count = slot["subjects"].get(author_id, 0)
+            totals[moment] = {"total": count, "subjects": {author_id: count} if count else {}}
 
     counts = totals.get(day, {}).get("subjects", {})
     all_time = {}

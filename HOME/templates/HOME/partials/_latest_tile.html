@@ -1,0 +1,24 @@
+{% load custom_tag archive_extras static %}
+{% static 'home_no_bg.svg' as story_placeholder %}
+<article class="lx-tile">
+  <a class="lx-media" href="{% url 'blog:story_detail' post.slug %}" tabindex="-1" aria-hidden="true">
+    {% with src=post.image_1|cloudinary_image:"f_auto/q_auto/w_960" srcset=post.image_1|cloudinary_srcset:"320,480,640,960" %}
+    <img src="{{ src|default:story_placeholder }}"{% if srcset %} srcset="{{ srcset }}" sizes="(max-width: 899px) 100vw, 40vw"{% endif %} alt="" loading="{{ loading|default:'lazy' }}" decoding="async">
+    {% endwith %}
+  </a>
+  <div class="lx-body">
+    <p class="lx-meta">
+      <a href="{% url 'home:category' post.category|slugify %}">{{ post.get_category_display|title }}</a>
+      <time datetime="{{ post.date_created|date:'c' }}">{{ post.date_created|date:"M j, g:i A" }}</time>
+    </p>
+    <h3 class="lx-title"><a href="{% url 'blog:story_detail' post.slug %}">{{ post.heading }}</a></h3>
+    <p class="lx-excerpt">{{ post.content|truncatewords:22 }}</p>
+  </div>
+  <button type="button" class="lx-save" data-bookmark-btn data-blog-id="{{ post.id }}"
+          data-endpoint="{% url 'home:bookmark' post.id %}"
+          data-saved="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+          aria-pressed="{% if post.id in saved_ids %}true{% else %}false{% endif %}"
+          aria-label="{% if post.id in saved_ids %}Remove from bookmarks{% else %}Save story{% endif %}">
+    <svg viewBox="0 0 20 20" class="bookmark-icon" aria-hidden="true"><path d="M5 3.5h10a1 1 0 011 1V18l-6-3.6L4 18V4.5a1 1 0 011-1z" fill="{% if post.id in saved_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  </button>
+</article>

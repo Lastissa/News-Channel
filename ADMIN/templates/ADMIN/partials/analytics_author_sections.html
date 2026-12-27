@@ -1,0 +1,222 @@
+{% comment %}
+  The Author lytics sections, shared by the control panel chamber and Author
+  Studio so the two cannot drift apart. `own_only` keeps only what belongs to
+  the signed-in author (no roster, no window totals, no compare).
+{% endcomment %}
+{% url 'control:analytics_author_detail' as admin_detail_url %}
+{% url 'control:analytics_author_likes' as admin_likes_url %}
+{% url 'control:analytics_portfolio_views' as admin_portfolio_url %}
+
+  {% if not own_only %}
+  <div class="analytics-author-window">
+    {% comment %} The window each figure is measured over, plus the free
+    "since" date that overrides the presets. {% endcomment %}
+    <div class="analytics-author-window-body"
+         id="analytics-author-kpis-body"
+         hx-get="{% url 'control:analytics_author_kpis' %}"
+         hx-trigger="{{ load_trigger|default:'load' }}, analytics:range from:body"
+         hx-include="#analytics-authors-form"
+         hx-swap="innerHTML"
+         aria-live="polite" aria-busy="true">
+      <p class="analytics-loading">Loading totals&hellip;</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="analytics-author-split{% if own_only %} is-single{% endif %}">
+
+    {% if not own_only %}
+    <section class="analytics-author-master is-collapsed" aria-labelledby="analytics-authors-title">
+      <header class="analytics-author-panel-head">
+        <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+        <h2 id="analytics-authors-title">Authors</h2>
+
+        <form class="analytics-author-range"
+              id="analytics-authors-form"
+              hx-get="{% url 'control:analytics_authors' %}"
+              hx-target="#analytics-authors-body"
+              hx-swap="innerHTML"
+              hx-trigger="change">
+          <label class="analytics-select">
+            <span class="analytics-visually-hidden">Date range</span>
+            <select name="range">
+              {% for value, label in author_ranges %}
+              <option value="{{ value }}"{% if value == default_author_range %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="analytics-since">
+            <span class="analytics-since-label">Since</span>
+            <input type="date" name="since" aria-label="Custom start date">
+          </label>
+        </form>
+        <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Authors" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </header>
+
+      <div class="analytics-collapse"><div class="analytics-collapse-inner">
+        <div class="analytics-authors" id="analytics-authors-body"
+             hx-get="{% url 'control:analytics_authors' %}"
+             hx-include="#analytics-authors-form"
+             hx-trigger="{{ load_trigger|default:'load' }}"
+             hx-swap="innerHTML"
+             aria-live="polite" aria-busy="true">
+          <p class="analytics-loading">Loading authors&hellip;</p>
+        </div>
+      </div></div>
+    </section>
+    {% endif %}
+
+    <section class="analytics-author-detail-panel{% if not own_only %} is-collapsed{% endif %}" id="analytics-author-detail-panel"
+             aria-labelledby="analytics-author-detail-title">
+      <header class="analytics-author-panel-head">
+        <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <h2 id="analytics-author-detail-title">Author detail</h2>
+        {% if own_only %}
+        <form class="analytics-author-range" id="analytics-authors-form">
+          <label class="analytics-select">
+            <span class="analytics-visually-hidden">Date range</span>
+            <select name="range">
+              {% for value, label in author_ranges %}
+              <option value="{{ value }}"{% if value == default_author_range %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="analytics-since">
+            <span class="analytics-since-label">Since</span>
+            <input type="date" name="since" aria-label="Custom start date">
+          </label>
+        </form>
+        {% endif %}
+        <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Author detail" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </header>
+
+      <div class="analytics-collapse"><div class="analytics-collapse-inner">
+        <div class="analytics-author-detail" id="analytics-author-detail-body"
+             data-author-detail-endpoint="{{ detail_url|default:admin_detail_url }}"
+             aria-live="polite" aria-busy="false">
+          <p class="analytics-author-detail-hint" data-author-detail-hint>
+            {% if own_only %}Loading your author detail&hellip;{% else %}Pick an author on the left to see their lytics{% endif %}
+          </p>
+        </div>
+      </div></div>
+    </section>
+
+  </div>
+
+  {% if not own_only %}
+  <section class="analytics-author-compare-panel is-collapsed" aria-labelledby="analytics-author-compare-title">
+    <header class="analytics-author-panel-head">
+      <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+      <h2 id="analytics-author-compare-title">Compare authors</h2>
+      <p class="analytics-panel-note">Head to head over a window you choose.</p>
+      <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Compare authors" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </header>
+
+    <div class="analytics-collapse"><div class="analytics-collapse-inner">
+      <div class="analytics-author-compare">
+        {% comment %} Two pickers and their own window. The comparison is
+        independent of the Authors panel, so a custom start/end pair can be
+        chosen here without changing the leaderboard beside it. Only a complete
+        pair overrides the preset; a half-filled pair falls back to the range. {% endcomment %}
+        <form class="analytics-compare-form"
+              id="analytics-author-compare-form"
+              hx-get="{% url 'control:analytics_author_compare' %}"
+              hx-target="#analytics-author-compare-body"
+              hx-swap="innerHTML"
+              hx-trigger="submit, change">
+
+          <div class="analytics-compare-window-row" role="group" aria-label="Comparison window">
+            <label class="analytics-select">
+              <span class="analytics-select-label">Preset</span>
+              <select name="range">
+                {% for value, label in author_ranges %}
+                <option value="{{ value }}"{% if value == default_author_range %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="analytics-select">
+              <span class="analytics-select-label">From</span>
+              <input type="date" name="start" aria-label="Comparison start date">
+            </label>
+            <label class="analytics-select">
+              <span class="analytics-select-label">To</span>
+              <input type="date" name="end" aria-label="Comparison end date">
+            </label>
+          </div>
+          <p class="analytics-compare-window-hint">Set both dates to use a custom window. A complete custom window overrides the range above.</p>
+
+          <div class="analytics-compare-pickers">
+            <label class="analytics-select">
+              <span class="analytics-select-label">Author A</span>
+              <select name="a">
+                <option value="">Pick an author&hellip;</option>
+                {% for author in compare_choices %}
+                <option value="{{ author.id }}">{{ author.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <span class="analytics-compare-vs" aria-hidden="true">VS</span>
+
+            <label class="analytics-select">
+              <span class="analytics-select-label">Author B</span>
+              <select name="b">
+                <option value="">Pick an author&hellip;</option>
+                {% for author in compare_choices %}
+                <option value="{{ author.id }}">{{ author.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <button type="submit" class="analytics-apply">Compare</button>
+          </div>
+        </form>
+
+        <div class="analytics-compare-body" id="analytics-author-compare-body"
+             aria-live="polite" aria-busy="false">
+          <p class="analytics-author-detail-hint">Pick two authors to see them side by side.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  {% endif %}
+
+  <section class="analytics-author-likes-panel is-collapsed" aria-labelledby="analytics-author-likes-title">
+    <header class="analytics-author-panel-head">
+      <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
+      <h2 id="analytics-author-likes-title">Likes- by name</h2>
+      <p class="analytics-panel-note">Every like comes from a signed-in reader, so each row carries a name. Newest first.</p>
+      <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Likes- by name" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </header>
+
+    <div class="analytics-collapse"><div class="analytics-collapse-inner">
+      <div class="analytics-author-likes" id="analytics-author-likes-body"
+           hx-get="{{ likes_url|default:admin_likes_url }}"
+           hx-include="#analytics-authors-form"
+           hx-trigger="{{ load_trigger|default:'load' }}, analytics:range from:body"
+           hx-swap="innerHTML"
+           aria-live="polite" aria-busy="true">
+        <p class="analytics-loading">Loading likes&hellip;</p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="analytics-author-likes-panel is-collapsed" aria-labelledby="analytics-portfolio-views-title">
+    <header class="analytics-author-panel-head">
+      <span class="analytics-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+      <h2 id="analytics-portfolio-views-title">Portfolio views</h2>
+      <p class="analytics-panel-note">How often {% if own_only %}your portfolio{% else %}each author's portfolio{% endif %} was opened, day by day. An author opening their own portfolio will not be never counted.</p>
+      <button type="button" class="analytics-collapse-btn" data-collapse aria-expanded="false" aria-label="Expand Portfolio views" title="Expand"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </header>
+
+    <div class="analytics-collapse"><div class="analytics-collapse-inner">
+      <div class="analytics-chart-body" id="analytics-portfolio-views-body"
+           hx-get="{{ portfolio_url|default:admin_portfolio_url }}"
+           hx-trigger="{{ load_trigger|default:'load' }}"
+           hx-swap="innerHTML"
+           aria-live="polite" aria-busy="true">
+        <p class="analytics-loading">Loading views&hellip;</p>
+      </div>
+    </div></div>
+  </section>
+

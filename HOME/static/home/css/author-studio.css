@@ -462,3 +462,17 @@
 @media (prefers-reduced-motion: reduce) {
   .studio-skeleton-content i { animation: none; }
 }
+
+/* Author lytics sections under the studio analytics. The few base rules the
+   control panel gets from panel.css are repeated here, scoped to the studio. */
+.author-studio .panel-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.studio-lytics .ic {
+  width: 18px; height: 18px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+}
+.studio-lytics .panel-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.studio-lytics.analytics-shell { max-width: none; padding: 0; margin-top: 24px; }
+.studio-lytics .analytics-author-split.is-single { grid-template-columns: minmax(0, 1fr); }

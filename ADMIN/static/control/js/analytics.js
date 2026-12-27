@@ -800,7 +800,7 @@
         '</div>'
       );
     }
-    function loadAuthor(authorId, pages) {
+    function loadAuthor(authorId, pages, quiet) {
       if (!authorId || !detailUrl) return;
       currentAuthor = authorId;
       currentPages = pages || currentPages || { stories_page: "", likes_page: "" };
@@ -809,7 +809,7 @@
       markRow(authorId);
       detailBody.setAttribute("aria-busy", "true");
       if (window.AnalyticsCollapse) window.AnalyticsCollapse.open(detailPanel);
-      scrollPanelIntoView();
+      if (!quiet) scrollPanelIntoView();
       detailBody.innerHTML = buildAuthorSkeleton();
       var url = detailUrl + "?author=" + encodeURIComponent(authorId) +
         "&range=" + encodeURIComponent(currentRange());
@@ -844,6 +844,11 @@
           detailBody.innerHTML = '<p class="analytics-reading-empty">Couldn\'t load this author. Try again.</p>';
         });
     }
+    window.AnalyticsAuthor = {
+      load: function (authorId) {
+        loadAuthor(String(authorId), { stories_page: "", likes_page: "" }, true);
+      }
+    };
     document.addEventListener("click", function (event) {
       var repage = event.target.closest && event.target.closest("[data-author-repage]");
       if (repage) {

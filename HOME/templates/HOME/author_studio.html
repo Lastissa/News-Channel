@@ -3,6 +3,9 @@
 
 {% block adsense %}{% endblock %}
 {% block show_Wrap %}{% endblock show_Wrap %}
+{% block splash %}{% endblock splash %}
+
+
 {% block title %}Author Studio | {{ project_name }}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
@@ -159,6 +162,18 @@
         {% if analytics_loaded %}{% include "HOME/partials/profile_analytics_panel.html" %}{% endif %}
       </div>
     </div>
+
+    {% comment %} Outside the swapped panel so its filters survive a period change. {% endcomment %}
+    <svg class="panel-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M18 7h2v13H7"/></symbol>
+    </svg>
+    <div class="analytics-shell studio-lytics" data-analytics data-author-root
+         data-studio-lytics data-own-author="{{ request.user.pk }}">
+      {% include "ADMIN/partials/analytics_author_sections.html" %}
+    </div>
   </section>
 </section>
 {% endblock %}
@@ -166,7 +181,9 @@
 {% block extra_head %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'home/css/profile-analytics.css' %}?v=20261227-01">
-<link rel="stylesheet" href="{% static 'home/css/author-studio.css' %}?v=20261227-02">
+<link rel="stylesheet" href="{% static 'control/css/analytics-tokens.css' %}">
+<link rel="stylesheet" href="{% static 'control/css/analytics.css' %}?v=20261204-1">
+<link rel="stylesheet" href="{% static 'home/css/author-studio.css' %}?v=20261227-03">
 {% endblock %}
 
 {% block extra_scripts %}
@@ -174,6 +191,10 @@
 <script src="{% static 'home/js/htmx.min.js' %}?v=20261106-1" defer></script>
 <script src="{% static 'home/js/profile-analytics.js' %}?v=20261227-01" defer></script>
 <script src="{% static 'home/js/author-studio.js' %}?v=20261227-01" defer></script>
+<script src="{% static 'control/js/vendor/apexcharts.min.js' %}" defer></script>
+<script src="{% static 'control/js/analytics_apex.js' %}" defer></script>
+<script src="{% static 'control/js/analytics.js' %}?v=20261227-1" defer></script>
+<script src="{% static 'home/js/studio-lytics.js' %}?v=20261227-1" defer></script>
 {% endblock %}
 
 {% block footer %}{% endblock footer %}

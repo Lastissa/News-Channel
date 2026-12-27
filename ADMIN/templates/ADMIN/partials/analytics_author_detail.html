@@ -10,6 +10,7 @@
   own, so a prolific author stays a panel you read rather than one you scroll.
 {% endcomment %}
 {% load l10n %}
+{% url 'control:analytics_author_performance' as admin_performance_url %}
 {% if detail %}
 <header class="analytics-author-profile">
   <span class="analytics-member-avatar analytics-member-avatar--lg{% if not detail.profile_img %} analytics-member-avatar--initial{% endif %}">
@@ -28,9 +29,11 @@
       &middot; {{ detail.followers }} follower{{ detail.followers|pluralize }}
     </p>
   </div>
+  {% if not own_only %}
   <button type="button" class="analytics-compare-start"
           data-compare-author="{{ detail.id }}"
           aria-label="Compare {{ detail.name }} with another author">Compare</button>
+  {% endif %}
 </header>
 
 <ul class="analytics-author-stats">
@@ -166,7 +169,7 @@
 
   <form class="analytics-controls"
         id="analytics-author-performance-form"
-        hx-get="{% url 'control:analytics_author_performance' %}"
+        hx-get="{{ performance_url|default:admin_performance_url }}"
         hx-target="#analytics-author-performance-body"
         hx-swap="innerHTML"
         hx-trigger="change, submit">

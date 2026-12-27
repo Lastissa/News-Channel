@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block splash %}{% endblock splash %}
+{% block show_Wrap %}{% endblock show_Wrap %}
+{% block floating_social %}{% endblock floating_social %}
+
+{% block title %}{{ project_name }} Latest Stories{% if page_obj.number > 1 %} | Page {{ page_obj.number }}{% endif %}{% endblock %}
+{% block og_title %}{{ project_name }} Latest Stories{% endblock %}
+{% block meta_description %}{{ project_name }} latest stories, newest first{% if page_obj.number == 1 and page_obj.object_list %}: {{ page_obj.object_list.0.heading|truncatechars:90 }}{% endif %}. Verified news from Nigeria and beyond.{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/css/latest.css' %}?v=20261227-1">
+{% endblock extra_head %}
+
+{% block structured_data %}
+{{ block.super }}
+<script type="application/ld+json">{{ latest_schema_json|safe }}</script>
+{% endblock structured_data %}
+
+{% block content %}
+<div class="lx" id="top">
+  <header class="lx-mast">
+    <h1 id="headline"><small>{{ project_name }}</small> Latest <em>stories</em></h1>
+  </header>
+
+  {% if page_obj.object_list %}
+  <div class="lx-lead">
+    {% include "HOME/partials/_latest_tile.html" with post=page_obj.object_list.0 loading="eager" %}
+  </div>
+
+  {% with rail=page_obj.object_list|slice:"1:6" river=page_obj.object_list|slice:"6:" %}
+  {% if rail %}
+  <section class="lx-section" aria-labelledby="lx-just-in">
+    <div class="lx-head"><h2 id="lx-just-in">Just in</h2><span aria-hidden="true">&rarr;</span></div>
+    <div class="lx-rail" tabindex="0">
+      {% for post in rail %}{% include "HOME/partials/_latest_tile.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if river %}
+  <section class="lx-section" aria-labelledby="lx-more">
+    <div class="lx-head"><h2 id="lx-more">Keep reading</h2></div>
+    <div class="lx-river">
+      {% for post in river %}{% include "HOME/partials/_latest_tile.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% endwith %}
+  {% else %}
+  <p class="empty-state">No stories published yet. Check back shortly.</p>
+  {% endif %}
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="story-pagination" aria-label="Latest story pages">
+    {% if page_obj.has_previous %}
+      <a class="story-page-btn page-nav" href="?page={{ page_obj.previous_page_number }}#headline" aria-label="Go to previous page">Prev</a>
+    {% endif %}
+    {% for page_num in page_range %}
+      {% if page_num == page_obj.paginator.ELLIPSIS %}
+        <span class="story-page-btn is-ellipsis" aria-hidden="true">{{ page_num }}</span>
+      {% else %}
+        <a class="story-page-btn {% if page_num == page_obj.number %}is-active{% endif %}"
+           href="?page={{ page_num }}#headline" aria-label="Go to page {{ page_num }}"
+           {% if page_num == page_obj.number %}aria-current="page"{% endif %}>{{ page_num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a class="story-page-btn page-nav" href="?page={{ page_obj.next_page_number }}#headline" aria-label="Go to next page">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
