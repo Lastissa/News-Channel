@@ -254,10 +254,15 @@ class RegisterView(View):
         #   enforced when a confirm value was actually sent, so both forms stay safe.
         confirm = (request.POST.get("password_confirm") or "").strip()
 
+        #I want to ban email that include yahoo or aol as their domain name - in the future i might use dnspython but i do not want to wrap around my project adtional latency issue
+        invalid_email = ['yahoo.com', 'aol.com']
+        
         if not email or not password:
             error = "Email and password are required."
         elif "@" not in email:
             error = "Enter a valid email address."
+        elif email.split("@")[1] in invalid_email:
+            error = "Email domain banned because of bot."
         elif confirm and password != confirm:
             error = "Passwords do not match."
         elif len(password) < 6:
