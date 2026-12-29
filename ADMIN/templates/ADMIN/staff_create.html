@@ -150,6 +150,37 @@
         </div>
       </form>
     </section>
+
+    <section class="profile-card staff-convert-card" data-staff-demote-card>
+      <div class="panel-header">
+        <h3>Demote staff -&gt; Regular user</h3>
+        <span class="panel-tag">Admin Only.</span>
+      </div>
+
+      <form class="staff-convert-search-form" method="post"
+            action="{% url 'control:staff_demote_search' %}" data-staff-demote-search-form>
+        {% csrf_token %}
+        <div class="staff-field staff-field-wide">
+          <label for="staff-demote-email">Staff email</label>
+          <div class="staff-convert-search-row">
+            <input id="staff-demote-email" type="email" name="email" maxlength="254"
+                   placeholder="staff@example.com" autocomplete="off" required>
+            <button type="submit" class="profile-action-btn">Search staff</button>
+          </div>
+          <small>Removes the staff profile and staff tag. Their stories are hidden, not deleted.</small>
+        </div>
+      </form>
+
+      <form class="staff-convert-form" method="post" action="{% url 'control:staff_demote' %}"
+            data-staff-demote-form hidden>
+        {% csrf_token %}
+        <p class="staff-convert-match staff-field-wide" data-staff-demote-match></p>
+        <input type="hidden" name="email" data-staff-demote-confirmed-email>
+        <div class="staff-form-actions staff-field-wide">
+          <button type="submit" class="profile-action-btn danger">Demote to regular user</button>
+        </div>
+      </form>
+    </section>
   </div>
 </section>
 {% endblock %}

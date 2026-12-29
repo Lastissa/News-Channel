@@ -2556,7 +2556,7 @@ def author_choices():
     the full roster, not just the page currently on screen. Names follow the
     same rule as everywhere else: the staff full name, then the masked email.
     """
-    authors = list(Auth.objects.filter(blogs__isnull=False).distinct())
+    authors = list(Auth.objects.filter(pk__in=Blog.objects.values("author_id")))
     names = _author_names(authors)
     rows = [
         {"id": author.pk, "name": names.get(author.pk) or _mask_email(author.email) or "Unknown"}

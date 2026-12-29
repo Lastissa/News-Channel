@@ -2024,6 +2024,65 @@
         });
     });
   }
+  var demoteCard = document.querySelector("[data-staff-demote-card]");
+  if (demoteCard) {
+    var demoteSearch = demoteCard.querySelector("[data-staff-demote-search-form]");
+    var demoteForm = demoteCard.querySelector("[data-staff-demote-form]");
+    var demoteMatch = demoteCard.querySelector("[data-staff-demote-match]");
+    var demoteEmail = demoteCard.querySelector("[data-staff-demote-confirmed-email]");
+    var demoteToast = function (text, kind) {
+      if (typeof window.bottomtoast === "function") window.bottomtoast(text, kind);
+    };
+    var demotePost = function (form, onSuccess, failText) {
+      var button = form.querySelector('button[type="submit"]');
+      if (button.disabled) return;
+      button.disabled = true;
+      button.classList.add("is-pending");
+      fetch(form.action, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCookie("csrftoken"),
+          "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json",
+        },
+        credentials: "same-origin",
+        body: new FormData(form),
+      })
+        .then(readJsonResponse)
+        .then(function (result) {
+          if (result.ok) onSuccess(result.payload);
+          else demoteToast(result.payload.detail || failText, "error");
+        })
+        .catch(function () {
+          demoteToast("Connection issue. " + failText, "error");
+        })
+        .then(function () {
+          button.disabled = false;
+          button.classList.remove("is-pending");
+        });
+    };
+    demoteSearch.querySelector('input[name="email"]').addEventListener("input", function () {
+      demoteForm.hidden = true;
+      demoteEmail.value = "";
+    });
+    demoteSearch.addEventListener("submit", function (event) {
+      event.preventDefault();
+      demoteForm.hidden = true;
+      demotePost(demoteSearch, function (payload) {
+        var count = payload.stories_count;
+        demoteEmail.value = payload.email;
+        demoteMatch.textContent = payload.name + " (" + payload.email + "). " +
+          count + (count === 1 ? " story" : " stories") + " will be hidden.";
+        demoteForm.hidden = false;
+      }, "Could not find that staff account.");
+    });
+    demoteForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      demotePost(demoteForm, function (payload) {
+        window.location.href = payload.redirect_to;
+      }, "The account was not demoted.");
+    });
+  }
   var convertCard = document.querySelector("[data-staff-convert-card]");
   if (convertCard) {
     var searchForm = convertCard.querySelector("[data-staff-convert-search-form]");

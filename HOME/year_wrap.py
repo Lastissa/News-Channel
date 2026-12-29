@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from AUTHENTICATION.models import Auth
-from BLOG.models import Blog, BlogLike, Comment, StoryView, get_category_choices
+from BLOG.models import Blog, BlogLike, Comment, StoryView, get_category_choices, public_story_q
 from HOME.models import Bookmark, CategorySubscription, ReadingHistory
 from SERVICE_INTERNAL.sessions import live_sessions_for
 from STAFF.models import StaffProfile
@@ -212,7 +212,7 @@ def build_reader_wrap(user, today=None):
     start, end = _year_window(user, today)
     pending = _pending_views(start, end)
     user_views = _in_date_range(
-        StoryView.objects.filter(user_id=user.pk),
+        StoryView.objects.filter(public_story_q("blog__"), user_id=user.pk),
         "created_at",
         start,
         end,
@@ -298,7 +298,7 @@ def build_reader_wrap(user, today=None):
             )
         story_details.setdefault(story_id, story)
 
-    first_view = StoryView.objects.filter(user_id=user.pk).order_by(
+    first_view = StoryView.objects.filter(public_story_q("blog__"), user_id=user.pk).order_by(
         "created_at", "pk"
     ).values(
         "created_at",

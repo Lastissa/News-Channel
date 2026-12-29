@@ -429,6 +429,49 @@ def true_delete_account(user, *, reason="true_delete"):
     return True
 
 
+# --- Demotion to regular user -------------------------------------------
+
+
+def refresh_author_story_caches(user):
+    """Clear every cache that could still show (or still miss) this author's
+    stories. Used when the staff tag is removed or given back."""
+    from BLOG.models import Blog
+    from SERVICE_INTERNAL.cache_keys import STORY_FEED_CACHE_KEY
+
+    slugs = Blog.all_objects.filter(author=user).values_list("slug", flat=True)
+    cache.delete_many([f"blog-{slug}" for slug in slugs if slug])
+    cache.delete(STORY_FEED_CACHE_KEY)
+    invalidate_account_caches()
+
+
+def demote_to_member(user, *, actor):
+    """Turn a staff account into a regular user: delete the staff profile and
+    remove the staff tags. Stories are kept and hidden (BLOG.models)."""
+    from AUTHENTICATION.models import Auth
+    from STAFF.models import StaffProfile
+
+    with transaction.atomic():
+        account = Auth.objects.select_for_update().get(pk=user.pk)
+        name = _staff_display_name(account) or account.email
+        StaffProfile.all_objects.filter(auth=account).delete()
+        account.is_staff = False
+        account.is_admin = False
+        account.is_ads_staff = False
+        account.save(update_fields=["is_staff", "is_admin", "is_ads_staff"])
+
+    #   "Demoted" is stored as written: adding it to the model choices would
+    #   need a migration, and the PANEL log prints the raw value fine.
+    _write_audit_log(
+        account,
+        "Demoted",
+        f"Former staff name: {name}\nEmail: {account.email}",
+        actor=actor,
+    )
+    info_logger(msg=f"STAFF DEMOTED: {account.email} by {actor.email}")
+    refresh_author_story_caches(account)
+    return account
+
+
 # --- Cache-backed deletion verification ---------------------------------
 
 

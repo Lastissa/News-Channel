@@ -9,6 +9,10 @@ class BlogAdmin(admin.ModelAdmin):
     this (HOME.views.ProfilePublishedDeleteView -> _release_story_image); this
     stops the hidden _admin/ backdoor from orphaning the same asset."""
 
+    def get_queryset(self, request):
+        #   superusers still manage the hidden stories of demoted authors
+        return Blog.all_objects.all()
+
     def delete_model(self, request, obj):
         #   Deferred: HOME.views imports BLOG.models, so a module-level import
         #   here would be a cycle.

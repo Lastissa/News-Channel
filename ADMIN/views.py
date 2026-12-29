@@ -43,7 +43,12 @@ from SERVICE_INTERNAL.analytics_buffer import (
     pending_advert_event_counts,
     pending_advert_event_rows,
 )
-from SERVICE_INTERNAL.account_lifecycle import hibernate_account, restore_account
+from SERVICE_INTERNAL.account_lifecycle import (
+    demote_to_member,
+    hibernate_account,
+    refresh_author_story_caches,
+    restore_account,
+)
 from ADMIN.models import AccountActionLog
 from ARCHIVE.models import ArchiveImage, ArchiveVisibility
 from SERVICE_INTERNAL.config import StaffConfig
@@ -276,7 +281,7 @@ def _unknown_author_stories(limit=50):
     uses ``all_objects`` here and links each row to the live public story.
     """
     stories = (
-        Blog.all_objects.filter(author__deleted_at__isnull=False)
+        Blog.objects.filter(author__deleted_at__isnull=False)
         .select_related("author")
         .order_by("-date_created")[:limit]
     )
@@ -291,7 +296,7 @@ def _unknown_author_stories(limit=50):
         }
         for story in stories
     ]
-    total = Blog.all_objects.filter(author__deleted_at__isnull=False).count()
+    total = Blog.objects.filter(author__deleted_at__isnull=False).count()
     return rows, total
 
 def _staff_account_or_404(staff_id, include_deleted=False):
@@ -938,6 +943,88 @@ def _staff_conversion_error(account):
     return None
 
 
+def _staff_demotion_error(actor, account):
+    if account is None:
+        return "user does not exist", 404
+    if account.deleted_at:
+        return "Restore this deactivated account before demoting it.", 409
+    if account.pk == actor.pk:
+        return "You cannot demote your own account.", 403
+    if account.is_superuser:
+        return "A superuser account cannot be demoted here.", 403
+    if account.is_admin and not actor.is_superuser:
+        return "Only a superuser can demote an admin account.", 403
+    if not (account.is_staff or account.is_admin or StaffProfile.objects.filter(auth=account).exists()):
+        return "This account is already a regular user.", 409
+    return None
+
+
+class StaffDemoteSearchView(View):
+    """Admin-only lookup of a staff account before demoting it."""
+
+    def post(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        remaining_seconds, limited = is_rate_limited(request, 30, 20)
+        if limited:
+            return JsonResponse(
+                {"detail": f"Too many requests. Try again in {remaining_seconds} seconds."},
+                status=429,
+            )
+
+        email = (request.POST.get("email") or "").strip()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({"detail": "Enter a valid email address."}, status=400)
+
+        account = Auth.everyone.filter(email__iexact=email).first()
+        error = _staff_demotion_error(request.user, account)
+        if error:
+            return JsonResponse({"detail": error[0]}, status=error[1])
+
+        profile = StaffProfile.objects.filter(auth=account).first()
+        return JsonResponse(
+            {
+                "detail": "Staff account found.",
+                "email": account.email,
+                "name": (profile.full_name if profile else "") or account.email,
+                "stories_count": Blog.all_objects.filter(author=account).count(),
+            },
+            status=200,
+        )
+
+
+class StaffDemoteView(View):
+    """Delete the staff profile and staff tags. Nothing else is deleted."""
+
+    def post(self, request):
+        if not admin_only(request.user):
+            return JsonResponse({"detail": "Admin access is required."}, status=403)
+
+        remaining_seconds, limited = is_rate_limited(request, 30, 20)
+        if limited:
+            return JsonResponse(
+                {"detail": f"Too many requests. Try again in {remaining_seconds} seconds."},
+                status=429,
+            )
+
+        email = (request.POST.get("email") or "").strip()
+        account = Auth.everyone.filter(email__iexact=email).first() if email else None
+        error = _staff_demotion_error(request.user, account)
+        if error:
+            return JsonResponse({"detail": error[0]}, status=error[1])
+
+        demote_to_member(account, actor=request.user)
+        detail = f"{account.email} is now a regular user. Their stories are hidden, not deleted."
+        messages.success(request, detail)
+        return JsonResponse(
+            {"detail": detail, "redirect_to": reverse("control:staff_create")},
+            status=200,
+        )
+
+
 class StaffConvertSearchView(View):
     """Admin-only lookup for a live, regular account that can become an author."""
 
@@ -1025,6 +1112,9 @@ class StaffConvertView(View):
                 {"detail": "This account already has an author profile."},
                 status=409,
             )
+
+        #   a previously demoted author gets their hidden stories back at once
+        refresh_author_story_caches(account)
 
         role_label = dict(StaffConfig.role_choices()).get(role, role)
         info_logger(
@@ -2559,7 +2649,7 @@ class PanelUnknownAuthorDeleteView(View):
         story.delete()
         _release_story_image(image_public_id)
 
-        remaining = Blog.all_objects.filter(author__deleted_at__isnull=False).count()
+        remaining = Blog.objects.filter(author__deleted_at__isnull=False).count()
         info_logger(
             msg=f"PANEL: unknown-author story {blog_id} ({heading}) deleted by {request.user.email}"
         )

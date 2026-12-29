@@ -566,7 +566,7 @@ def _posts_using(item):
     from BLOG.models import Blog
 
     return list(
-        Blog.objects.filter(Q(content__contains=path) | Q(image_1__contains=path)).values_list("heading", flat=True)[:5]
+        Blog.all_objects.filter(Q(content__contains=path) | Q(image_1__contains=path)).values_list("heading", flat=True)[:5]
     )
 
 

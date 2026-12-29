@@ -122,13 +122,24 @@ def get_category_choices():
         return []
 
 
+def public_story_q(prefix=""):
+    """Stories whose author still carries a staff tag. Demoting an author to a
+    regular user hides their stories without deleting them, and re-converting
+    the account brings them back. `prefix` is for joins, e.g. "blog__"."""
+    from AUTHENTICATION.models import Auth
+
+    authors = Auth.everyone.filter(
+        models.Q(is_staff=True) | models.Q(is_admin=True) | models.Q(is_superuser=True)
+    )
+    return models.Q(**{f"{prefix}author_id__in": authors.values("pk")})
+
+
 class LiveBlogManager(models.Manager):
-    """Public stories remain visible even for hibernated/deleted authors; public
-    surfaces anonymize identity. (Legacy soft-deleted accounts are treated as
-    hibernated.)"""
+    """Stories of hibernated/deleted authors stay visible and are anonymized on
+    public surfaces. Stories of demoted authors (no staff tag) are hidden."""
 
     def get_queryset(self):
-        return super().get_queryset()
+        return super().get_queryset().filter(public_story_q())
 
 
 class Blog(models.Model):
@@ -214,7 +225,7 @@ class Blog(models.Model):
     date_created = models.DateTimeField(auto_now_add=True)
 
     objects = LiveBlogManager()
-    all_objects = models.Manager()   #   includes stories of soft-deleted authors (admin screens only)
+    all_objects = models.Manager()   #   includes hidden stories of demoted authors (admin and cleanup only)
 
     class Meta:
         constraints = [
@@ -242,7 +253,7 @@ class Blog(models.Model):
         super().save(*args, **kwargs)
         if is_new and not self.slug:
             base = slugify(self.heading)[:340] or "story"
-            Blog.objects.filter(pk=self.pk).update(slug=f"{base}-{self.pk}")
+            Blog.all_objects.filter(pk=self.pk).update(slug=f"{base}-{self.pk}")
             self.slug = f"{base}-{self.pk}"
 
     @property

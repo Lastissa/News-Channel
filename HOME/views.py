@@ -29,7 +29,7 @@ from django.views import View
 
 from ARCHIVE.models import ArchiveImage
 from AUTHENTICATION.models import Auth, UserSession
-from BLOG.models import Blog, Comment, get_category_choices
+from BLOG.models import Blog, Comment, get_category_choices, public_story_q
 from HOME.author_analytics import (
     author_name,
     author_pool,
@@ -627,7 +627,7 @@ def _continue_recent_stories(user, exclude_ids=None):
     from HOME.models import ReadingHistory
 
     exclude_ids = set(exclude_ids or ())
-    rows = ReadingHistory.objects.filter(user=user).select_related("blog")
+    rows = ReadingHistory.objects.filter(public_story_q("blog__"), user=user).select_related("blog")
     if exclude_ids:
         rows = rows.exclude(blog_id__in=exclude_ids)
     rows = rows.order_by("-read_at", "-pk")[:CONTINUE_RECENT_COUNT]
@@ -3528,7 +3528,7 @@ class ProfileBookmarksView(View):
 
         search_query = (request.GET.get("q") or "").strip()[:100]
         page_number = _resolve_page_number(request.GET.get("page"), default=1)
-        bookmarks_qs = Bookmark.objects.filter(user=request.user).select_related("blog").order_by("-created_at")
+        bookmarks_qs = Bookmark.objects.filter(public_story_q("blog__"), user=request.user).select_related("blog").order_by("-created_at")
         if search_query:
             bookmarks_qs = bookmarks_qs.filter(blog__heading__icontains=search_query)
 
@@ -3658,7 +3658,7 @@ class ProfileCommentsView(View):
             return JsonResponse({"detail": "Please sign in to view comments."}, status=401)
 
         page_number = _resolve_page_number(request.GET.get("page"), default=1)
-        comments_qs = Comment.objects.filter(author=request.user).select_related("blog").order_by("-id")
+        comments_qs = Comment.objects.filter(public_story_q("blog__"), author=request.user).select_related("blog").order_by("-id")
         paginator = Paginator(comments_qs, 5)
         if page_number > paginator.num_pages and paginator.num_pages:
             raise Http404("Page not found.")
@@ -3820,7 +3820,8 @@ def _release_story_image(public_id):
     """
     if not public_id:
         return
-    if Blog.objects.filter(image_public_id=public_id).exists():
+    #   all_objects: a hidden story still owns its picture
+    if Blog.all_objects.filter(image_public_id=public_id).exists():
         info_logger(msg=f"STORY IMAGE KEPT: {public_id} is still used by another story")
         return
     if not destroy_archive_asset(public_id, "image"):
@@ -4231,7 +4232,7 @@ class ProfileView(View):
         ).exists()
 
         profile = StaffProfile.objects.filter(auth=request.user).first()
-        comments_qs = Comment.objects.filter(author=request.user).select_related("blog").order_by("-id")
+        comments_qs = Comment.objects.filter(public_story_q("blog__"), author=request.user).select_related("blog").order_by("-id")
         comments_page_number = _resolve_page_number(request.GET.get("comments_page"), default=1)
         comments_paginator = Paginator(comments_qs, 5)
         if comments_page_number > comments_paginator.num_pages and comments_paginator.num_pages:
@@ -4651,8 +4652,8 @@ def _delete_placard_context(request, step=DELETE_PLACARD_STEPS, **extra):
         "send_code_endpoint": reverse("home:profile_delete_send_code"),
         "account_email": request.user.email,
         "stories_count": Blog.objects.filter(author=request.user).count(),
-        "comments_count": Comment.objects.filter(author=request.user).count(),
-        "bookmarks_count": Bookmark.objects.filter(user=request.user).count(),
+        "comments_count": Comment.objects.filter(public_story_q("blog__"), author=request.user).count(),
+        "bookmarks_count": Bookmark.objects.filter(public_story_q("blog__"), user=request.user).count(),
         "has_staff_profile": profile is not None,
         "is_staff_user": staff_only(request.user),
         "requires_password": requires_password,

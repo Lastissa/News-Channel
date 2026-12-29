@@ -33,7 +33,7 @@
   {% with rail=page_obj.object_list|slice:"1:6" river=page_obj.object_list|slice:"6:" %}
   {% if rail %}
   <section class="lx-section" aria-labelledby="lx-just-in">
-    <div class="lx-head"><h2 id="lx-just-in">Just in</h2><span aria-hidden="true">&rarr;</span></div>
+    <div class="lx-head"><h2 id="lx-just-in">Recent</h2><span aria-hidden="true">&rarr;</span></div>
     <div class="lx-rail" tabindex="0">
       {% for post in rail %}{% include "HOME/partials/_latest_tile.html" %}{% endfor %}
     </div>

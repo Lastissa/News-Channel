@@ -74,6 +74,7 @@ class YearWrapTests(TestCase):
         partner = Auth.objects.create_user(
             email="partner-private@example.com",
             profile_img="https://example.com/partner.jpg",
+            is_staff=True,   #   stories of accounts without a staff tag are hidden
         )
         author = Auth.objects.create_user(email="wrap-stories@example.com", is_staff=True)
         StaffProfile.objects.create(auth=author, gender="M", full_name="Story Author")
