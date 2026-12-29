@@ -44,7 +44,7 @@ class StaffConfig:
     """
 
     #   ROLES THAT CAN NEVER BE HANDED OUT FROM THE ADMIN PANEL
-    PROTECTED_ROLES = {"FOUNDER"}
+    PROTECTED_ROLES = {"FOUNDER", "CO-FOUNDER"}
 
     @staticmethod
     def role_choices(include_protected=False):
