@@ -672,6 +672,16 @@ class EngagementEmailCopyTests(TestCase):
         self.assertIn(f'href="{About.domain}/profile/"', html)
         self.assertNotIn("<p>Hi,</p>", html)
 
+    def test_newsletter_confirmation_includes_a_working_unsubscribe_link(self):
+        _, html = self._capture(_try_send_newsletter_subscribe_email, "reader@example.com")
+
+        unsubscribe_link = f'{About.domain}/unsubscribe/?type=author_post&email=reader%40example.com'
+        self.assertIn(f'<a href="{unsubscribe_link}">Unsubscribe</a>', html)
+        self.assertEqual(
+            parse_qs(urlsplit(unsubscribe_link).query),
+            {"type": ["author_post"], "email": ["reader@example.com"]},
+        )
+
 
 class CategoryEmailPreferenceTests(QuietTestCase):
     """The profile email-category control: an opt-in set that defaults to

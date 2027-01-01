@@ -1,16 +1,17 @@
 # ABUREPORT SERVICE FEATURE
 
-This feature is a coming release in late December / early January that allows our users to get WAEC tokens, JAMB e-PINs, and buy past questions (JAMB, WAEC, tertiary institutions, etc.) on AbuReport at very cheap and affordable rates.
+This feature is a coming release in late December / early January that allows our users to get WAEC tokens, JAMB e-PINs, and buy past questions (JAMB each subject, WAEC eah subject, tertiary institutions, etc.) on AbuReport at very cheap and affordable rates.
 
 ## SERVICE INFRASTRUCTURE
 
-* **Primary payment gateway:** UNKNOWN
+* **Primary payment gateway:** STILL DECIDING
 * **Primary merchant for tokens:** UNKNOWN
-* **Primary webhookurl**: call a function that return the right webhook url successfully.
+* **Notification webhookurl**: Telegram to notify me a user have paid
 * **Payment verification:** Serverside verification + webhook validation.
-* **Service fulfilment:** Automated API integration with merchant + provisions for manual fulfilment where necessary.
+* **Service fulfilment:** Manual response by service_manager / admins
 * **Transaction currency:** Nigerian Naira (NGN).
-* **Customer access:** Registered AbuReport users.
+* **Customer access:** Verified AbuReport users.
+* **Who Can Respond to Buys**: service_manager (bool in auth) OR admins
 
 <p style="color:red;font-weight:bold;">NB: USER  NEED TO CREATE VERIFIED ACCOUNT SO WE CAN HELP TRACK ORDERS AND AVOID LOSS OF MONEY</p>
 <p style="color:yellow;font-weight:bolder;">ONE TIME VERIFICATION EMAIL LINK WILL BE SENT TO EVERYONE AS A NEW FEILD WILL BE CREATED TO BE SURE THAT THE EMAIL HAVE BEEN ACTIVATED</p>

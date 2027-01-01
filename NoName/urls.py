@@ -89,7 +89,7 @@ class DecoyAdmin(View):
         )
         if limited:
             return JsonResponse(
-                {"detail": f"Too many admin probes. Try again in {remaining} seconds."},
+                {"detail": f"Too many . Try again in {remaining} seconds."},
                 status=429,
             )
         return None

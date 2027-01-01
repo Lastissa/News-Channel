@@ -4,7 +4,7 @@ from requests import post, RequestException
 
 from django.conf import settings
 def webhookUrl():
-    return getattr(settings, 'SLACK_WEBHOOK_URL', None)
+    return getattr(settings, 'TELEGRAM_WEBHK_URL', None)
 
 
 def msg_body(text,exceutor = "DEFAULT", *args, **kwargs):

@@ -367,7 +367,7 @@ def _try_send_newsletter_subscribe_email(email: str):
         title="Subscription Confirmed",
         main_content=main_content,
         end_note=f"Welcome aboard,You received this mail because you just signed up for our newsletter. If it was a mistake, click the unsuscribe button below so we wont send you any new story email. We do nt like spamming people. <br>{About.project_name} Team",
-        unsubscribe_query=None,
+        unsubscribe_query=f"type=author_post&email={quote(email)}",
     )
     _dispatch_email(email, subject, html_message)
     info_logger(msg=f"EMAIL: newsletter subscribe confirmation sent to {email}")
