@@ -4970,7 +4970,8 @@ class UnsubscribeView(View):
         return self._page(request, "done", kind, email)
 
 MOST_VIEWED_COUNT = 3
-
+from django.utils import timezone
+from datetime import timedelta
 class MostViewedView(View):
     """JSON for the home page's "Most viewed" rail (see
     HOME/static/home/js/most-viewed.js)."""
@@ -4978,7 +4979,7 @@ class MostViewedView(View):
     def get(self, request):
         from ARCHIVE.templatetags.archive_extras import cloudinary_image
 
-        posts = cache_or_run("most-viewed-popular-stories", lambda: Blog.objects.select_related("author__staffprofile").order_by("-views", "-date_created")[:MOST_VIEWED_COUNT], timeout=30)
+        posts = cache_or_run("most-viewed-popular-stories", lambda: Blog.objects.filter(date_created__gte = timezone.now() - timedelta(days=30)).select_related("author__staffprofile").order_by("-views", "-date_created")[:MOST_VIEWED_COUNT], timeout=30)
 
         results = [
             {
