@@ -114,24 +114,34 @@ class DecoyAdmin(View):
     def _notify(self, request):
         user_agent = (request.META.get("HTTP_USER_AGENT") or "").strip()
         bot = is_bot_request(request)
+        details = {
+            "agent": self._agent_label(request, user_agent, bot),
+            "request_type": "bot" if bot else "human",
+            "ip_addr": get_client_ip(request),
+            "method": request.method,
+            "path": request.path,
+            "host": request.get_host(),
+            "scheme": request.scheme,
+            "query_string": request.META.get("QUERY_STRING", ""),
+            "referrer": request.META.get("HTTP_REFERER", ""),
+            "user_agent": user_agent,
+            "cf_ray": request.META.get("HTTP_CF_RAY", ""),
+            "cf_country": request.META.get("HTTP_CF_IPCOUNTRY", ""),
+            "x_forwarded_for": request.META.get("HTTP_X_FORWARDED_FOR", ""),
+            "authenticated": request.user.is_authenticated,
+            "timestamp": timezone.now().isoformat(),
+        }
+        details_text = "\n".join(
+            f"{key.replace('_', ' ').title()}: {value}"
+            for key, value in details.items()
+        )
         _ = send_personal_notification(
-            text="Someone tried to access /admin/; most likely looking for the admin entry.",
+            text=(
+                "Someone tried to access /admin/; most likely looking for the admin entry."
+                f"\n\n{details_text}"
+            ),
             exceutor="DECOYADMIN",
-            agent=self._agent_label(request, user_agent, bot),
-            request_type="bot" if bot else "human",
-            ip_addr=get_client_ip(request),
-            method=request.method,
-            path=request.path,
-            host=request.get_host(),
-            scheme=request.scheme,
-            query_string=request.META.get("QUERY_STRING", ""),
-            referrer=request.META.get("HTTP_REFERER", ""),
-            user_agent=user_agent,
-            cf_ray=request.META.get("HTTP_CF_RAY", ""),
-            cf_country=request.META.get("HTTP_CF_IPCOUNTRY", ""),
-            x_forwarded_for=request.META.get("HTTP_X_FORWARDED_FOR", ""),
-            authenticated=request.user.is_authenticated,
-            timestamp=timezone.now().isoformat(),
+            **details,
         )
         info_logger(msg=_)
 
