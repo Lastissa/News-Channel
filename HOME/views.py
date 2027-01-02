@@ -66,6 +66,8 @@ from SERVICE_INTERNAL.cache_keys import (
     HOME_BLOGS_CACHE_TTL,
     HOME_PAGE_HTML_CACHE_KEY,
     HOME_PAGE_HTML_CACHE_TTL,
+    NOT_FOUND_STORIES_CACHE_KEY,
+    NOT_FOUND_STORIES_CACHE_TTL,
     STORY_FEED_CACHE_KEY,
     STORY_FEED_CACHE_TTL,
 )
@@ -178,8 +180,12 @@ def latest_stories_for_404(limit=NOTFOUND_SUGGESTION_COUNT):
     """The newest stories, for the "stories you might be interested in" block
     on the 404 pages. It must never make a 404 worse, so any database trouble
     just means an empty list and the block is left out."""
+    cached_stories = cache.get(NOT_FOUND_STORIES_CACHE_KEY)
+    if cached_stories is not None:
+        return cached_stories
+
     try:
-        return list(
+        stories = list(
             Blog.objects.exclude(slug__isnull=True)
             .exclude(slug="")
             .select_related("author__staffprofile")
@@ -188,6 +194,12 @@ def latest_stories_for_404(limit=NOTFOUND_SUGGESTION_COUNT):
     except Exception:
         logger.exception("404 page could not load suggested stories")
         return []
+    cache.set(
+        NOT_FOUND_STORIES_CACHE_KEY,
+        stories,
+        timeout=NOT_FOUND_STORIES_CACHE_TTL,
+    )
+    return stories
 
 
 def handler404(request, exception=None):

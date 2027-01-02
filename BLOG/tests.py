@@ -1120,7 +1120,10 @@ class CategoryRecommendationsTests(TestCase):
 
 class StorySlugFallbackTests(TestCase):
     def setUp(self):
-        self.author = Auth.objects.create_user(email="story-slug-fallback@example.com")
+        self.author = Auth.objects.create_user(
+            email="story-slug-fallback@example.com",
+            is_staff=True,
+        )
 
     def test_unknown_story_slug_redirects_to_a_story_with_that_prefix(self):
         story = Blog.objects.create(
@@ -1146,6 +1149,47 @@ class StorySlugFallbackTests(TestCase):
         response = self.client.get("/story/no-matching-prefix/")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_story_404_lookup_is_cached_and_invalidated_for_new_prefix_story(self):
+        cache.clear()
+        missing_slug = "newly-published-story"
+        path = f"/story/{missing_slug}/"
+
+        with CaptureQueriesContext(connection) as first_queries:
+            first_response = self.client.get(path)
+        self.assertEqual(first_response.status_code, 404)
+
+        with CaptureQueriesContext(connection) as queries:
+            second_response = self.client.get(path)
+
+        self.assertEqual(second_response.status_code, 404)
+        blog_table = Blog._meta.db_table.lower()
+        first_blog_queries = [
+            query for query in first_queries.captured_queries
+            if blog_table in query["sql"].lower()
+        ]
+        second_blog_queries = [
+            query for query in queries.captured_queries
+            if blog_table in query["sql"].lower()
+        ]
+        self.assertLess(len(second_blog_queries), len(first_blog_queries))
+        self.assertFalse(second_blog_queries)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            story = Blog.objects.create(
+                author=self.author,
+                category="GENERAL",
+                heading="Newly Published Story Today",
+                content="Story content.",
+            )
+
+        self.assertTrue(story.slug.startswith(missing_slug))
+        published_response = self.client.get(path)
+        self.assertEqual(published_response.status_code, 302)
+        self.assertEqual(
+            published_response.url,
+            reverse("blog:story_detail", args=[story.slug]),
+        )
 
     def test_unknown_root_slug_redirects_to_a_story_with_that_prefix(self):
         story = Blog.objects.create(

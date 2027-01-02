@@ -13,11 +13,14 @@ from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.core.cache import cache
+from django.utils.text import slugify
 
 from SERVICE_INTERNAL.abstract import invalidate_cache
 from SERVICE_INTERNAL.cache_keys import (
     HOME_BLOGS_CACHE_KEY,
     HOME_PAGE_HTML_CACHE_KEY,
+    NOT_FOUND_STORIES_CACHE_KEY,
+    STORY_NOT_FOUND_CACHE_PREFIX,
     STORY_FEED_CACHE_KEY,
 )
 
@@ -36,10 +39,22 @@ def category_changed(sender, **kwargs):
 
 @receiver(post_save, sender=Blog, dispatch_uid="blog.story.saved.invalidate_home_cache")
 @receiver(post_delete, sender=Blog, dispatch_uid="blog.story.deleted.invalidate_home_cache")
-def story_changed(sender, **kwargs):
+def story_changed(sender, instance, **kwargs):
     transaction.on_commit(lambda: invalidate_cache(HOME_BLOGS_CACHE_KEY), robust=True)
     #   the rendered homepage embeds the story headline, so it is cleared at
     #   the same moment. A publish is visible on the next request.
     transaction.on_commit(lambda: invalidate_cache(HOME_PAGE_HTML_CACHE_KEY), robust=True)
     #   the RSS / Atom feeds list the same stories, so they are cleared with the home page
     transaction.on_commit(lambda: invalidate_cache(STORY_FEED_CACHE_KEY), robust=True)
+    transaction.on_commit(
+        lambda: invalidate_cache(NOT_FOUND_STORIES_CACHE_KEY),
+        robust=True,
+    )
+    def invalidate_story_not_found_prefixes():
+        slug = slugify(instance.slug)
+        for end in range(1, len(slug) + 1):
+            cache.delete(
+                f"{STORY_NOT_FOUND_CACHE_PREFIX}{slug[:end]}"
+            )
+
+    transaction.on_commit(invalidate_story_not_found_prefixes, robust=True)

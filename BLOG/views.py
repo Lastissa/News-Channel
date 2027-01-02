@@ -23,6 +23,10 @@ from ADMIN.models import SiteSettings
 from AUTHENTICATION.models import Auth
 from ARCHIVE.models import ArchiveImage
 from SERVICE_INTERNAL.abstract import cache_or_run, get_client_ip, info_logger, is_bot_request, is_rate_limited
+from SERVICE_INTERNAL.cache_keys import (
+    STORY_NOT_FOUND_CACHE_PREFIX,
+    STORY_NOT_FOUND_CACHE_TTL,
+)
 from SERVICE_INTERNAL.contact_tokens import CONTACT_TOKEN_RE, contact_values, replace_contact_tokens
 from SERVICE_INTERNAL.email_single import (
     _build_email_html,
@@ -1302,12 +1306,29 @@ class RootStorySlugFallbackView(View):
 
 class StoryDetailView(View):
     def get(self, request, blog_slug):
-        #   THE BLOG RAISE ERRROR IF THERE IS NO BLOG
-        blog = cache_or_run(f"blog-{blog_slug}", lambda: Blog.objects.filter(slug=blog_slug).select_related("author__staffprofile").first(), timeout=100)
+        story_cache_key = f"blog-{blog_slug}"
+        not_found_cache_key = (
+            f"{STORY_NOT_FOUND_CACHE_PREFIX}{slugify(blog_slug)}"
+        )
+        not_found = cache.get(not_found_cache_key, False)
+        blog = None if not_found else cache.get(story_cache_key)
+        if blog is None and not not_found:
+            blog = Blog.objects.filter(
+                slug=blog_slug
+            ).select_related("author__staffprofile").first()
+            if blog is not None:
+                cache.set(story_cache_key, blog, timeout=100)
+
         if blog is None:
-            matching_story = _story_with_slug_prefix(blog_slug)
-            if matching_story:
-                return redirect("blog:story_detail", blog_slug=matching_story.slug)
+            if not not_found:
+                matching_story = _story_with_slug_prefix(blog_slug)
+                if matching_story:
+                    return redirect("blog:story_detail", blog_slug=matching_story.slug)
+                cache.set(
+                    not_found_cache_key,
+                    True,
+                    timeout=STORY_NOT_FOUND_CACHE_TTL,
+                )
             return render(
                 request,"blog/story_404.html",{"blog_id": blog_slug, "decoy_content": STORY_404_CONTENT, "suggested_stories": _suggested_stories()},status=404,)
             

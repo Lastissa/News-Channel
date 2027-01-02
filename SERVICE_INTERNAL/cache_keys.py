@@ -38,3 +38,11 @@ HOME_PAGE_HTML_CACHE_TTL = 60
 #   just rebuilds 50 excerpts for no reason.
 STORY_FEED_CACHE_KEY = "story_feed_items_v1"
 STORY_FEED_CACHE_TTL = 15 * 60
+
+# Short-lived misses for the story detail route. Blog saves invalidate matching
+# prefixes in the current cache backend; the TTL bounds staleness elsewhere.
+STORY_NOT_FOUND_CACHE_PREFIX = "story_not_found:"
+STORY_NOT_FOUND_CACHE_TTL = 2
+
+NOT_FOUND_STORIES_CACHE_KEY = "not_found_story_suggestions_v1"
+NOT_FOUND_STORIES_CACHE_TTL = 30

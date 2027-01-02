@@ -18,7 +18,7 @@
 
     var contentType = response.headers.get("Content-Type") || "";
     if (!/(?:^|\/|\+)json\b/i.test(contentType)) {
-      return { ok: false, detail: "The server returned an invalid response. Please try again." };
+      return { ok: false, detail: "invalid response. Please try again." };
     }
 
     var payload;
