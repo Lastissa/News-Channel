@@ -1596,6 +1596,35 @@ class Bug1PreservationContextTest(TestCase):
         )
 
 
+class StoryRenderCacheTests(TestCase):
+    @override_settings(
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+        DEBUG=True,
+    )
+    def test_story_body_parser_is_not_repeated_for_repeated_story_gets(self):
+        cache.clear()
+        author = _make_staff_with_profile(email="render-cache@example.com")
+        blog = _make_blog(author, heading="Story render cache test")
+
+        with mock.patch(
+            "BLOG.views.parse_story_content",
+            wraps=parse_story_content,
+        ) as parse_content:
+            first_response = self.client.get(f"/story/{blog.slug}/")
+            second_response = self.client.get(f"/story/{blog.slug}/")
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(parse_content.call_count, 1)
+        self.assertEqual(
+            first_response.context["blog_content_html"],
+            second_response.context["blog_content_html"],
+        )
+        self.assertContains(first_response, "home/js/interactions.js")
+        self.assertNotContains(first_response, "home/js/carousel.js")
+        self.assertNotContains(first_response, "home/js/hero-teaser.js")
+
+
 class Bug1PreservationContextPBTTest(HypothesisTestCase):
     """
     Property-based preservation test for Bug 1.

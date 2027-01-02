@@ -17,8 +17,8 @@ It is entirely optional for the visitor: a visible close (×) button, a
 "Not now" cancel button, and a line of copy saying so -- no full-screen
 backdrop, the rest of the page stays usable, and it is shown at most
 once every 24 hours, and dismissing it (or subscribing) suppresses it for
-longer, all via localStorage. See
-newsletter-popup.js logic in interactions.js.
+longer, all via localStorage. Its page-specific interactions.js bundle
+is loaded only on pages that include this popup.
 {% endcomment %}
 {% if not request.user.is_authenticated %}
 <div class="newsletter-popup"

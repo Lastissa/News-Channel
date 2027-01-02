@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block adsense %}{% endblock %}
 {% load static %}
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block title %}Sign in | {{ project_name }}{% endblock %}
 {% block meta_description %}Sign in to {{ project_name }}. Login to bookmark stories, track latest stories, and manage your reading list.{% endblock %}
 

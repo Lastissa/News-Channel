@@ -2,6 +2,7 @@
 {% block adsense %}{% endblock %}
 {% load static %}
 {% load custom_tag archive_extras %}
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block splash_head %}{% endblock splash_head %}
 
 {% block title %}Profile | {{ project_name }}{% endblock %}

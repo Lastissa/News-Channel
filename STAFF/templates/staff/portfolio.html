@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static l10n archive_extras seo_tags %}
 
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block show_Wrap %}{% endblock show_Wrap %}
 {% block adsense %}{% endblock %}
 {% block title %}{% if is_anonymized %}Unknown | Portfolio | {{ project_name }}{% else %}{{ display_name }} | {{ role_label }} | Portfolio | {{ project_name }}{% endif %}{% endblock %}

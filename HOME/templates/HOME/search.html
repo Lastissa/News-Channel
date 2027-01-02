@@ -2,6 +2,8 @@
 {% load static %}
 {% load archive_extras home_extras %}
 
+{% block carousel_scripts %}<script src="{% static 'home/js/hero-teaser.js' %}?v=20261119-5" defer></script>{% endblock %}
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block show_Wrap%} {% endblock show_Wrap %}
 {% block title %}{% if query %}Search: {{ query|truncatechars:50 }} | {{ project_name }}{% else %}Search | {{ project_name }}{% endif %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}

@@ -1,6 +1,7 @@
 ﻿{% extends "base.html" %}
 {% load custom_tag format_copy_btn static archive_extras seo_tags %}
 
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block adsense %}{% endblock %}
 {% block title %}{{ blog.heading }} | {{ project_name }}{% endblock %}
 {% block meta_description %}{{ excerp|default:blog.heading }}{% endblock %}
@@ -482,6 +483,8 @@ READ FULL STORY IN COMMENT
   <script src="{% static 'home/js/continue-popup.js' %}?v=20261012-1" defer></script>
   {% endif %}
 {% endblock %}
+
+{% block carousel_scripts %}{% endblock %}
 
 {% block continue_popup %}
 {% if continue_popup_enabled %}{% include "HOME/partials/continue_popup.html" %}{% endif %}

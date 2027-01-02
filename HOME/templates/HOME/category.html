@@ -2,6 +2,12 @@
 {% load static seo_tags %}
 {% load archive_extras home_extras %}
 
+{% block carousel_scripts %}
+{% if featured_posts %}<script src="{% static 'home/js/carousel.js' %}?v=20261128-hero1" defer></script>{% endif %}
+<script src="{% static 'home/js/hero-teaser.js' %}?v=20261119-5" defer></script>
+{% endblock %}
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
+
 {% block preload %}
 {% if featured_posts and featured_posts.0.image_1 %}
 {% with hero_preload=featured_posts.0.image_1|cloudinary_image:"f_auto/q_auto/w_1280" hero_preload_srcset=featured_posts.0.image_1|cloudinary_srcset:"640,960,1280,1600" %}

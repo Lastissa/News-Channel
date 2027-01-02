@@ -2,6 +2,7 @@
 {% block adsense %}{% endblock %}
 {% load static %}
 
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block title %}{{ staff_display_name }} | Staff Data{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 

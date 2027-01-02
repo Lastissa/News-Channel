@@ -117,11 +117,14 @@
     {% block continue_popup %}{% endblock %}
     <script src="{% static 'home/js/img_shimmer.js' %}?v=20261124-1" defer></script>
     <script src="{% static 'home/js/app.js' %}?v=20261226-nav-4" defer></script>
-    <script src="{% static 'home/js/carousel.js' %}?v=20261128-hero1" defer></script>
-    <script src="{% static 'home/js/hero-teaser.js' %}?v=20261119-5" defer></script>
-    <script src="{% static 'home/js/interactions.js' %}?v=20261229-staff-demote" defer></script>
-    {% if year_wrap_enabled %}<script src="/static/home/js/year-wrap.js?v=20261220-1" defer></script>{% endif %}
     <script src="{% static 'home/js/auth-gate.js' %}?v=20261016-1" defer></script>
+    <script src="{% static 'home/js/site-feedback.js' %}?v=20270102-1" defer></script>
+    {% if not request.user.is_authenticated %}
+    <script src="{% static 'home/js/newsletter.js' %}?v=20270102-1" defer></script>
+    {% endif %}
+    {% if year_wrap_enabled %}<script src="/static/home/js/year-wrap.js?v=20261220-1" defer></script>{% endif %}
+    {% block carousel_scripts %}{% endblock %}
+    {% block interaction_scripts %}{% endblock %}
     {% block extra_scripts %}{% endblock %}
     {% comment %}
       GOOGLE ADSENSE: site-wide, production only, loaded at the end of the

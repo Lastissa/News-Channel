@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block adsense %}{% endblock %}
 
 {% block title %}Archive | {{ project_name }} images and files{% endblock %}

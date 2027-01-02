@@ -2741,12 +2741,16 @@ class PersonalizedFeedTests(QuietTestCase):
 
 
 class AboutPageTests(TestCase):
+    @override_settings(DEBUG=True)
     def test_about_page_does_not_render_splash(self):
         response = self.client.get(reverse("home:about"))
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'id="splash"')
         self.assertNotContains(response, 'id="splash-critical"')
+        self.assertNotContains(response, "home/js/interactions.js")
+        self.assertNotContains(response, "home/js/carousel.js")
+        self.assertNotContains(response, "home/js/hero-teaser.js")
 
 
 class ServicesPageTests(TestCase):

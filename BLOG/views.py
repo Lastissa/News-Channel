@@ -10,8 +10,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import F, Prefetch
-from django.http import Http404, HttpResponse, JsonResponse
+from django.db.models import F
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -22,7 +22,7 @@ from django.views import View
 from ADMIN.models import SiteSettings
 from AUTHENTICATION.models import Auth
 from ARCHIVE.models import ArchiveImage
-from SERVICE_INTERNAL.abstract import cache_or_run, error_logger, get_cache, get_client_ip, info_logger, is_bot_request, is_rate_limited, set_cache
+from SERVICE_INTERNAL.abstract import cache_or_run, get_client_ip, info_logger, is_bot_request, is_rate_limited
 from SERVICE_INTERNAL.contact_tokens import CONTACT_TOKEN_RE, contact_values, replace_contact_tokens
 from SERVICE_INTERNAL.email_single import (
     _build_email_html,
@@ -1345,12 +1345,29 @@ class StoryDetailView(View):
         #   `blog` can arrive from a 100s Redis cache, so a row pickled just
         #   before this field shipped would not carry `toc_mode`. getattr keeps
         #   that first request from 500-ing; the cache self-heals in 100s.
-        blog_content = enhance_story_body(
-            parse_story_content(blog.content, blog.slug),
-            getattr(blog, "toc_mode", 0),
-            getattr(blog, "author_name", "") or "",
+        author_name = getattr(blog, "author_name", "") or ""
+        render_version = blog.last_updated.isoformat() if blog.last_updated else "unversioned"
+        author_version = hashlib.sha256(author_name.encode("utf-8")).hexdigest()[:12]
+        rendered_story = cache_or_run(
+            (
+                f"story-render:{blog.pk}:{render_version}:"
+                f"{getattr(blog, 'toc_mode', 0)}:{author_version}"
+            ),
+            lambda: {
+                "body": enhance_story_body(
+                    parse_story_content(
+                        blog.content,
+                        blog.slug,
+                    ),
+                    getattr(blog, "toc_mode", 0),
+                    author_name,
+                ),
+                "ticker": build_ticker_text(blog.content),
+            },
+            timeout=100,
         )
-        ticker_text = build_ticker_text(blog.content)
+        blog_content = rendered_story["body"]
+        ticker_text = rendered_story["ticker"]
 
         comments = blog.comments.select_related("author", "author__staffprofile").order_by("id")
 
