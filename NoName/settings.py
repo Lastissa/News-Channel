@@ -173,7 +173,8 @@ INSTALLED_APPS = [
     'STAFF',
     'ADMIN',
     'ARCHIVE',
-    'Partner'
+    'Partner',
+    'PAYMENT',
     
 ]
 
