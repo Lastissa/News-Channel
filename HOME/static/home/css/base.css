@@ -468,6 +468,22 @@ html[data-theme="dark"] .icon-moon { display: block; }
 }
 html.auth-gate-locked { overflow: hidden; }
 .hero-row { display: flex; align-items: stretch; width: 100%; }
+@keyframes home-page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.home-page .hero-row,
+.home-page .hero-teaser,
+.home-page .story-grid-section {
+  animation: home-page-fade-in 0.45s ease-out both;
+}
+.home-page .hero-teaser { animation-delay: 0.06s; }
+.home-page .story-grid-section { animation-delay: 0.12s; }
+@media (prefers-reduced-motion: reduce) {
+  .home-page .hero-row,
+  .home-page .hero-teaser,
+  .home-page .story-grid-section { animation: none; }
+}
 .hero { position: relative; overflow: hidden; background: var(--nav-bg); border-bottom-left-radius: 25px; width: 70vw; height: 70vh; min-height: 460px; max-height: 640px; }
 .hero-track { position: relative; height: 100%; background: var(--nav-bg); }
 .hero-empty { height: 100%; display: flex; flex-direction: column; justify-content: center; background: var(--nav-bg); }

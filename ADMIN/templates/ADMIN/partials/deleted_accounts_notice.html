@@ -37,17 +37,28 @@
 
   {% if account_action_logs %}
     <h3>Account action log</h3>
-    <ul class="acct-log-list">
-      {% for log in account_action_logs %}
-      <li>
-        <strong>{{ log.get_action_display }}</strong>:
-        {{ log.account_email|default:"Unknown account" }}
-        {% if log.actor_name or log.actor_email %}by {{ log.actor_name|default:log.actor_email }}{% endif %}
-        {% if log.created_at %}<time datetime="{{ log.created_at|date:'c' }}">({{ log.created_at|date:"M d, Y H:i" }})</time>{% endif %}
-        {% if log.details %}<div class="acct-log-details">{{ log.details|linebreaksbr }}</div>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
+    <div class="acct-log-table" role="table" aria-label="Account action log">
+      <div class="acct-log-head" role="row">
+        <span role="columnheader">Action</span>
+        <span role="columnheader">Account</span>
+        <span role="columnheader">By</span>
+        <span role="columnheader">Date</span>
+        <span role="columnheader">Details</span>
+      </div>
+      <ul class="acct-log-list" role="rowgroup">
+        {% for log in account_action_logs %}
+        <li role="row">
+          <strong class="acct-log-action" role="cell">{{ log.get_action_display }}</strong>
+          <span class="acct-log-account" role="cell">{{ log.account_email|default:"Unknown account" }}</span>
+          <span class="acct-log-actor" role="cell">{% if log.actor_name %}{{ log.actor_name }}{% elif log.actor_email %}{{ log.actor_email }}{% else %}System{% endif %}</span>
+          <time class="acct-log-date" role="cell" datetime="{% if log.created_at %}{{ log.created_at|date:'c' }}{% endif %}">
+            {% if log.created_at %}{{ log.created_at|date:"M d, Y" }} <span>{{ log.created_at|date:"H:i" }}</span>{% else %}Unknown{% endif %}
+          </time>
+          <span class="acct-log-details" role="cell" title="{{ log.details|default:'' }}">{{ log.details|default:"-"|truncatechars:80 }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
   {% endif %}
 
     <div class="acct-notice-foot">

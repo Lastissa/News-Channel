@@ -1,6 +1,7 @@
 ﻿{% extends "base.html" %}
 {% load custom_tag format_copy_btn static archive_extras seo_tags %}
 
+{% block splash %}{% endblock splash %}
 {% block interaction_scripts %}<script src="{% static 'home/js/interactions.js' %}?v=20270102-split-bundle" defer></script>{% endblock %}
 {% block adsense %}{% endblock %}
 {% block title %}{{ blog.heading }} | {{ project_name }}{% endblock %}

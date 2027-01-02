@@ -31,6 +31,55 @@
 .acct-notice-body[hidden] { display: none; }
 .acct-notice-body h2 { margin-top: 10px; padding-right: 36px; }
 .acct-notice-body h3 { margin: 14px 0 8px; font-size: 0.95rem; }
+.acct-log-table { width: 100%; border: 1px solid var(--line); background: var(--surface); }
+.acct-log-head,
+.acct-log-list li {
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 0.8fr)
+    minmax(150px, 1.35fr)
+    minmax(120px, 1fr)
+    minmax(125px, 1fr)
+    minmax(180px, 1.8fr);
+  align-items: center;
+  column-gap: 12px;
+}
+.acct-log-head {
+  min-height: 38px;
+  padding: 0 12px;
+  background: var(--paper-dim, rgba(0, 0, 0, 0.04));
+  border-bottom: 1px solid var(--line);
+  color: var(--slate, #5B6B7C);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.acct-notice ul.acct-log-list { display: block; gap: 0; }
+.acct-log-list li {
+  min-height: 48px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.acct-log-list li:last-child { border-bottom: 0; }
+.acct-log-list li:hover { background: var(--paper-dim, rgba(0, 0, 0, 0.025)); }
+.acct-log-action,
+.acct-log-account,
+.acct-log-actor,
+.acct-log-date,
+.acct-log-details {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acct-log-action { text-transform: capitalize; }
+.acct-log-date span { display: inline; opacity: 0.68; }
+.acct-log-details { color: var(--slate, #5B6B7C); }
+.acct-log-list li { flex-wrap: initial; justify-content: initial; }
 .acct-notice-x {
   position: absolute; top: 6px; right: 8px; width: 32px; height: 32px;
   background: transparent; color: var(--ink); border: 0; border-radius: 6px;
@@ -87,6 +136,42 @@
 .account-danger .acct-note { margin: 8px 0 0; font-size: 0.86rem; opacity: 0.8; }
 @media (max-width: 520px) {
   .acct-actions .acct-btn, .acct-notice-actions .acct-btn { flex: 1; }
+}
+@media (max-width: 700px) {
+  .acct-log-head { display: none; }
+  .acct-log-table { border-left: 0; border-right: 0; }
+  .acct-notice ul.acct-log-list { display: grid; gap: 0; }
+  .acct-log-list li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 0;
+    gap: 5px 12px;
+    padding: 9px 12px;
+  }
+  .acct-log-action,
+  .acct-log-account,
+  .acct-log-actor,
+  .acct-log-date { white-space: normal; }
+  .acct-log-action::before,
+  .acct-log-account::before,
+  .acct-log-actor::before,
+  .acct-log-date::before,
+  .acct-log-details::before {
+    display: block;
+    color: var(--slate, #5B6B7C);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .acct-log-action::before { content: "Action"; }
+  .acct-log-account::before { content: "Account"; }
+  .acct-log-actor::before { content: "By"; }
+  .acct-log-date::before { content: "Date"; }
+  .acct-log-details {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  .acct-log-details::before { content: "Details"; }
 }
 .unknown-author-notice { margin-top: 12px; }
 .unknown-author-notice-sub { margin: 0 0 10px; font-size: 0.88rem; color: var(--slate, #5B6B7C); }
