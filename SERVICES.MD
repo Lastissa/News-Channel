@@ -1,13 +1,37 @@
 # ABUREPORT SERVICE FEATURE
 
-This feature is a coming release in late December / early January that allows our users to get WAEC tokens, JAMB e-PINs, and buy past questions (JAMB each subject, WAEC eah subject, tertiary institutions, etc.) on AbuReport at very cheap and affordable rates.
+## TABLE OF CONTENTS
+
+1. [Service Feature Overview](#abureport-service-feature)
+2. [Service Infrastructure](#service-infrastructure)
+3. [Services (MVP)](#service-mvp)
+   - [JAMB Services](#jamb)
+   - [WAEC Services](#waec)
+   - [NECO Services](#neco)
+   - [Education Consultant Services](#education-consultant-service)
+4. [Order and Transaction Management](#order-and-transaction-management)
+   - [Order Status](#order-status)
+   - [Order Status Flow](#order-status-flow)
+   - [Transaction History and Timestamps](#transaction-history-and-timestamps)
+5. [Payment Infrastructure](#payment-infrastructure)
+6. [Service Fulfilment](#service-fulfilment)
+7. [Customer Features](#customer-features)
+8. [Administrative Features](#administrative-features)
+9. [Security and Reliability](#security-and-reliability)
+10. [Revenue Model](#revenue-model)
+11. [Initial Release Scope (MVP)](#initial-release-scope-mvp)
+12. [Release Window](#release-window)
+13. [Telegram Bot Integration](#telegram-bot-integration)
+    - [Bot Commands](#commands-for-the-bots)
+
+---
 
 ## SERVICE INFRASTRUCTURE
 
 * **Primary payment gateway:** STILL DECIDING
-* **Primary merchant for tokens:** UNKNOWN
-* **Notification webhookurl**: Telegram to notify me a user have paid
-* **Payment verification:** Serverside verification + webhook validation.
+* **Primary merchant for tokens:** Will be decided by the agent who claim the task
+* **Notification webhookurl**: Telegram to notify me(us later on) a user have paid
+* **Payment verification:** Serverside verification + webhook validation + balance cnfirmation.
 * **Service fulfilment:** Manual response by service_manager / admins
 * **Transaction currency:** Nigerian Naira (NGN).
 * **Customer access:** Verified AbuReport users.
@@ -16,40 +40,59 @@ This feature is a coming release in late December / early January that allows ou
 <p style="color:red;font-weight:bold;">NB: USER  NEED TO CREATE VERIFIED ACCOUNT SO WE CAN HELP TRACK ORDERS AND AVOID LOSS OF MONEY</p>
 <p style="color:yellow;font-weight:bolder;">ONE TIME VERIFICATION EMAIL LINK WILL BE SENT TO EVERYONE AS A NEW FEILD WILL BE CREATED TO BE SURE THAT THE EMAIL HAVE BEEN ACTIVATED</p>
 
-## SERVICE CATEGORIES (MVP)
+## SERVICE (MVP)
 
+1. JAMB:
+    * Jamb Epin
+    * Jamb Mathematics PQ 1999 - 20000
+    * Jamb Use of English PQ
+    * Jamb Physics PQ
+    * Jamb Chemistry PQ
+    * ...
+    * **QUITE COMPLEX, SO BUILD LATER**: Jamb SIM Environment(this is the only one that follow come with the codes and user buy at a fixed price of 2,000 Naira only with access based on email , crazily insane analytical annd record keeping feature)
 
-1. **JAMB Services**
-   - JAMB e-PIN vending.
-   - JAMB PQ.
-   - Free JAMB CBT practice materials(onsite for logged in users).
+2. WAEC
+    * WAEC Result Checker
+    * WAEC Mathematics PQ 2000 - 2019
 
-2. **WAEC Services**
-   - WAEC result-checking tokens.
-   - WAEC PQ.
-
-3. **NECO Services**
-   - NECO Result tokens.
-   - NECO PQ.
+3. NECO:
+    * Result tokens.
+   - NECO Mathematics PQ 2020 - 2099
 
 4. **Education Consultant Service**
 
-`This one provide list of available consultant agents we have and their mobile` <!--a model will house all this agents that we have -->
-   - Unilag Acceptance Fee Payment.
-   - Unilorin Acceptance Fee Payment
+`This one provide list of available consultant agents we have and their mobile, NB: MAKE SURE TO ALWAYS CHECK BACK REGULARLY HERE AS ALL AGENT HERE ARE TRUSTWORHTY AND IF ANYONE OF THEM GET REMOVED FROM HERE, WE DO NOT BACK THEM AGAIN` <!--a model will house all this agents that we have -->
+   * Unilag Acceptance Fee Payment.
+   * Unilorin Acceptance Fee Payment
+   * unilorin school fee payment
 
 
 ## ORDER AND TRANSACTION MANAGEMENT
 
-* Every purchase made must generate a unique order reference and maintain a complete transaction history and The system must independently manage payment collection, payment verification, service fulfilment and customer delivery.
+* Every purchase made must generate a unique order reference id and maintain a complete transaction history as all state of the transaction should be clearly stored and The system must independently manage payment collection, payment verification and customer delivery. Human manage actual purchase of this token and any pending purchase MUST ends within <span style="color:yellow">Five</span> minutes
 
 ### ORDER STATUS
 
 `The status feild in the db update each time but a seprate foreingkey store each state with timestamps and the auth in foreignkey so its all tracked`
 * `PAYMENT_PENDING` = Service initiated and awaiting payment confirmation.
 * `PAYMENT_FAILED` = Payment definitively failed or was declined by the payment gateway.
+* `PAYMENT_CANCELED` = The user calcelled the payment inside their service mngt
 * `PAID_PENDING_FULFILMENT` = Payment confirmed.
-* `PROCESSING` = Service request submitted to the supplier, and the supplier is processing it.
+* `PROCESSING` = Admin and `service_manager` wil get a webhook notification, read [Telegram bOT](#TELEGRAM-BOT-INTEGRATION)
+* `FUFILMENT_FAILED`: this status show with reason of failure, and a refund is initiated
+* `DELIVERED` = admin or `service_manager` have fufiled the task and return the main token and additional token
+
+```json
+{
+'refrence_id':  "unqiue+email+datetime",
+'status': STATUS -> #ORDER-STATUS
+'date_created': datetine
+}
+```
+
+
+
+
 * `FULFILMENT_FAILED` = Supplier could not successfully fulfil the paid order. <span style="color:yellow" id="failed-fufilment">I instantly get a mail containing what happened + user who is trying to make purchase name & user get a <span style="color:orange;">service failed, please click here to initate refund or try again in 30 seconds</span>, During that time, i will quickly fix the issue as most likely, its insuficient balance issue</span>
 * `DELIVERED` = Purchased service or product successfully delivered and made accessible to the customer.
 
@@ -149,7 +192,7 @@ Depending on the product category, fulfilment may happen through:
 
 Registered users should have access to:
 
-* Service catalogue and product categories.
+* Service catalogue and product categories .
 * Product descriptions and pricing.
 * Secure checkout.
 * Order confirmation.
@@ -164,7 +207,6 @@ Registered users should have access to:
 
 Administrators should have access to:
 
-* Product and category management.
 * Product pricing and availability management.
 * Order monitoring.
 * Payment verification records.
@@ -191,17 +233,12 @@ The system must implement the following safeguards:
 
 ## REVENUE MODEL
 
-AbuReport will generate revenue through:
-
 1. **Product resale margins:** Purchasing examination tokens and related services from authorised suppliers and reselling them at competitive prices.
-2. **Digital product sales:** Selling past questions, study materials and other educational resources.
-3. **Service commissions:** Earning commissions from approved third-party educational services where applicable.
+2. **Digital product sales:** Selling jamb & o level past questions, study materials based on learning curve and time management in our inventory
 
-**FOR SEAMLESS FLOW AND REVENUE -> ON 3RD PARTY SERVICE, ITS SET BY ADMIN -> THERE IS A DEDICATED PAGE WHERE ADMIN CAN VIEW LIVE PRICES OF ALL THIS SERVICE and also see comparism with the current price and any price profit less than 10% on red and any profit greater than 20% also on red-> AND THE OPENED ENDPOINT URL THAT GET PING (/health) AND SOON AS SET THERE IS A DIFFERENCE IN THE 10% GAIN I AM SUPPOSED TO MAKE, SEND A WEBHOOK TO THE WEBHOOK FUNCTION URL**
+**FOR SEAMLESS FLOW AND REVENUE -> ON 3RD PARTY SERVICE, ITS SET BY ADMIN -> THERE IS A DEDICATED PAGE WHERE ADMIN CAN VIEW LIVE PRICES OF ALL THIS SERVICE and also see comparism with the current price and any price profit less than 10% on red and any profit greater than 20% also on red-> AND THE OPENED ENDPOINT URL THAT GET PING (/health) AND SOON AS SET THERE IS A DIFFERENCE IN THE 10% GAIN I AM SUPPOSED TO MAKE, SEND A WEBHOOK TO THE WEBHOOK FUNCTION URL IN CHARGE OF FINANCE**
 
 ## INITIAL RELEASE SCOPE (MVP)
-
-The first release will prioritise:
 
 1. Secure payment collection.
 2. JAMB and WAEC service integration, subject to supplier approval and availability.
@@ -209,16 +246,18 @@ The first release will prioritise:
 4. Automated payment verification.
 5. Order and transaction history.
 6. Automated fulfilment where supported.
-7. Admin order management.
-8. Customer notifications.
-9. Failed transaction and refund management.
+7. Admin order management IN THE control/.
+8. Customer notifications via mail and sms.
+9. Failed transaction and auto refund management.
 
 Additional examination services, tertiary academic resources and other educational products will be introduced progressively.
 
 ## RELEASE WINDOW
 
-**Expected release:** Before 30th of  December 2026
+**Expected release:** Before 15th of jab, 2027
 
-The release date is subject to successful payment gateway onboarding, supplier API access, integration testing and transaction reliability checks.
 
-**Platform:** AbuReport — Reliable Source, Trusted News.
+# TELEGRAM BOT INTEGRATION
+This bot is in charge of dedicating service notification, and other service based notification on Abureport Service: https://t.me/AbureportNotifyBot/
+
+**COMMANDS FOR THE BOTS** : i will set each of them soon
